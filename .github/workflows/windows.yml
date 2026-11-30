@@ -1,0 +1,77 @@
+name: Windows Desktop
+
+# Builds MusoPhone for Windows and publishes the installer, the portable build
+# and update.json to GitHub Releases. Push a `windows-vX.Y.Z` tag to release;
+# the same workflow can be run by hand to check the build without publishing.
+
+on:
+  push:
+    tags:
+      - 'windows-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # windows-latest is x64, which is what the installer targets.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install web workspace
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+
+      - name: Install desktop dependencies
+        working-directory: windows
+        run: npm ci
+
+      - name: Unit tests
+        working-directory: windows
+        run: npm test
+
+      - name: Build Windows app, installer and update manifest
+        working-directory: windows
+        env:
+          MUSOPHONE_UPDATE_SIGNING_KEY: ${{ secrets.MUSOPHONE_UPDATE_SIGNING_KEY }}
+          MUSOPHONE_RELEASE_NOTES: ${{ github.event.head_commit.message }}
+        run: npm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: musophone-windows
+          path: |
+            windows/release/MusoPhone-Setup-x64.exe
+            windows/release/MusoPhone-winx64.exe
+            windows/release/update.json
+            windows/release/build-info.txt
+
+      - name: Publish the GitHub release
+        if: startsWith(github.ref, 'refs/tags/windows-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            windows/release/MusoPhone-Setup-x64.exe
+            windows/release/MusoPhone-winx64.exe
+            windows/release/update.json
+            windows/release/build-info.txt
+          fail_on_unmatched_files: true
+          generate_release_notes: false
+          body: |
+            MusoPhone for Windows ${{ github.ref_name }}.
+
+            The installer and the portable build are below. `update.json` carries
+            the SHA-256 checksums the in-app updater verifies before installing.

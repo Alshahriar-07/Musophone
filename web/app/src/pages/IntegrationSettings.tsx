@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import type { DiscordPresenceOptions } from '@musophone/shared/bridge';
 import { APPLE_ORIGINS, useAppleAccess } from '@/data/apple/artistArt';
 import { useAppleSettings } from '@/data/apple/motionArt';
 import { useHostAccess } from '@/extension/useHostAccess';
 import { LYRIC_EXTENSION_ORIGINS } from '@/lyrics/http';
 import { useSpotifySettings } from '@/data/spotify/canvas';
+import { useYtAuth } from '@/extension/useYtAuth';
 import {
   useDiscord,
   useDiscordConnect,
@@ -71,6 +73,66 @@ export function AppleMusicToggles() {
 const LYRIC_ONLY_ORIGINS = LYRIC_EXTENSION_ORIGINS.filter((o) => !APPLE_ORIGINS.includes(o));
 export function LyricSourcesAccess() {
   return <HostAccessValue {...useHostAccess(LYRIC_ONLY_ORIGINS)} />;
+}
+
+/**
+ * The native Windows app's bridge, when this page runs inside it. The browser
+ * build has no `musophoneDesktop`, so every desktop-only row below disappears
+ * there without changing anything else.
+ */
+export function desktopBridge() {
+  if (typeof window === 'undefined') return undefined;
+  return (
+    window as unknown as {
+      musophoneDesktop?: {
+        version?: string;
+        accounts?: { signIn(): Promise<unknown>; signOut(): Promise<unknown> };
+        updates?: { check(): Promise<unknown> };
+      };
+    }
+  ).musophoneDesktop;
+}
+
+/**
+ * YouTube Music on Windows signs in inside the desktop app instead of a
+ * browser extension, so this row is that account's control. The state itself
+ * still arrives from the shared bridge, exactly as it does in a browser.
+ */
+export function YoutubeAccount() {
+  const auth = useYtAuth();
+  const [busy, setBusy] = useState(false);
+  const accounts = desktopBridge()?.accounts;
+  const signedIn = auth.state === 'ready' && auth.auth.signedIn;
+  const label =
+    auth.state === 'checking'
+      ? 'Checking…'
+      : auth.state === 'ready'
+        ? auth.auth.signedIn
+          ? `Signed in as ${auth.auth.active?.name ?? 'YouTube Music'}`
+          : auth.auth.browserSignedIn
+            ? 'Not connected'
+            : 'Not signed in'
+        : 'Needs the extension';
+
+  const run = async () => {
+    if (!accounts) return;
+    setBusy(true);
+    try {
+      if (signedIn) await accounts.signOut();
+      else await accounts.signIn();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <span className={settingsUi.integrationValue}>
+      <span>{label}</span>
+      <button className={settingsUi.inlineButton} onClick={() => void run()} disabled={busy}>
+        {signedIn ? 'Sign out' : 'Sign in'}
+      </button>
+    </span>
+  );
 }
 
 /** The Spotify row's words and button (SpotifyLibraryScreen's states). */

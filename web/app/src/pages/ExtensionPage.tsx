@@ -207,6 +207,10 @@ export default function ExtensionPage() {
   const auth = useYtAuth();
   const [chosen, setChosen] = useState<Browser | null>(null);
   const [updating, setUpdating] = useState(false);
+  const isDesktop =
+    typeof window !== 'undefined' &&
+    (!!(window as unknown as { musophoneDesktop?: unknown }).musophoneDesktop ||
+      document.documentElement?.dataset?.musophoneDesktop === 'true');
   const downloads = [...DOWNLOADS].sort(
     (a, b) => Number(b.browser === currentBrowser) - Number(a.browser === currentBrowser),
   );
@@ -221,6 +225,17 @@ export default function ExtensionPage() {
       <div className={settingsUi.body}>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)]">
           <div className="flex min-w-0 flex-col">
+            {/* Desktop Native Engine Banner */}
+            {isDesktop && (
+              <section className="mb-4 rounded-[8px] bg-[#1ed760]/10 border border-[#1ed760]/20 p-4">
+                <p className="text-[14px] font-bold text-[#1ed760]">MusoPhone Windows Desktop Engine Active</p>
+                <p className="mt-1 text-[12.5px] text-white/80 leading-relaxed">
+                  You are using the standalone Windows desktop application. All YouTube streams, lyrics providers, and
+                  Discord Rich Presence are handled natively by the desktop engine. No browser extension is needed!
+                </p>
+              </section>
+            )}
+
             {/* Hero Card */}
             <section className="rounded-[8px] bg-[#181818] border border-white/[0.06] flex items-center gap-4 px-5 py-4 shadow-sm">
               <LogoMark size={44} />
@@ -238,11 +253,11 @@ export default function ExtensionPage() {
                 <span>Status</span>
                 <span className={settingsUi.value}>
                   {status.state === 'checking' && 'Checking…'}
-                  {status.state === 'missing' && 'Not installed'}
+                  {status.state === 'missing' && (isDesktop ? 'Active (Desktop Engine)' : 'Not installed')}
                   {status.state === 'present' && (
                     <span className="inline-flex items-center gap-1.5 text-[#1ed760] font-medium">
                       <Check size={14} strokeWidth={2.5} />
-                      Installed · v{status.extension.info.version}
+                      {isDesktop ? 'Connected · Native Desktop' : `Installed · v${status.extension.info.version}`}
                     </span>
                   )}
                 </span>

@@ -1,6 +1,7 @@
 import { ArrowUpRight, Globe, Mail } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
 import type { ReactNode } from 'react';
+import iconUrl from '@/assets/musophone-icon.png';
 import { PageHeader } from '@/components/PageHeader';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
@@ -59,12 +60,13 @@ export default function AboutPage() {
       {/* Spotify Desktop Hero Card */}
       <div className="relative mb-8 overflow-hidden rounded-[8px] bg-gradient-to-b from-[#242424] to-[#121212] p-8 border border-white/[0.06] shadow-lg">
         <div className="relative z-1 max-w-[560px]">
+          {/* The app icon (assets/icon.png), never the loading-screen logo. */}
           <img
-            src="/brand/musophone-logo.webp"
+            src={iconUrl}
             alt="MusoPhone"
-            className="h-auto w-[min(300px,80%)] drop-shadow-md"
-            width={1400}
-            height={467}
+            className="size-[112px] rounded-[22%] drop-shadow-md"
+            width={1024}
+            height={1024}
           />
           <p className="mt-4 text-[20px] font-bold text-white tracking-tight">Play. Listen. Enjoy.</p>
           <p className="mt-2 text-[14px] leading-relaxed text-[#b3b3b3]">

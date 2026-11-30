@@ -1,0 +1,28 @@
+{
+  "name": "musophone-desktop",
+  "productName": "MusoPhone",
+  "version": "2.6.0",
+  "description": "MusoPhone — standalone Windows desktop music player",
+  "main": "src/main.cjs",
+  "author": "Al Shahriar Sowan · Eagox Studio",
+  "license": "GPL-3.0",
+  "homepage": "https://musophone.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Alshahriar-07/Musophone.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/",
+    "icons": "node scripts/create-icon.cjs",
+    "prepare:web": "node scripts/prepare-web.cjs",
+    "build": "node scripts/build.cjs",
+    "build:dir": "node scripts/build.cjs --dir",
+    "update:manifest": "node scripts/update-manifest.cjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^34.3.0",
+    "electron-builder": "^25.1.8"
+  }
+}

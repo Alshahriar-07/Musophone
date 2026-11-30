@@ -5,6 +5,19 @@ import { useRefreshYtAuth, useSelectChannel, useSetConnected, useYtAuth } from '
 
 const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=https://music.youtube.com/';
 
+/**
+ * The Windows app signs in inside its own window; a browser page has no such
+ * bridge and keeps the plain link below.
+ */
+const desktopSignIn =
+  typeof window !== 'undefined'
+    ? (
+        window as unknown as {
+          musophoneDesktop?: { accounts?: { signIn(): Promise<unknown> } };
+        }
+      ).musophoneDesktop?.accounts?.signIn
+    : undefined;
+
 // The signed-out button: clean Spotify-style rectangular with subtle rounding
 const pill =
   'self-start rounded-[6px] bg-key px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:brightness-110 disabled:opacity-60 transition-transform active:scale-95';
@@ -42,6 +55,19 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
   const { auth } = status;
 
   if (!auth.browserSignedIn) {
+    if (desktopSignIn) {
+      return (
+        <button
+          type="button"
+          className={compact ? compactAccountButton : pill}
+          onClick={() => void desktopSignIn()}
+          aria-label="Sign In"
+          title="Sign in to YouTube Music"
+        >
+          {compact ? <LogIn size={15} strokeWidth={2.2} /> : 'Sign In'}
+        </button>
+      );
+    }
     return compact ? (
       <a
         className="grid size-8 place-items-center rounded-[6px] bg-key text-white shadow-sm hover:scale-105 active:scale-95 transition-transform"
@@ -137,7 +163,8 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
           <MenuItem
             onSelect={() => {
               close();
-              window.open(SIGN_IN_URL.replace('ServiceLogin', 'AddSession'), '_blank', 'noreferrer');
+              if (desktopSignIn) void desktopSignIn();
+              else window.open(SIGN_IN_URL.replace('ServiceLogin', 'AddSession'), '_blank', 'noreferrer');
             }}
             trailing={<ArrowUpRight size={13} />}
           >

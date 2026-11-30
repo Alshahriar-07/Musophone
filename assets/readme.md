@@ -36,21 +36,22 @@ Musophone uses a minimal, premium, dark visual identity.
 
 ### Application Icon
 Use `icon.png` for:
-- Application interfaces
-- Desktop UI branding
-- Application previews
+- Application interfaces and UI branding
+- The About section and application menus
+- Desktop application, taskbar and window icons
+- Application previews and store listings
 
 Use `icon.ico` for:
 - Windows executable icon
-- Windows installer icon
+- Windows installer and uninstaller icons
 - Windows application shortcuts
 
 ### Logo
-Use `logo.png` for:
-- Application about section
-- Website header
-- Splash screens
-- Documentation
+Use `logo.png` only for the initial loading screen:
+- The desktop boot screen / portable splash
+
+Do not use `logo.png` as an application icon, in the About section, in menus or
+anywhere else in the normal application UI.
 
 ### Banner
 Use `banner.png` for:

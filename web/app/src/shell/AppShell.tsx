@@ -4,6 +4,7 @@ import { startPartySync } from '@/party/partySync';
 import { useDiscordPresence } from '@/playback/discordPresence';
 import { startHistoryReporting } from '@/playback/historyReporting';
 import { startLivePresence } from '@/playback/livePresence';
+import { usePlayer, getPlayhead } from '@/state/player';
 import { Outlet, useLocation } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
@@ -56,6 +57,47 @@ export function AppShell() {
   useEffect(() => startHistoryReporting(), []);
   // Counts this tab in the "listening now" figure beside the phone and PC apps.
   useEffect(() => startLivePresence(), []);
+
+  // Native Windows Desktop synchronization (Mini Player, controls, state)
+  useEffect(() => {
+    const desktop = (window as unknown as {
+      musophoneDesktop?: {
+        sendPlayerState(state: unknown): void;
+        onPlayerAction(cb: (action: string) => void): () => void;
+      };
+    }).musophoneDesktop;
+    if (!desktop) return;
+
+    const unsubPlayer = usePlayer.subscribe((state) => {
+      const np = state.nowPlaying;
+      const head = getPlayhead();
+      desktop.sendPlayerState({
+        title: np?.title || '',
+        artist: np?.artist || '',
+        artwork: np?.artworkUrl || '',
+        duration: np?.durationSec || 0,
+        progress: head?.sec || 0,
+        isPlaying: state.status === 'playing',
+      });
+    });
+
+    const unsubActions = desktop.onPlayerAction((action) => {
+      const p = usePlayer.getState();
+      if (action === 'play' || action === 'pause') {
+        p.togglePlay();
+      } else if (action === 'next') {
+        p.next();
+      } else if (action === 'prev') {
+        p.previous();
+      }
+    });
+
+    return () => {
+      unsubPlayer();
+      unsubActions();
+    };
+  }, []);
+
   const extension = useExtension();
   const bannerDismissed = useUi((s) => s.installBannerDismissed);
   const dismissBanner = useUi((s) => s.dismissInstallBanner);

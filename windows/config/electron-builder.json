@@ -1,0 +1,67 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.musophone.desktop",
+  "productName": "MusoPhone",
+  "copyright": "Copyright © 2026 Al Shahriar Sowan · Eagox Studio",
+  "directories": {
+    "output": "dist",
+    "buildResources": "assets"
+  },
+  "files": [
+    "src/**/*",
+    "assets/**/*",
+    "web-dist/**/*",
+    "package.json",
+    "!**/*.map",
+    "!**/*.md"
+  ],
+  "asar": true,
+  "compression": "maximum",
+  "npmRebuild": false,
+  "buildDependenciesFromSource": false,
+  "extraMetadata": {
+    "main": "src/main.cjs"
+  },
+  "forceCodeSigning": false,
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "Alshahriar-07",
+      "repo": "Musophone",
+      "releaseType": "release"
+    }
+  ],
+  "win": {
+    "icon": "assets/icon.ico",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": true,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "MusoPhone",
+    "uninstallDisplayName": "MusoPhone",
+    "deleteAppDataOnUninstall": false,
+    "runAfterFinish": true,
+    "artifactName": "MusoPhone-Setup-x64.exe",
+    "installerIcon": "assets/icon.ico",
+    "uninstallerIcon": "assets/icon.ico",
+    "installerHeaderIcon": "assets/icon.ico"
+  },
+  "portable": {
+    "artifactName": "MusoPhone-winx64.exe",
+    "splashImage": "assets/logo-splash.bmp"
+  }
+}

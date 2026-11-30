@@ -13,7 +13,17 @@ import { Select } from '@/components/Select';
 import { AUTOMIX_BARS } from '@/playback/automix/choices';
 import { ACCENTS, useAppearance } from '@/state/appearance';
 import { CROSSFADE_CHOICES, usePlayer } from '@/state/player';
-import { AppleMusicIntegration, AppleMusicToggles, CanvasToggle, DiscordIntegration, LyricSourcesAccess, SpotifyIntegration, Toggle } from './IntegrationSettings';
+import {
+  AppleMusicIntegration,
+  AppleMusicToggles,
+  CanvasToggle,
+  desktopBridge,
+  DiscordIntegration,
+  LyricSourcesAccess,
+  SpotifyIntegration,
+  Toggle,
+  YoutubeAccount,
+} from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
 
 const LyricsSettings = lazy(() => import('@/shell/LyricsSettings').then((m) => ({ default: m.LyricsSettings })));
@@ -136,7 +146,11 @@ export default function SettingsPage() {
           <div className={settingsUi.integration}>
             <Glyph Icon={SiYoutubemusic} color="#ffffff" ink="#ff0033" />
             <span className={settingsUi.integrationName}>YouTube Music</span>
-            <span className={settingsUi.integrationValue}>{youtubeText(yt)}</span>
+            {desktopBridge()?.accounts ? (
+              <YoutubeAccount />
+            ) : (
+              <span className={settingsUi.integrationValue}>{youtubeText(yt)}</span>
+            )}
           </div>
           <div className={settingsUi.integration}>
             <Glyph Icon={SiSpotify} color="#1ed760" />
@@ -270,6 +284,18 @@ export default function SettingsPage() {
             </span>
           </a>
           <LinkRow to="/about" title="About & Credits" value="Creator, studio & licences" />
+          {desktopBridge()?.updates && (
+            <button
+              className={`${settingsUi.integrationPlain} ${settingsUi.linkRow}`}
+              onClick={() => void desktopBridge()?.updates?.check()}
+            >
+              <span className={settingsUi.integrationName}>Check for Updates</span>
+              <span className={settingsUi.value}>
+                Windows · v{desktopBridge()?.version}
+                <ChevronRight size={16} />
+              </span>
+            </button>
+          )}
         </section>
         <p className={settingsUi.footer}>
           MusoPhone is an independently developed music player with its own interface and design system. It is built on

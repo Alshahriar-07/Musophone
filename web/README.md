@@ -76,7 +76,8 @@ Everything the site shows as MusoPhone is one set, sourced from one mark:
 | Favicon | `app/public/favicon.ico` | The official Windows icon (`assets/icon.ico`) |
 | PWA and touch icons | `app/public/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | The same official icon, resized |
 | Extension toolbar icons | `extension/public/icon/{16,32,48,96,128}.png` | The same official icon, for either browser |
-| About hero | `app/public/brand/musophone-logo.webp` | The official horizontal logo (`assets/logo.png`) |
+| About hero | `app/src/assets/musophone-icon.png` | The official app icon (`assets/icon.png`) |
+| Loading screen | `app/public/logo.png` | The official horizontal logo (`assets/logo.png`) — used only by the boot screen |
 | Social card | `app/public/og-image.png` | `scripts/brand/og-image.html`, with the official icon |
 | Colours and type | `app/src/styles/tokens.css`, `global.css` | The MusoPhone palette: true black, neutral charcoal surfaces, crimson accent |
 | Full-resolution originals | `assets/` | The app icon, Windows icon, wordmark and both promotional banners |
@@ -95,9 +96,11 @@ chrome --headless=new --disable-gpu --hide-scrollbars \
   scripts/brand/og-image.html
 ```
 
-The official mark is never redrawn. The site, the PWA, the social card and the
-extension toolbar all render the project's own `assets/icon.png` (plus its
-`.ico` for browsers that ask for one), and `index.html` links them directly.
+The official mark is never redrawn. The site, the PWA, the social card, the
+About page and the extension toolbar all render the project's own
+`assets/icon.png` (plus its `.ico` for browsers that ask for one), and
+`index.html` links them directly. `assets/logo.png` appears only on the initial
+loading screen.
 
 ### Metadata and sharing
 

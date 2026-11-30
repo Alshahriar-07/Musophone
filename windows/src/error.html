@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MusoPhone could not start</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0e0f12;
+      color: #f7f7f9;
+      font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: min(520px, calc(100vw - 48px));
+      padding: 32px;
+      border-radius: 12px;
+      background: #181818;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff4d67, #b31833);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    h1 { margin: 18px 0 8px; font-size: 20px; letter-spacing: -0.02em; }
+    p { margin: 0; color: #b3b3b3; font-size: 14px; line-height: 1.6; }
+    code {
+      display: block;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #222222;
+      color: #e7e7ea;
+      font-size: 12px;
+      font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      word-break: break-word;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    button, a.button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button.primary { background: #ffffff; color: #000000; }
+    button.primary:hover { background: #eaeaea; }
+    a.button { background: #2a2a2a; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.08); }
+    a.button:hover { background: #333333; }
+    .hint { margin-top: 18px; font-size: 12px; color: #727272; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark">M</div>
+    <h1>MusoPhone could not load its interface</h1>
+    <p>
+      The bundled player did not finish starting. Reloading fixes most cases; if it keeps happening,
+      the installation may be incomplete and reinstalling from the latest release will repair it.
+    </p>
+    <code id="reason">Unknown error</code>
+    <div class="actions">
+      <button class="primary" id="reload">Reload</button>
+      <a class="button" href="https://github.com/Alshahriar-07/Musophone/releases/latest" target="_blank" rel="noreferrer">
+        Download the latest build
+      </a>
+    </div>
+    <p class="hint">Your playlists, settings and downloads stay in your user folder and are never touched by a repair.</p>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const reason = params.get('reason');
+    const version = params.get('version');
+    document.getElementById('reason').textContent = reason
+      ? `${reason}${version ? ` · v${version}` : ''}`
+      : `Unknown error${version ? ` · v${version}` : ''}`;
+    document.getElementById('reload').addEventListener('click', () => {
+      location.replace('app://musophone/index.html');
+    });
+  </script>
+</body>
+</html>

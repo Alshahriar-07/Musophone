@@ -16,9 +16,9 @@ promotional banners.
 
 The web app's derived, optimised copies live with the site so they ship with
 it: `web/app/public/favicon.ico` (the official `.ico`), `icon-192.png`,
-`icon-512.png`, `apple-touch-icon.png`, the About lockup at
-`web/app/public/brand/musophone-logo.webp`, and the 1200 × 630 social card
-`og-image.png`. Regenerate the raster icons with
+`icon-512.png`, `apple-touch-icon.png`, the boot-screen lockup at
+`web/app/public/logo.png`, and the 1200 × 630 social card `og-image.png`.
+Regenerate the raster icons with
 `corepack pnpm --dir web/extension icons` and the social card from
 `web/scripts/brand/og-image.html`.
 
@@ -43,9 +43,11 @@ Use `icon.png` for application interfaces, previews and store listings, and
 
 ### Logo
 
-Use `logo.png` for the about section, website header, splash screens and
-documentation. Keep clear space around the lockup equal to the height of the
-icon, and never place the wordmark on a busy image without a dark scrim.
+Use `logo.png` only on the initial loading screen (the boot overlay, and the
+portable build's splash). It is not an application icon: the About section,
+menus, window icon and every other surface use `icon.png`. Keep clear space
+around the lockup equal to the height of the icon, and never place the wordmark
+on a busy image without a dark scrim.
 
 ### Banner
 

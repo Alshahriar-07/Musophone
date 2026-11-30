@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MusoPhone Mini Player</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+    .card {
+      width: 100%;
+      height: 100%;
+      background: rgba(18, 18, 18, 0.92);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 12px;
+      position: relative;
+      -webkit-app-region: drag;
+    }
+    .art-container {
+      width: 54px;
+      height: 54px;
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #242424;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    .art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+    .title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+    .artist {
+      font-size: 11px;
+      color: #a4a4a4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      -webkit-app-region: no-drag;
+    }
+    .btn {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #b3b3b3;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .btn:active {
+      transform: scale(0.92);
+    }
+    .btn-play {
+      background: #ffffff;
+      color: #000000;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+    .btn-play:hover {
+      background: #f0f0f0;
+      color: #000000;
+      transform: scale(1.05);
+    }
+    .btn-play:active {
+      transform: scale(0.94);
+    }
+    .actions {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      -webkit-app-region: no-drag;
+    }
+    .btn-action {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      color: #727272;
+    }
+    .btn-action:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #1ed760;
+      transition: width 0.25s linear;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="actions">
+      <button class="btn btn-action" id="btn-restore" title="Restore MusoPhone">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+      </button>
+      <button class="btn btn-action" id="btn-close" title="Close Mini Player">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="art-container">
+      <img id="track-art" class="art" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54' viewBox='0 0 24 24' fill='none' stroke='%23727272' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9 9l6 3-6 3V9z' fill='%23727272'/%3E%3C/svg%3E" alt="Album Art">
+    </div>
+
+    <div class="info">
+      <div class="title" id="track-title">Not Playing</div>
+      <div class="artist" id="track-artist">MusoPhone Desktop</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="btn-prev" title="Previous">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="19 20 9 12 19 4 19 20"></polygon>
+          <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="3"></line>
+        </svg>
+      </button>
+
+      <button class="btn btn-play" id="btn-play" title="Play/Pause">
+        <svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <svg id="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+          <rect x="6" y="4" width="4" height="16"></rect>
+          <rect x="14" y="4" width="4" height="16"></rect>
+        </svg>
+      </button>
+
+      <button class="btn" id="btn-next" title="Next">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 4 15 12 5 20 5 4"></polygon>
+          <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="3"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <script>
+    const { onSync, action } = window.miniPlayer;
+
+    const trackArt = document.getElementById('track-art');
+    const trackTitle = document.getElementById('track-title');
+    const trackArtist = document.getElementById('track-artist');
+    const iconPlay = document.getElementById('icon-play');
+    const iconPause = document.getElementById('icon-pause');
+    const progressFill = document.getElementById('progress-fill');
+
+    let isPlaying = false;
+
+    onSync((data) => {
+      if (!data) return;
+      if (data.title) trackTitle.textContent = data.title;
+      if (data.artist) trackArtist.textContent = data.artist;
+      if (data.artwork) trackArt.src = data.artwork;
+      
+      isPlaying = !!data.isPlaying;
+      if (isPlaying) {
+        iconPlay.style.display = 'none';
+        iconPause.style.display = 'block';
+      } else {
+        iconPlay.style.display = 'block';
+        iconPause.style.display = 'none';
+      }
+
+      if (typeof data.progress === 'number' && typeof data.duration === 'number' && data.duration > 0) {
+        const pct = Math.min(100, Math.max(0, (data.progress / data.duration) * 100));
+        progressFill.style.width = pct + '%';
+      }
+    });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      action(isPlaying ? 'pause' : 'play');
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      action('next');
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      action('prev');
+    });
+
+    document.getElementById('btn-restore').addEventListener('click', () => {
+      action('restore');
+    });
+
+    document.getElementById('btn-close').addEventListener('click', () => {
+      action('close');
+    });
+
+    // Double-click card to restore main window
+    document.getElementById('card').addEventListener('dblclick', (e) => {
+      if (e.target.closest('button')) return;
+      action('restore');
+    });
+  </script>
+</body>
+</html>
