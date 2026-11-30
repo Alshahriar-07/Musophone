@@ -13,7 +13,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/",
+    "test": "node --test tests/app-paths.test.cjs tests/http.test.cjs tests/update-flow.test.cjs tests/version.test.cjs",
     "icons": "node scripts/create-icon.cjs",
     "prepare:web": "node scripts/prepare-web.cjs",
     "build": "node scripts/build.cjs",
