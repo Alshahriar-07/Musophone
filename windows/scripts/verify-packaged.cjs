@@ -55,7 +55,9 @@ async function waitUntil(cdp, expression, timeoutMs = 40_000) {
   return false;
 }
 
-async function waitForTarget(timeoutMs = 40_000) {
+// A freshly downloaded portable has to extract ~110 MB on first run while
+// Defender scans it; give that a generous window before calling it a failure.
+async function waitForTarget(timeoutMs = 90_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
