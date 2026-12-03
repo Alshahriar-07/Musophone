@@ -285,12 +285,34 @@ export async function createPlaylist(title: string, videoIds: string[], descript
     title,
     description,
     privacyStatus: 'PRIVATE',
-    videoIds,
+    ...(videoIds.length > 0 && { videoIds }),
     client: 'YTMUSIC',
   });
-  const id = (response.data as { playlistId?: string } | undefined)?.playlistId;
+  // Normally a bare top-level id; occasionally only inside the command that
+  // navigates the web client to the new page, so find it by name as a fallback.
+  const id =
+    (response.data as { playlistId?: string } | undefined)?.playlistId ?? findString(response.data, 'playlistId');
   if (!id) throw new Error('YouTube Music did not make the playlist');
   return id;
+}
+
+/** The first string stored under [key], anywhere inside a raw response. */
+function findString(root: unknown, key: string): string | null {
+  if (Array.isArray(root)) {
+    for (const item of root) {
+      const found = findString(item, key);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (root && typeof root === 'object') {
+    for (const [k, value] of Object.entries(root)) {
+      if (k === key && typeof value === 'string') return value;
+      const found = findString(value, key);
+      if (found) return found;
+    }
+  }
+  return null;
 }
 
 // ---- AutoPlay (phase 6) -------------------------------------------------------------

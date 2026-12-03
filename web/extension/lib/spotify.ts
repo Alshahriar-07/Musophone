@@ -515,16 +515,19 @@ export async function tracks(playlistId: string, offset: number): Promise<Spotif
   );
 }
 
-/** A playlist's name and cover at full size (the library list only carries a thumbnail). */
-export async function playlistInfo(playlistId: string): Promise<{ name: string; owner: string | null; imageUrl: string | null; total: number }> {
+/** A playlist's name, description and cover at full size (the library list only carries a thumbnail). */
+export async function playlistInfo(
+  playlistId: string,
+): Promise<{ name: string; description: string | null; owner: string | null; imageUrl: string | null; total: number }> {
   if (playlistId === LIKED_ID) {
     const page = parseLikedPage(await gql('fetchLibraryTracks', { offset: 0, limit: 1 }));
-    return { name: 'Liked Songs', owner: null, imageUrl: LIKED_COVER, total: page.total };
+    return { name: 'Liked Songs', description: null, owner: null, imageUrl: LIKED_COVER, total: page.total };
   }
   const root = await gql('fetchPlaylist', { uri: `spotify:playlist:${playlistId}`, offset: 0, limit: 1, enableWatchFeedEntrypoint: false });
   const playlist = obj(path(root, 'data', 'playlistV2'));
   return {
     name: str(playlist?.name) ?? 'Playlist',
+    description: str(playlist?.description)?.trim() || null,
     owner: str(path(playlist, 'ownerV2', 'data', 'name')),
     imageUrl: largest(path(arr(path(playlist, 'images', 'items'))[0], 'sources')),
     total: num(path(playlist, 'content', 'totalCount')) ?? 0,

@@ -209,7 +209,7 @@ export interface BridgeMethods {
   'spotify.tracks': { params: { playlistId: string; offset: number }; result: SpotifyPage<SpotifyTrack> };
   'spotify.playlist': {
     params: { playlistId: string };
-    result: { name: string; owner: string | null; imageUrl: string | null; total: number };
+    result: { name: string; description: string | null; owner: string | null; imageUrl: string | null; total: number };
   };
   'spotify.searchTracks': { params: { query: string }; result: SpotifyTrack[] };
   /** The track's looping canvas video, or null when it has none. */
