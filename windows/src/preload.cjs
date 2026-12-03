@@ -132,6 +132,7 @@ contextBridge.exposeInMainWorld('musophoneDesktop', {
   openMiniPlayer: () => send('mini:open'),
   closeMiniPlayer: () => send('mini:close'),
   sendPlayerState: (state) => send('player:state', state),
+  sendLyrics: (payload) => send('player:lyrics', payload),
   onPlayerAction: (callback) => subscribe('player:action', callback),
   onWindowStateChange: () => () => undefined,
 

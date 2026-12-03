@@ -1,0 +1,82 @@
+{
+  "app": "MusoPhone",
+  "versionName": "4.0",
+  "versionCode": 54,
+  "packageName": "com.musophone.player",
+  "buildDate": "2026-12-03",
+  "buildStatus": "success",
+  "buildType": "prodRelease",
+  "minSdk": 26,
+  "targetSdk": 36,
+  "compileSdk": "37.0",
+  "supportedAbis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "toolchain": {
+    "gradle": "8.11.1",
+    "androidGradlePlugin": "8.10.1",
+    "kotlin": "2.3.20",
+    "r8": "8.13.23",
+    "java": "Temurin 21.0.13.1+2",
+    "ndk": "27.0.12077973 (r27)",
+    "cmake": "3.22.1",
+    "androidSdk": "C:\\Users\\alsha\\AppData\\Local\\Temp\\muso-tools\\android-sdk"
+  },
+  "signing": {
+    "scheme": "APK Signature Scheme v2 + v3",
+    "v1": false,
+    "v2": true,
+    "v3": true,
+    "certificateDn": "CN=MusoPhone, OU=Mobile, O=Al Shahriar Sowan, L=Dhaka, ST=Dhaka, C=BD",
+    "certificateSha256": "9edcb3cbbad2b7f8c72677daf5d8f6e6a75a19bf7e9e96080746495130a4a847",
+    "sameCertificateAsPreviousReleases": true
+  },
+  "verification": {
+    "apksigner": "Verifies (all four APKs)",
+    "zipalign16k": "passes zipalign -c -P 16 4 (all four APKs)",
+    "unitTests": {
+      "task": ":app:testDevDebugUnitTest",
+      "tests": 1377,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    }
+  },
+  "apkFiles": [
+    "MusoPhone-4.0.apk",
+    "MusoPhone-4.0-arm64-v8a.apk",
+    "MusoPhone-4.0-armeabi-v7a.apk",
+    "MusoPhone-4.0-x86_64.apk"
+  ],
+  "apkSizes": {
+    "MusoPhone-4.0.apk": 82002382,
+    "MusoPhone-4.0-arm64-v8a.apk": 44572343,
+    "MusoPhone-4.0-armeabi-v7a.apk": 37872009,
+    "MusoPhone-4.0-x86_64.apk": 47053224
+  },
+  "sha256": {
+    "MusoPhone-4.0.apk": "3c67870254c070fb3db2267c507b58b34309dd1130187298600f0e9ab66c30dc",
+    "MusoPhone-4.0-arm64-v8a.apk": "7957deda5564e79293dd100b4a4544f068da60da85207d3f4bc87e09b083cb5a",
+    "MusoPhone-4.0-armeabi-v7a.apk": "de36af93b4858960f3c7243fa51eec31b0cfb15c4c5942cf90ca829fda0a1c69",
+    "MusoPhone-4.0-x86_64.apk": "22c145e859906fe2716dd8ede58a0ac4cf1e556eae1685df860a57bc1369b3b6"
+  },
+  "nativeLibrariesPerAbi": 13,
+  "nativeLibraries": [
+    "libandroidx.graphics.path.so",
+    "libbitchord_analysis.so",
+    "libbitchord_dsd.so",
+    "libbitchord_dst.so",
+    "libbitchord_exclusive.so",
+    "libbitchord_loopmix.so",
+    "libbitchord_usb.so",
+    "libconscrypt_jni.so",
+    "libffmpegJNI.so",
+    "libonnxruntime.so",
+    "libonnxruntime4j_jni.so",
+    "libquickjs.so",
+    "libspake2.so"
+  ],
+  "notes": "Built from the existing v4.0 source without UI or architecture changes. compileSdk remains 37.0 because InnerTubeX v0.7.0 declares minCompileSdk=37/minCompileMinorSdk=0; targetSdk remains 36 and minSdk 26. No AGP or Gradle upgrade was made. No device or emulator was attached, so runtime UI/playback behaviour was not exercised; verification is build, packaging, test, signature and alignment evidence."
+}

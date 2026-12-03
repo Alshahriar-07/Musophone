@@ -23,8 +23,9 @@ const WEB_REMIX_VERSION = '1.20251006.03.00';
 const MAX_LOGINS = 10;
 const ACCOUNTS_TTL_MS = 10 * 60_000;
 const REQUEST_TIMEOUT_MS = 20_000;
-const CHROME_UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36';
+// Derived from the Chromium this build actually ships, so the sign-in page
+// sees a coherent client instead of an Electron token or a version mismatch.
+const CHROME_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
 
 const ANONYMOUS_ALLOWED = [/^https:\/\/www\.youtube\.com\/api\/jnn\//];
 const SIGNED_ALLOWED = [/^https:\/\/(music|www)\.youtube\.com\/youtubei\/v1\//];
@@ -420,13 +421,15 @@ async function signIn(parent, logger) {
       autoHideMenuBar: true,
       backgroundColor: '#0e0f12',
       webPreferences: {
+        // Set before the first request, unlike a post-creation setUserAgent,
+        // so Google's very first check already sees Chrome.
+        userAgent: CHROME_UA,
         contextIsolation: true,
         nodeIntegration: false,
         sandbox: true,
         devTools: false,
       },
     });
-    loginWindow.webContents.setUserAgent(CHROME_UA);
     loginWindow.webContents.setWindowOpenHandler(({ url }) => {
       if (/^https:/i.test(url)) loginWindow.loadURL(url).catch(() => undefined);
       return { action: 'deny' };

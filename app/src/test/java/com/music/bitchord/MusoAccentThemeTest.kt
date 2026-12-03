@@ -91,17 +91,17 @@ class MusoAccentThemeTest {
     }
 
     @Test
-    fun `dark appearance is a deep ground with neutral charcoal surfaces`() {
+    fun `dark appearance is a true black ground with neutral charcoal surfaces`() {
         val black = Color(0xFF000000)
         for (theme in MusoAccentTheme.entries) {
             val scheme = theme.colorScheme(dark = true)
-            // v3.1 correction: the ground is near-black rather than a flat
-            // #000 field, so translucent glass has something to sit on. It has
-            // to stay dark enough to read as the app's black foundation.
-            assertTrue("$theme dark background must not be flat black", scheme.background != black)
+            // v4.0: a browse-first page is a true-black field with artwork on
+            // it. The ambient layer and the charcoal surface ladder sit above
+            // that ground, which is what keeps panels visible.
+            assertEquals("$theme dark background must be true black", black, scheme.background)
             assertTrue(
-                "$theme dark background must stay near-black",
-                luminance(scheme.background) < 0.004,
+                "$theme dark background must stay black",
+                luminance(scheme.background) == 0.0,
             )
             assertTrue("$theme surface must sit above black", luminance(scheme.surface) > 0.0)
             assertTrue(

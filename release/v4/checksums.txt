@@ -1,0 +1,8 @@
+# MusoPhone 4.0 (versionCode 54) — release checksums
+# Built 2026-12-03 with Gradle 8.11.1, AGP 8.10.1, NDK 27.0.12077973.
+# SHA-256 is over the exact file named below.
+
+3c67870254c070fb3db2267c507b58b34309dd1130187298600f0e9ab66c30dc  MusoPhone-4.0.apk                 82002382 bytes  universal (arm64-v8a + armeabi-v7a + x86_64)
+7957deda5564e79293dd100b4a4544f068da60da85207d3f4bc87e09b083cb5a  MusoPhone-4.0-arm64-v8a.apk       44572343 bytes  arm64-v8a
+de36af93b4858960f3c7243fa51eec31b0cfb15c4c5942cf90ca829fda0a1c69  MusoPhone-4.0-armeabi-v7a.apk     37872009 bytes  armeabi-v7a
+22c145e859906fe2716dd8ede58a0ac4cf1e556eae1685df860a57bc1369b3b6  MusoPhone-4.0-x86_64.apk          47053224 bytes  x86_64

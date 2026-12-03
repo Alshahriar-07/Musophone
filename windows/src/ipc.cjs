@@ -12,15 +12,18 @@ const youtube = require('./native/youtube.cjs');
  */
 
 function createIpcRegistrar(ctx) {
-  // The update dialog lives in the package (file://) rather than on the app
-  // origin, so it is trusted by webContents identity, never by URL alone.
-  const isUpdateWindow = (event) => {
-    const window = ctx.updateWindow?.getWindow?.();
-    return !!window && !window.isDestroyed() && window.webContents.id === event.sender.id;
-  };
+  // The update dialog and the mini player live in the package (file://)
+  // rather than on the app origin, so they are trusted by webContents
+  // identity, never by URL alone. Without this the mini player's buttons were
+  // silently dropped before they ever reached the renderer.
+  const ownedWindow = (event, window) =>
+    !!window && !window.isDestroyed() && window.webContents.id === event.sender.id;
+
+  const isUpdateWindow = (event) => ownedWindow(event, ctx.updateWindow?.getWindow?.());
+  const isMiniPlayer = (event) => ownedWindow(event, ctx.getMiniPlayer?.());
 
   const trusted = (event) => {
-    if (isUpdateWindow(event)) return true;
+    if (isUpdateWindow(event) || isMiniPlayer(event)) return true;
     const frame = event.senderFrame;
     const url = frame && typeof frame.url === 'string' ? frame.url : '';
     return url === APP_ORIGIN || url.startsWith(`${APP_ORIGIN}/`);
@@ -109,6 +112,22 @@ function createIpcRegistrar(ctx) {
       return;
     }
     if (main && !main.isDestroyed()) main.webContents.send('player:action', action);
+  });
+
+  on('player:lyrics', (event, payload) => {
+    if (senderWindow(event) !== ctx.getMainWindow()) return;
+    if (!payload || typeof payload !== 'object') return;
+    const lines = Array.isArray(payload.lines)
+      ? payload.lines
+          .filter((line) => line && typeof line.text === 'string' && Number.isFinite(Number(line.t)))
+          .slice(0, 2000)
+          .map((line) => ({ t: Math.max(0, Number(line.t)), text: line.text.slice(0, 400) }))
+      : [];
+    ctx.setPlayerLyrics({
+      trackId: typeof payload.trackId === 'string' ? payload.trackId : null,
+      synced: payload.synced === true && lines.length > 0,
+      lines,
+    });
   });
 
   on('player:state', (event, state) => {

@@ -194,7 +194,33 @@ because NSIS loads the portable splash as a bitmap. `npm run build` runs it auto
 
 ---
 
-## 6. Verification performed
+## 6. Mini player, live lyrics and sign-in
+
+**Why its buttons were dead.** The mini player loads `mini-player.html` from the package, so its
+`file://` origin failed the IPC sender check that guards `app://musophone`. Every `mini:action`
+was dropped before it reached the renderer — while `player:sync` (main → mini) kept flowing, so
+the window looked alive. The mini player is now trusted by `webContents` identity, exactly like
+the update dialog, and the controls are exercised with real mouse events in verification.
+
+**Lyrics.** The renderer sends the playing track's synchronized lines (`useLyrics`, the same
+engine the lyrics panel uses) over `player:lyrics`; the main process forwards them to the
+floating window and caches the last set for reopen. The window positions itself with a binary
+search over the timestamps and interpolates between the ~4 Hz playback updates, so the active
+line changes without polling and stays correct after a seek or a track change. Lines that a
+provider does not have are never invented: the section reads "Lyrics unavailable".
+
+**Design.** The window grew from 340×104 to 372×208: artwork, title, artist and transport share
+the top row, expand/close sit with the title, and a bordered lyrics area below shows previous,
+current and next lines. The active line fades and lifts into place; `prefers-reduced-motion`
+disables that. Glass is a single translucent layer with `backdrop-filter`, no gradients.
+
+**Google sign-in.** Google refuses clients whose user agent carries an `Electron/…` token, which
+is what made sign-in fail. The whole app now sets `app.userAgentFallback` from its real Chromium
+version, and the sign-in window passes the same UA to `webPreferences` before the first request
+(a post-creation `setUserAgent` can race the first navigation). Cookie handling is unchanged:
+the session lives in the main process, never in the renderer, and the app never sees a password.
+
+## 7. Verification performed
 
 * `npm test` — 16 tests: MIME/path-traversal, bridge body serialisation, version ordering
   (including prefixed tags such as `windows-v9.9.9`), and a local release feed exercising
@@ -214,12 +240,25 @@ because NSIS loads the portable splash as a bitmap. `npm run build` runs it auto
   and `logo.png`. The icons embedded in `MusoPhone.exe`, `MusoPhone-Setup-x64.exe` and
   `MusoPhone-winx64.exe` were extracted with `System.Drawing.Icon` and match the square app
   icon. `assets/logo-splash.bmp` was rendered back to PNG and inspected.
+* `node scripts/verify-mini-player.cjs` — opens the real floating window and checks, in order:
+  track paint, previous/current/next lyrics, seeking, time interpolation between updates, the
+  entrance animation, the unavailable state, the renderer streaming its own lyrics channel,
+  and real CDP mouse clicks on play/next/previous reaching the renderer. It then minimizes the
+  app (window stays visible), clicks Expand (window hides, main window visible and focused) and
+  Close (window hides). 20/20.
+* `node scripts/verify-google-signin.cjs` — opens the real sign-in window through the Settings
+  IPC and confirms Google serves its account form ("Sign in to continue to YouTube") with a
+  Chrome UA and no `disallowed_useragent` redirect. 6/6. Entering credentials is manual.
 * Web build (`tsc` + Vite) and the desktop's own modules both pass; the Android and backend
   projects were not touched.
 
 ### Not verified here
 
 * No Windows 10 machine was available; only Windows 11 (10.0.26300) was tested.
+* Google sign-in was verified up to Google's account form; no real Google password was entered,
+  so the post-login cookie read and account chip were not observed in this environment.
+* Live lyrics were verified with synthetic lines and real timing behaviour, not against a live
+  provider response for a specific song; provider availability depends on the network.
 * No real GitHub Windows release existed yet, so "download and install a published update,
   then restart" was exercised against a local feed (everything except running the installer
   and relaunching). Post-upgrade settings persistence was not observed on a real upgrade.
@@ -235,7 +274,7 @@ because NSIS loads the portable splash as a bitmap. `npm run build` runs it auto
 
 ---
 
-## 7. Known limitations
+## 8. Known limitations
 
 * Portable builds cannot self-install updates; they link to the release page instead.
 * Discord presence requires the Discord desktop client to be running.

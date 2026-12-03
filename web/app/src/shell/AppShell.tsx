@@ -5,6 +5,7 @@ import { useDiscordPresence } from '@/playback/discordPresence';
 import { startHistoryReporting } from '@/playback/historyReporting';
 import { startLivePresence } from '@/playback/livePresence';
 import { usePlayer, getPlayhead } from '@/state/player';
+import { useLyrics } from '@/lyrics/useLyrics';
 import { Outlet, useLocation } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
@@ -43,7 +44,35 @@ function useDocumentTitle() {
  * content column takes back whatever the rail's collapsed state frees; the
  * player dock floats over the page's foot and Up Next / Lyrics over its edge.
  */
+/**
+ * Feeds the floating Windows mini player the same synchronized lyrics the
+ * in-app panel uses. It only mounts in the desktop build, so the web player
+ * makes no extra lyrics requests.
+ */
+function DesktopLyricsBridge() {
+  const lyrics = useLyrics();
+  const videoId = usePlayer((s) => s.nowPlaying?.videoId ?? null);
+
+  useEffect(() => {
+    const desktop = (window as unknown as { musophoneDesktop?: { sendLyrics?: (payload: unknown) => void } })
+      .musophoneDesktop;
+    if (!desktop?.sendLyrics) return;
+    const result = lyrics.data;
+    const lines =
+      result?.synced === true
+        ? result.lines
+            .map((line) => ({ t: line.timeMs, text: line.text.trim() }))
+            .filter((line) => line.text.length > 0)
+        : [];
+    desktop.sendLyrics({ trackId: videoId, synced: lines.length > 0, lines });
+  }, [lyrics.data, videoId]);
+
+  return null;
+}
+
 export function AppShell() {
+  const desktopBridge =
+    typeof window !== 'undefined' && !!(window as unknown as { musophoneDesktop?: unknown }).musophoneDesktop;
   useDocumentTitle();
   const { pathname } = useLocation();
   useKeyboardShortcuts();
@@ -170,6 +199,7 @@ export function AppShell() {
         <PlayerBar />
       </div>
       <MiniPlayerWindow />
+      {desktopBridge ? <DesktopLyricsBridge /> : null}
       {fullScreen && (
         <Suspense fallback={null}>
           <FullScreenPlayer />

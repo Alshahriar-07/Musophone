@@ -15,6 +15,13 @@ const { createUpdateWindowManager } = require('./update-window.cjs');
 app.setAppUserModelId('com.musophone.desktop');
 app.setName('MusoPhone');
 
+// Google and YouTube refuse embedded browsers that identify themselves with an
+// `Electron/x` token, so the whole app presents the Chromium version it really
+// runs on. The mini player and the sign-in window load from file:// too; a
+// consistent UA keeps Google on the normal sign-in page instead of its
+// "this browser or app may not be secure" roadblock.
+app.userAgentFallback = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
+
 // A single instance owns the window, the tray-less mini player and the updater.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -38,6 +45,7 @@ function start() {
   let updateWindow = null;
   let logger = null;
   let lastPlayerState = null;
+  let lastPlayerLyrics = null;
 
   registerAppSchemes(require('electron').protocol);
 
@@ -232,8 +240,8 @@ function start() {
 
   function createMiniPlayerWindow() {
     miniPlayerWindow = new BrowserWindow({
-      width: 340,
-      height: 104,
+      width: 372,
+      height: 208,
       frame: false,
       transparent: true,
       resizable: false,
@@ -270,10 +278,11 @@ function start() {
     if (!miniPlayerWindow || miniPlayerWindow.isDestroyed()) createMiniPlayerWindow();
     if (!miniPlayerWindow) return;
     if (lastPlayerState) miniPlayerWindow.webContents.send('player:sync', lastPlayerState);
+    if (lastPlayerLyrics) miniPlayerWindow.webContents.send('player:lyrics', lastPlayerLyrics);
     const { workArea } = screen.getPrimaryDisplay();
     miniPlayerWindow.setPosition(
-      Math.round(workArea.x + workArea.width - 360),
-      Math.round(workArea.y + workArea.height - 124),
+      Math.round(workArea.x + workArea.width - 388),
+      Math.round(workArea.y + workArea.height - 224),
       false,
     );
     miniPlayerWindow.showInactive();
@@ -369,6 +378,11 @@ function start() {
         if (miniPlayerWindow && !miniPlayerWindow.isDestroyed()) miniPlayerWindow.webContents.send('player:sync', state);
       },
       getPlayerState: () => lastPlayerState,
+      setPlayerLyrics: (lyrics) => {
+        lastPlayerLyrics = lyrics;
+        if (miniPlayerWindow && !miniPlayerWindow.isDestroyed()) miniPlayerWindow.webContents.send('player:lyrics', lyrics);
+      },
+      getPlayerLyrics: () => lastPlayerLyrics,
       updater,
       updateWindow,
       broadcast,

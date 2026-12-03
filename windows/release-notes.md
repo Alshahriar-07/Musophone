@@ -1,9 +1,10 @@
-MusoPhone 2.6.0 for Windows — first production release of the standalone desktop app.
+MusoPhone 2.7.0 for Windows — the desktop experience update.
 
-• The full MusoPhone web player, packaged locally: no server, no extension, no browser.
-• Native Windows integration for everything the browser extension used to provide.
-• Automatic updates from GitHub Releases, verified by SHA-256 (and a signed manifest when the
-  release is signed).
-• Installer and portable build, with a Start Menu shortcut, optional desktop shortcut and an
-  uninstaller that leaves your settings and downloads alone.
-• Window state, mini player, Discord Rich Presence and native YouTube Music sign-in.
+• Google sign-in now works: the app identifies itself as the Chromium build it runs, so Google
+  shows its normal account form instead of refusing the embedded browser.
+• The floating mini player has a refined glass layout and a new live lyrics section showing the
+  previous, current and next line.
+• Every mini-player control now works: previous, play/pause, next, expand and close.
+• Lyrics follow seeks and track changes, animate as the active line changes, and show a clean
+  "Lyrics unavailable" state when a track has none.
+• Playback, the main interface and your settings are unchanged.

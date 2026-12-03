@@ -86,6 +86,7 @@ import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.model.SearchHistoryEntity
 import com.music.bitchord.data.model.EntityType
 import com.music.bitchord.ui.components.MessageState
+import com.music.bitchord.ui.components.MusoV4SectionHeader
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.RowMoreButton
 import com.music.bitchord.ui.components.ROW_DIVIDER_INSET
@@ -235,10 +236,14 @@ fun SearchScreen(
                     // close to the top as the frosted bar allows.
                     Text(
                         text = stringResource(Res.string.search),
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = (-0.4).sp,
+                        // v4.0: the page name is the loudest thing on the page,
+                        // at the same size and weight as every other tab's —
+                        // and the field beneath it is the only control above
+                        // the content.
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.W700,
+                            letterSpacing = (-0.6).sp,
                         ),
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
@@ -468,30 +473,17 @@ fun SearchScreen(
 
 private data class SearchSection(val title: String?, val rows: List<SearchResult>)
 
-/** A results group heading: accent marker, name, and the honest size of the group. */
+/**
+ * A results group heading, v4.0: the section name and the honest size of the
+ * group, in the same heading the shelves and the library use. Search results
+ * are a page of sections, so they are announced like every other section.
+ */
 @Composable
 private fun SearchSectionHeader(title: String, count: Int) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 16.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = count.toString(),
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.9.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-        )
-    }
+    MusoV4SectionHeader(
+        title = title,
+        subtitle = count.toString(),
+    )
 }
 
 /** An album, playlist or artist hit as a cover card instead of a list row. */
@@ -503,7 +495,7 @@ private fun SearchBrowseTile(
     onLongPress: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val shape = if (item.type == BrowseType.ARTIST) CircleShape else RoundedCornerShape(16.dp)
+    val shape = if (item.type == BrowseType.ARTIST) CircleShape else RoundedCornerShape(6.dp)
     Column(
         modifier = modifier
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)

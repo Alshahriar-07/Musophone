@@ -53,14 +53,22 @@ object MusoV26 {
     /** Room between two sections of a page. */
     val SectionGap: Dp = 22.dp
 
-    /** The corner of any artwork: a sleeve, a cover, a video still. */
-    val CoverRadius: Dp = 10.dp
+    /**
+     * The corner of any artwork: a sleeve, a cover, a video still.
+     *
+     * v4.0 tightens it from 10 dp to 6 dp. A cover at 10 dp starts to read as a
+     * rounded card that happens to contain a picture; at 6 it reads as a print
+     * laid on the page, which is the direction the whole 4.0 pass is in. Every
+     * surface that draws artwork reads this value, so the change reaches all of
+     * them at once rather than page by page.
+     */
+    val CoverRadius: Dp = 6.dp
 
     /** The corner of a raised surface that is not artwork. */
-    val CardRadius: Dp = 14.dp
+    val CardRadius: Dp = 10.dp
 
     /** The corner of a large grouped surface — a settings card, a sheet panel. */
-    val GroupRadius: Dp = 18.dp
+    val GroupRadius: Dp = 14.dp
 }
 
 /**

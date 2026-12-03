@@ -1,12 +1,51 @@
 # MusoPhone — implementation progress
 
-Source of truth for the current release: `MusoPhone_UI_Redesign_v3.1_Implementation_Plan.md`
-(v3.1) and the v3.2 brief (animated Liquid Glass + GitHub auto update).
+Source of truth for the current release: this file, with the change record in
+`CHANGELOG.md` and the audit for the current pass in `REPORT.md`.
 
 ## Current state
 
-**v3.2 (version code 53) is implemented, unit-tested, release-built, signed and
-packaged in `release/v3.2/`.**
+**v4.0 (version code 54) is implemented and Kotlin-compiled. It is not built into
+an APK on this machine — see the v4.0 section below.**
+
+**v3.2 (version code 53) — previously implemented, unit-tested, release-built,
+signed and packaged in `release/v3.2/`.**
+
+## v4.0 — 3 December 2026
+
+A browse-first redesign of every phone screen except the player. The design
+system is `sharedUi/.../components/MusoV4.kt`; Home, Your Library, Search and the
+release header were recomposed on top of it, and the two shared token files
+(`MusoTokens`, `MusoV26`) moved the rest of the app with them.
+
+### Verification actually run
+
+| Check | Result |
+| :-- | :-- |
+| `:sharedUi:compileKotlinJvm` | success |
+| `:app:compileProdDebugKotlin` against API 36 with `-Pandroid.experimental.disableCompileSdkChecks=true` | success |
+| `:sharedUi:jvmTest` | 114 tests, 0 failures |
+| `:app:testDevDebugUnitTest` | **not run** in this pass |
+| `:app:assembleProdRelease` / APK | **not produced** |
+| Device install / launch / screenshots | **not performed** — no device or emulator |
+
+### Why no APK
+
+The app compiles with `compileSdk = 37` (an `innertubex-android` AAR
+requirement). AGP 8.10.1 resolves that to the canonical platform hash
+`android-37`, but API 37 is published only as minor-versioned packages
+(`platforms;android-37.0`, `37.1`, `37.2`). On this machine the SDK has real
+platform 36 only, so the Kotlin compile was run against 36 with the compile-SDK
+check disabled and the `compileSdk` override was reverted afterwards. Cut the
+release on a machine whose SDK/AGP can resolve 37.
+
+### Known limitations
+
+1. No visual verification of any redesigned screen.
+2. No functional regression run — playback, sign-in, downloads and the updater
+   need a device and live services.
+3. New strings exist in English only; other locales fall back to it.
+4. The player page was intentionally left untouched.
 
 **It has not been seen on a screen.** `adb devices` returned an empty list and no
 emulator is installed on this machine, so there are no screenshots, no install/launch

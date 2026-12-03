@@ -4,6 +4,75 @@ MusoPhone is an independent Android music player by EAGOX STUDIO TEAM.
 Version numbers are the app's `versionName`; the version code in brackets is the
 one Android compares for updates.
 
+## 4.0 (54) — 3 December 2026
+
+A browse-first redesign of the phone app in the direction of a modern streaming
+service. Every screen except the now-playing player is restyled; playback,
+queue, lyrics, sources, downloads, accounts, settings, statistics and the GitHub
+updater are unchanged.
+
+### Added — the v4.0 design system
+
+- `MusoV4` in the shared UI module: one gutter, one radius ladder (4 / 6 / 8 dp),
+  one section heading, one filter chip, one filled circular play control, a
+  quick-access tile, a library row, and Home's greeting.
+- Nothing in it names a colour: surfaces come from the active colour scheme, so
+  all eight accent themes and both appearances keep working.
+
+### Changed — Home
+
+- Opens on a greeting chosen from the device clock, with the wordmark returned
+  to a mark beside the listener rather than a banner over them.
+- The recents shelf is drawn as a two-column quick-access grid of six tiles
+  under the greeting — artwork, title, and the same tap/long-press actions the
+  pager offered — instead of a fourth pager further down the page.
+- Section headings are one bold line with a quiet "Show all"; the overline and
+  accent rule are gone. Shelf cards lose their rims and their corners tighten.
+
+### Changed — Your Library
+
+- The underline rail is replaced by solid filter chips; the selected chip
+  inverts to ink, the same selected state search filters use.
+- Collections are listed as rows — 56 dp sleeve or artist portrait, name, kind —
+  instead of a 2 × 2 preview grid, so five collections fit where four tiles did
+  and a playlist is distinguishable from an album.
+
+### Changed — Search
+
+- The page name is set at the app's one title size and weight, the field is the
+  only control above the content, and result groups use the shared section
+  heading. Browse tiles are cut to the same artwork corners as covers.
+
+### Changed — album, playlist and artist pages
+
+- The release header is read from the left like every other page: sleeve, a
+  28 sp title, the credit and the metadata on one edge.
+- Play is the app's filled circular control, with shuffle beside it as a quiet
+  circle. Every existing action — add to library, download all, artist link,
+  filter, animations — is still there.
+
+### Changed — foundation
+
+- The dark ground is true black, with a two-step neutral surface ladder and
+  quieter outlines; the accent no longer tints the room, only the controls.
+- `MusoTokens` and `MusoV26` corners were tightened one step, so Settings,
+  Profile, About and every dialog move with the tab pages.
+- The mini player's artwork corner is 6 dp and the bar's own radius is 12 dp.
+
+### Unchanged
+
+- **The player page.** Its layout, artwork, lyrics, queue, seek bar, controls
+  and animations are untouched.
+- Playback engine, queue semantics, downloads, lyrics providers, scrobbling,
+  Discord RPC, Listen Together, casting, Wear OS, the Drive backup and the
+  GitHub update flow.
+
+### Packaging
+
+- versionCode 54, versionName 4.0. Application ID, signing identity and ABIs
+  unchanged. No APK is committed with this entry: see `REPORT.md` for the build
+  status on the machine this change was prepared on.
+
 ## 3.2 (53) — 26 November 2026
 
 Animated Liquid Glass and a complete GitHub-based in-app update system.

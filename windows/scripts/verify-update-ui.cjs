@@ -25,6 +25,7 @@ const args = process.argv.slice(2);
 const exeArg = args.find((arg) => arg.startsWith('--exe='));
 const exe = exeArg ? path.resolve(root, exeArg.split('=')[1]) : path.join(root, 'dist', 'win-unpacked', 'MusoPhone.exe');
 const port = 9231;
+const installedVersion = require(path.join(root, 'package.json')).version;
 const NEW_VERSION = '9.9.9';
 const NOTES = 'A verification build.\n\n• Native bridge\n• Update dialog';
 const results = [];
@@ -207,7 +208,7 @@ async function main() {
       primary: document.getElementById('primary').textContent,
       status: document.getElementById('status').textContent,
     }))()`);
-    record('It shows the installed version', details.current === 'v2.6.0', details.current);
+    record('It shows the installed version', details.current === `v${installedVersion}`, details.current);
     record('It shows the new version', details.latest === `v${NEW_VERSION}`, details.latest);
     record('It shows the release notes', details.notes.includes('Native bridge'), `${details.notes.length} chars`);
 

@@ -1,7 +1,7 @@
 {
   "name": "musophone-desktop",
   "productName": "MusoPhone",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "MusoPhone — standalone Windows desktop music player",
   "main": "src/main.cjs",
   "author": "Al Shahriar Sowan · Eagox Studio",

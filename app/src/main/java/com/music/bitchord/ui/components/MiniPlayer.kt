@@ -131,14 +131,10 @@ private val ROW_PADDING_VERTICAL = 8.dp
 private val ROW_PADDING_HORIZONTAL = 12.dp
 
 /**
- * The artwork's corner, on the 8dp every other thumbnail in the app carries.
- *
- * It used to be 7, picked so the bar's corner could sit concentric with it.
- * A pill has no corner to be concentric with — its radius is whatever half the
- * height happens to be — so that constraint is gone and the artwork can go
- * back to matching [SongRow].
+ * The artwork's corner, on the 6 dp v4.0 gives every piece of artwork in the
+ * app — the same corner a shelf tile, a list row and a release sleeve carry.
  */
-private val ART_CORNER = 10.dp
+private val ART_CORNER = 6.dp
 
 /** Distance that makes a horizontal drag an intentional track change. */
 private val TRACK_SWIPE_THRESHOLD = 72.dp
@@ -384,7 +380,9 @@ fun MiniPlayer(
     // 24 dp radius and a coral ring, which made the mini player the loudest
     // outlined object on every page; the accent now belongs to the play glyph
     // alone.
-    val shape = RoundedCornerShape(16.dp)
+    // v4.0: the bar is one step squarer than it was, so it belongs to the same
+    // geometry as the covers inside it rather than sitting on its own ladder.
+    val shape = RoundedCornerShape(12.dp)
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)

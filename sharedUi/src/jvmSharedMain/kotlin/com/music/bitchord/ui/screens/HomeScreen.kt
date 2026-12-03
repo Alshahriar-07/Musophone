@@ -96,6 +96,10 @@ import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PAGE_HEADER_LIFT
 import com.music.bitchord.ui.components.RowMoreButton
 import com.music.bitchord.ui.components.MusoV26
+import com.music.bitchord.ui.components.MusoV4
+import com.music.bitchord.ui.components.MusoV4QuickAccessTile
+import com.music.bitchord.ui.components.MusoV4SectionHeader
+import com.music.bitchord.ui.components.rememberMusoGreeting
 import com.music.bitchord.ui.components.PullToRefresh
 import com.music.bitchord.ui.components.SHELF_CARD_WIDTH
 import com.music.bitchord.ui.components.VideoThumbnails
@@ -195,6 +199,12 @@ fun HomeScreen(
     /** The Replay year story's button beside the wordmark, or null for none. See [ReplayYearButton]. */
     replayYear: ReplayYearBadge? = null,
 ) {
+    // The feed's own recents shelf is drawn as the quick-access grid under the
+    // greeting rather than as another pager further down — see QuickAccessGrid.
+    // It stays in the loaded data and is only skipped in the feed below, so
+    // nothing about where it comes from changes.
+    val recentsShelf = (state as? UiState.Success)?.data
+        ?.firstOrNull { it.title.equals(RECENTS_TITLE, ignoreCase = true) }
     // Top Picks' pictures and motion wait for the feed — see LocalArtworkImages.
     val feedReady = state !is UiState.Loading
     CompositionLocalProvider(
@@ -253,6 +263,17 @@ fun HomeScreen(
                     )
                 }
             }
+            if (recentsShelf != null && !recentlyPlayedLoading && recentsShelf.items.isNotEmpty()) {
+                item(key = "home:quick-access") {
+                    QuickAccessGrid(
+                        shelf = recentsShelf,
+                        onItemClick = { item -> onItemClick(item, recentsShelf.title) },
+                        onItemLongPress = onItemLongPress,
+                        currentSong = currentSong,
+                        isPlaying = isPlaying,
+                    )
+                }
+            }
             if (onTopPickClick != null) {
                 when {
                     !topPicks.isNullOrEmpty() -> item(key = "top-picks") {
@@ -281,7 +302,7 @@ fun HomeScreen(
                         recentlyPlayedSkeleton()
                     }
                     itemsIndexedShelves(
-                        shelves = state.data,
+                        shelves = state.data.filterNot { it === recentsShelf },
                         onMoodClick = onMoodClick,
                         onMoodsShowAll = onMoodsShowAll,
                         onItemClick = onItemClick,
@@ -435,29 +456,10 @@ private fun Modifier.pagerEdgeFade(): Modifier {
 
 @Composable
 private fun RecentSectionHeader(title: String, subtitle: String) {
-    Column(
-        modifier = Modifier
-            .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 14.dp, bottom = 8.dp)
-            .fillMaxWidth(),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (subtitle.isNotBlank()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+    MusoV4SectionHeader(
+        title = title,
+        subtitle = subtitle.takeIf { it.isNotBlank() },
+    )
 }
 
 @Composable
@@ -616,7 +618,11 @@ private fun HomeTitle(
     // avatar. One and a half times the previous 34dp puts the wordmark at the
     // weight of a title, without changing the avatar opposite it.
     // [LOGO_ASPECT] fixes the width, so the mark cannot stretch.
-    val logoHeight = 51.dp
+    //
+    // v4.0 gives the greeting the heading's weight and returns the wordmark to a
+    // mark: at 34 dp it sits beside the listener rather than over them, and the
+    // first row of listen-again tiles is on screen before anything is scrolled.
+    val logoHeight = 34.dp
     // Read outside the draw lambda: a draw scope is not a composable scope.
     val accent = MaterialTheme.colorScheme.primary
     Column(
@@ -660,22 +666,23 @@ private fun HomeTitle(
 
         Spacer(Modifier.height(14.dp))
         Text(
-            text = title,
+            text = rememberMusoGreeting(
+                morning = stringResource(Res.string.greeting_morning),
+                afternoon = stringResource(Res.string.greeting_afternoon),
+                evening = stringResource(Res.string.greeting_evening),
+            ),
             style = HomeHeadingStyle(),
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (!listenerName.isNullOrBlank()) {
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = listenerName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Text(
+            text = listenerName?.takeIf { it.isNotBlank() } ?: title,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -755,44 +762,14 @@ private const val LOGO_ASPECT = 3f
  */
 @Composable
 internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() -> Unit)? = null) {
-    val displayTitle = localizeShelfTitle(title)
-    val displaySubtitle = localizeShelfSubtitle(subtitle)
-    Row(
-        modifier = Modifier
-            .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 14.dp, bottom = 8.dp)
-            .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = displayTitle,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (displaySubtitle.isNotBlank()) {
-                Text(
-                    text = displaySubtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        if (onShowAll != null) {
-            Text(
-                text = stringResource(Res.string.show_all),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clickable(onClick = onShowAll)
-                    .padding(start = 12.dp, top = 4.dp, bottom = 4.dp),
-            )
-        }
-    }
+    // v4.0: one shared heading for Home, Explore and Library — a bold line and
+    // a quiet "Show all", with no overline and no rule above it.
+    MusoV4SectionHeader(
+        title = localizeShelfTitle(title),
+        subtitle = localizeShelfSubtitle(subtitle).takeIf { it.isNotBlank() },
+        action = if (onShowAll != null) stringResource(Res.string.show_all) else null,
+        onAction = onShowAll,
+    )
 }
 @Composable
 internal fun localizeShelfTitle(title: String): String {
@@ -1169,6 +1146,52 @@ private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector
     }
 }
 
+/**
+ * A recent track's thumbnail in the quick-access grid: the first six of the
+ * recents shelf, two to a row.
+ *
+ * This is the whole of v4.0's Home opening: a greeting, then what you were
+ * listening to. The shelf those items come from is the same `Recents` shelf the
+ * feed has always carried, and a tap and a long-press do exactly what they did
+ * in the pager it replaces — the films do not change, only where they are laid
+ * out.
+ */
+@Composable
+private fun QuickAccessGrid(
+    shelf: HomeShelf,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+    currentSong: Song?,
+    isPlaying: Boolean,
+) {
+    val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = MusoV4.Gutter, end = MusoV4.Gutter, top = 4.dp, bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        shelf.items.take(QUICK_ACCESS_LIMIT).chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { item ->
+                    MusoV4QuickAccessTile(
+                        title = item.title,
+                        artworkUrl = item.thumbnailUrl.artworkAt(CARD_ART_PX),
+                        onClick = { onItemClick(item) },
+                        onLongPress = onItemLongPress?.let { { it(item) } },
+                        isPlaying = isCurrentItem(item) && isPlaying,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** How many recents the quick-access grid shows: three rows of two. */
+private const val QUICK_ACCESS_LIMIT = 6
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ShelfCard(
@@ -1236,7 +1259,6 @@ internal fun ShelfCard(
                         .fillMaxWidth()
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(MusoV26.CoverRadius))
-                        .thumbnailBorder(RoundedCornerShape(MusoV26.CoverRadius))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     AsyncImage(
@@ -1265,7 +1287,7 @@ internal fun ShelfCard(
             }
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.W600),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1275,7 +1297,7 @@ internal fun ShelfCard(
         val displaySubtitle = localizeCardSubtitle(item.subtitle)
         Text(
             text = displaySubtitle,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

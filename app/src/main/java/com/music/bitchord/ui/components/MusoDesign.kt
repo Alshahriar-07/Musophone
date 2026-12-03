@@ -69,14 +69,22 @@ object MusoTokens {
      */
     val Gutter: Dp = 16.dp
 
-    /** Artwork inside rows and tiles. */
-    val ThumbRadius: Dp = 10.dp
+    /**
+     * Artwork inside rows and tiles.
+     *
+     * v4.0 tightens the whole ladder one step (10/16/20 → 6/10/14) so a panel
+     * on Settings or Profile is cut from the same geometry as a cover on Home.
+     * This is the one place both the tab pages and the pushed pages read their
+     * corners from, which is what keeps the redesign from being a Home-only
+     * pass.
+     */
+    val ThumbRadius: Dp = 6.dp
 
     /** The standard raised panel. */
-    val CardRadius: Dp = 16.dp
+    val CardRadius: Dp = 10.dp
 
     /** A group of rows, and the compact control surfaces. */
-    val GroupRadius: Dp = 20.dp
+    val GroupRadius: Dp = 14.dp
 
     /** Room between two sections of a page. */
     val SectionGap: Dp = 22.dp

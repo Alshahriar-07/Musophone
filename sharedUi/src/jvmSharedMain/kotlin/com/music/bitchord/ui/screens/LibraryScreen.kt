@@ -72,6 +72,9 @@ import com.music.bitchord.ui.AppUi
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.MusoV26Header
+import com.music.bitchord.ui.components.MusoV4FilterRow
+import com.music.bitchord.ui.components.MusoV4LibraryRow
+import com.music.bitchord.ui.components.MusoV4SectionHeader
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PAGE_HEADER_LIFT
 import com.music.bitchord.ui.components.PullToRefresh
@@ -311,10 +314,13 @@ private fun LibraryHeader(signedIn: Boolean, shelves: List<HomeShelf>, deviceCou
 }
 
 /**
- * The rail that filters the page, v2.6: text and an underline rather than a row
- * of filled capsules. It reads as a table of contents over the covers instead
- * of as a second row of buttons, and it takes half the height the old chips
- * did, which is what puts the first shelf back on screen.
+ * The rail that filters the page, v4.0: solid filter chips.
+ *
+ * The page is a library of collections, and the one thing a listener does on
+ * it is narrow the list, so the filters are controls rather than a table of
+ * contents. The selected chip inverts to ink, which is the same selected state
+ * a search filter and a folder's tabs use — one look for "one of these" across
+ * the app.
  */
 @Composable
 private fun LibraryCategoryRail(
@@ -322,84 +328,19 @@ private fun LibraryCategoryRail(
     selected: LibraryCategory,
     onSelect: (LibraryCategory) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background),
-    ) {
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = PAGE_GUTTER - 4.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            items(categories.size, key = { categories[it].name }) { index ->
-                val category = categories[index]
-                LibraryCategoryChip(
-                    category = category,
-                    selected = category == selected,
-                    onClick = { onSelect(category) },
-                )
-            }
-        }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(0.5.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant),
-        )
+    val labels = ArrayList<String>(categories.size)
+    val icons = ArrayList<ImageVector?>(categories.size)
+    for (category in categories) {
+        labels += category.title()
+        icons += category.icon
     }
-}
-
-@Composable
-private fun LibraryCategoryChip(
-    category: LibraryCategory,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val content by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.onBackground
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-        },
-        label = "libraryChipInk",
+    MusoV4FilterRow(
+        labels = labels,
+        selectedIndex = categories.indexOf(selected).coerceAtLeast(0),
+        onSelect = { index -> categories.getOrNull(index)?.let(onSelect) },
+        icons = icons,
+        modifier = Modifier.padding(vertical = 2.dp),
     )
-    Column(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            category.icon?.let { icon ->
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (selected) MaterialTheme.colorScheme.primary else content,
-                    modifier = Modifier.size(15.dp),
-                )
-            }
-            Text(
-                text = category.title(),
-                style = MaterialTheme.typography.titleSmall,
-                color = content,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-            )
-        }
-        Spacer(Modifier.height(5.dp))
-        Box(
-            Modifier
-                .size(width = 18.dp, height = 2.dp)
-                .clip(CircleShape)
-                .background(
-                    if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                ),
-        )
-    }
 }
 
 /** The page's section heading: title, honest count and one way to see the rest. */
@@ -410,41 +351,13 @@ private fun LibrarySectionHeader(
     onShowAll: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = PAGE_GUTTER, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (count > 0) {
-                Text(
-                    text = "$count",
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.9.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                )
-            }
-        }
-        if (onShowAll != null) {
-            Text(
-                text = stringResource(Res.string.show_all),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable(onClick = onShowAll)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-        }
-    }
+    MusoV4SectionHeader(
+        title = title,
+        subtitle = if (count > 0) "$count" else null,
+        action = if (onShowAll != null) stringResource(Res.string.show_all) else null,
+        onAction = onShowAll,
+        modifier = modifier,
+    )
 }
 
 /** One shelf previewed as a 2 × 2 cover grid. */
@@ -463,23 +376,15 @@ private fun LibraryShelfBlock(
             count = shelf.items.size,
             onShowAll = onShowAll.takeIf { shelf.items.size > LIBRARY_PREVIEW_LIMIT },
         )
-        Column(
-            modifier = Modifier.padding(horizontal = PAGE_GUTTER),
-            verticalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-        ) {
-            visible.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING)) {
-                    row.forEach { item ->
-                        LibraryTile(
-                            item = item,
-                            onClick = { onItemClick(item) },
-                            onLongPress = { onItemLongPress(item) },
-                            isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
+        Column(Modifier.fillMaxWidth()) {
+            visible.forEach { item ->
+                LibraryRow(
+                    item = item,
+                    onClick = { onItemClick(item) },
+                    onLongPress = { onItemLongPress(item) },
+                    isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                    round = shelf.category == LibraryCategory.ARTISTS,
+                )
             }
         }
     }
@@ -529,23 +434,15 @@ private fun LibraryPlaylistBlock(
         }
         if (visible.isNotEmpty()) {
             Spacer(Modifier.height(14.dp))
-            Column(
-                modifier = Modifier.padding(horizontal = PAGE_GUTTER),
-                verticalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-            ) {
-                visible.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING)) {
-                        row.forEach { item ->
-                            LibraryTile(
-                                item = item,
-                                onClick = { onItemClick(item) },
-                                onLongPress = { onItemLongPress(item) },
-                                isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        if (row.size == 1) Spacer(Modifier.weight(1f))
-                    }
+            Column(Modifier.fillMaxWidth()) {
+                visible.forEach { item ->
+                    LibraryRow(
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        onLongPress = { onItemLongPress(item) },
+                        isPinned = item.browseId != null && item.browseId in pinnedPlaylists,
+                        round = false,
+                    )
                 }
             }
         }
@@ -605,6 +502,34 @@ private fun LibraryQuickAction(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/**
+ * One collection in the library's list, v4.0: a sleeve (or an artist's face), the
+ * name, what it is, and a way in.
+ *
+ * The 2 × 2 preview grid this replaces showed four covers at a size that made
+ * a playlist and an album indistinguishable, and pushed everything below them
+ * off the screen. A row is read by name, which is how a library is actually
+ * used, and five of them fit where four tiles did.
+ */
+@Composable
+private fun LibraryRow(
+    item: ShelfItem,
+    onClick: () -> Unit,
+    onLongPress: () -> Unit,
+    isPinned: Boolean,
+    round: Boolean,
+) {
+    MusoV4LibraryRow(
+        title = item.title,
+        artworkUrl = item.thumbnailUrl?.artworkAt(LIBRARY_ART_PX),
+        subtitle = localizeCardSubtitle(item.subtitle).takeIf { it.isNotBlank() },
+        onClick = onClick,
+        onLongPress = onLongPress,
+        round = round,
+        pinnedLabel = if (isPinned) stringResource(Res.string.pinned) else null,
+    )
 }
 
 /** One collection cover: the artwork carries the card, text stays quiet under it. */

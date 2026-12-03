@@ -132,6 +132,7 @@ import com.music.bitchord.data.matchesSearch
 import com.music.bitchord.data.sortedForLibrary
 import com.music.bitchord.data.useTrackTags
 import com.music.bitchord.ui.components.CoverPlaceholder
+import com.music.bitchord.ui.components.MusoV4PlayButton
 import com.music.bitchord.data.canvas.AppleArtistArt
 import com.music.bitchord.data.DebugLog as Log
 import com.music.bitchord.data.canvas.AppleArtistArtRepository
@@ -952,7 +953,10 @@ private fun ReleaseHeader(
             .fillMaxWidth()
             // Clear of the floating bar, which only a full-bleed sleeve runs under.
             .padding(top = if (bleed) 0.dp else topBarContentPadding(), bottom = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        // v4.0: a release page is read from the left, like every other page in
+        // the app — the sleeve, the title and the credits share one edge, and
+        // the play control sits under them rather than centred in a deck.
+        horizontalAlignment = Alignment.Start,
     ) {
         if (bleed) {
             Box(
@@ -1053,26 +1057,30 @@ private fun ReleaseHeader(
             }
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
         Text(
             text = page.title,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineLarge.copy(
+                fontSize = 28.sp,
+                fontWeight = FontWeight.W700,
+                letterSpacing = (-0.6).sp,
+            ),
             color = palette.onBackground,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Start,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = HEADER_GUTTER),
         )
         if (credit.isNotBlank()) {
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = credit,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 19.sp,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.W500,
+                    fontSize = 14.sp,
                 ),
                 color = palette.onBackgroundVariant,
-                textAlign = TextAlign.Center,
+                textAlign = TextAlign.Start,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -1092,9 +1100,9 @@ private fun ReleaseHeader(
             Spacer(Modifier.height(4.dp))
             Text(
                 text = meta,
-                style = MaterialTheme.typography.labelMedium,
-                color = palette.onBackgroundVariant,
-                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.W400),
+                color = palette.onBackgroundVariant.copy(alpha = 0.8f),
+                textAlign = TextAlign.Start,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = HEADER_GUTTER),
@@ -1117,23 +1125,23 @@ private fun ReleaseHeader(
                 if (page.browseId.startsWith("local:")) {
                     // Already on this device — a folder, a download, a local
                     // playlist — so there is no library to add it to, and a
-                    // greyed-out plus would only promise one. Apple Music's
-                    // own pair for that case: Play and Shuffle, side by side.
-                    ActionPill(
-                        icon = BitChordIcons.Play,
-                        label = stringResource(R.string.play),
+                    // greyed-out plus would only promise one.
+                    //
+                    // v4.0: the one filled control a page leads with is a
+                    // circular play button, the same object on a release, a
+                    // playlist and a liked-songs page. Shuffle sits beside it
+                    // as a quiet circle.
+                    MusoV4PlayButton(
                         onClick = onPlay,
-                        filled = true,
                         size = RELEASE_SIDE_BUTTON,
-                        modifier = Modifier.weight(1f),
+                        contentDescription = stringResource(R.string.play),
                     )
-                    ActionPill(
+                    CircleIconButton(
                         icon = BitChordIcons.Shuffle,
-                        label = stringResource(R.string.shuffle),
+                        contentDescription = stringResource(R.string.shuffle),
                         onClick = onShuffle,
-                        filled = false,
+                        haptic = Haptic.Resume,
                         size = RELEASE_SIDE_BUTTON,
-                        modifier = Modifier.weight(1f),
                     )
                     // The song cache's copies, saved to Downloads in one go —
                     // from disk, so it works offline. See [LocalFolder.onDownload].
@@ -1147,20 +1155,17 @@ private fun ReleaseHeader(
                     }
                     return@Row
                 }
+                MusoV4PlayButton(
+                    onClick = onPlay,
+                    size = RELEASE_SIDE_BUTTON,
+                    contentDescription = stringResource(R.string.play),
+                )
                 CircleIconButton(
                     icon = BitChordIcons.Shuffle,
                     contentDescription = stringResource(R.string.shuffle),
                     onClick = onShuffle,
                     haptic = Haptic.Resume,
                     size = RELEASE_SIDE_BUTTON,
-                )
-                ActionPill(
-                    icon = BitChordIcons.Play,
-                    label = stringResource(R.string.play),
-                    onClick = onPlay,
-                    filled = true,
-                    size = RELEASE_SIDE_BUTTON,
-                    modifier = Modifier.weight(1f),
                 )
                 if (library != null) {
                     CircleIconButton(
