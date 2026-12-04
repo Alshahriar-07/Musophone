@@ -66,3 +66,6 @@ release/
 !/release/v4.1/*.txt
 # Build-only JDK used by the release scripts on this machine
 .jdk/
+
+# Local tool installs
+/node_modules/

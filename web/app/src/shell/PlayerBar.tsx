@@ -18,6 +18,7 @@ import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 import { Lcd } from './Lcd';
 import { MixWindowHighlight } from './NerdStats';
+import { useArtworkTint } from './useArtworkTint';
 import { useScrubber } from './useScrubber';
 import { fadeForVolume, VolumeControl } from './VolumeControl';
 
@@ -74,6 +75,12 @@ export function PlayerBar() {
     return entry && entry.videoId === s.nowPlaying?.videoId ? entry : null;
   });
   const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
+  // The Android v4.2 mini player takes its colour from the sleeve it is
+  // playing. Same idea here: the artist's own cover supplies one darkened
+  // tint, which washes out of the bar's leading edge and is gone by the
+  // transport. No artwork, or artwork the browser will not let us read, leaves
+  // the bar on the plain page colour rather than an invented one.
+  const tint = useArtworkTint(usePlayer((s) => s.nowPlaying?.artworkUrl ?? null));
   const hasNext = usePlayer((s) => s.index + 1 < s.queue.length || s.repeat !== 'off' || (s.autoplay && s.index >= 0));
   const shuffle = usePlayer((s) => s.shuffle);
   const repeat = usePlayer((s) => s.repeat);
@@ -81,9 +88,15 @@ export function PlayerBar() {
 
   return (
     <div
-      className="flex h-full w-full items-center justify-between text-white"
+      className="flex h-full w-full items-center justify-between text-white transition-[background-image] duration-[700ms] ease-out max-sm:rounded-[12px]"
+      style={
+        tint
+          ? { backgroundImage: `linear-gradient(90deg, ${tint} 0%, transparent 78%)` }
+          : undefined
+      }
       role="region"
       aria-label="Player"
+      data-artwork-tint={tint ?? undefined}
     >
       {/* Left: Now Playing Song Info */}
       <div className="flex min-w-[190px] max-w-[30%] items-center gap-3.5">

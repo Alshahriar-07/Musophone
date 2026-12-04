@@ -89,14 +89,18 @@ fun ProfileScreen(
     history: UiState<List<Song>>,
     onSignIn: () -> Unit,
     onLoadHistory: () -> Unit,
-    onOpenHistory: () -> Unit,
-    onOpenReplay: () -> Unit,
     /** The gear: the app's own settings, not the account's. */
     onAppSettings: () -> Unit,
-    /** The "Account settings" chip: account, channel and scrobbling. */
+    /**
+     * Account settings: the last thing on the page.
+     *
+     * v4.2 moved Open Replay, History and Switch account out of here and into
+     * the drawer, where each of them has one home. What is left on this page is
+     * the listener, their real listening totals, and the one door that belongs
+     * to the account — held at the bottom, after the numbers, because it is a
+     * destination rather than a title.
+     */
     onAccountSettings: () -> Unit,
-    /** Opens the account/profile switcher — the avatar's old job in the top bar. */
-    onSwitchAccount: () -> Unit,
     onSongClick: (Song) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -123,16 +127,6 @@ fun ProfileScreen(
                 account = account,
                 signedIn = signedIn,
                 onAppSettings = onAppSettings,
-            )
-        }
-
-        item(key = "profile:actions") {
-            ProfileActions(
-                signedIn = signedIn,
-                onOpenReplay = onOpenReplay,
-                onOpenHistory = onOpenHistory,
-                onSwitchAccount = onSwitchAccount,
-                onAccountSettings = onAccountSettings,
             )
         }
 
@@ -279,11 +273,12 @@ fun ProfileScreen(
 
                 if (history is UiState.Success && history.data.isNotEmpty()) {
                     item(key = "profile:recent-heading") {
+                        // No "View all": History is a drawer destination now, and
+                        // a shortcut to it from here would be the second home the
+                        // information architecture is trying to get rid of.
                         MusoSectionHeading(
                             title = stringResource(R.string.profile_recently_played),
                             eyebrow = stringResource(R.string.profile_history_eyebrow),
-                            action = stringResource(R.string.profile_view_all),
-                            onAction = onOpenHistory,
                             modifier = Modifier.padding(start = MusoTokens.Gutter, end = MusoTokens.Gutter, top = MusoTokens.SectionGap, bottom = 8.dp),
                         )
                     }
@@ -381,67 +376,32 @@ fun ProfileScreen(
                 }
             }
         }
-    }
-}
 
-/**
- * The account destinations, as one grouped card of rows rather than a row of
- * chips: every way off this page is the same shape, with the same glyph box
- * and the same chevron, and the card is the app's one raised panel.
- */
-@Composable
-private fun ProfileActions(
-    signedIn: Boolean,
-    onOpenReplay: () -> Unit,
-    onOpenHistory: () -> Unit,
-    onSwitchAccount: () -> Unit,
-    onAccountSettings: () -> Unit,
-) {
-    MusoGlassCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MusoTokens.Gutter, vertical = 6.dp),
-        corner = MusoTokens.GroupRadius,
-        contentPadding = 6.dp,
-    ) {
-        Column {
-            MusoActionRow(
-                icon = MusoIcons.Rewind,
-                title = stringResource(R.string.profile_open_replay),
-                onClick = onOpenReplay,
-            )
-            ProfileActionDivider()
-            MusoActionRow(
-                icon = MusoIcons.Clock,
-                title = stringResource(R.string.profile_open_history),
-                onClick = onOpenHistory,
-            )
-            if (signedIn) {
-                ProfileActionDivider()
+        // The account's own door, last on the page, whatever the stats do — an
+        // empty profile still needs a way into account settings.
+        item(key = "profile:account-settings") {
+            MusoGlassCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = MusoTokens.Gutter,
+                        end = MusoTokens.Gutter,
+                        top = MusoTokens.SectionGap,
+                        bottom = 28.dp,
+                    ),
+                corner = MusoTokens.GroupRadius,
+                contentPadding = 6.dp,
+            ) {
                 MusoActionRow(
-                    icon = MusoIcons.SwitchAccount,
-                    title = stringResource(R.string.switch_account),
-                    onClick = onSwitchAccount,
+                    icon = MusoIcons.Settings,
+                    title = stringResource(R.string.profile_account_settings),
+                    onClick = onAccountSettings,
                 )
             }
-            ProfileActionDivider()
-            MusoActionRow(
-                icon = MusoIcons.Profile,
-                title = stringResource(R.string.profile_account_settings),
-                onClick = onAccountSettings,
-            )
         }
     }
 }
 
-@Composable
-private fun ProfileActionDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = 52.dp, end = 14.dp),
-        thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
-    )
-}
 
 @Composable
 private fun ProfileHeader(

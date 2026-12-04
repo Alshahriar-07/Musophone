@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import com.music.bitchord.ui.components.longPressMenuClickable
@@ -34,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import com.music.bitchord.ui.components.ShelfRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -51,8 +54,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -137,6 +143,15 @@ private val HOME_AMBIENT_HEIGHT = 420.dp
 private const val RECENTS_TITLE = "Recents"
 private const val RECENT_TRACKS_PER_COLUMN = 4
 
+/**
+ * Home's categories, v4.2. All, Music and Playlist filter the feed; Replay '26
+ * opens the Replay story the app already has.
+ */
+enum class HomeCategory { ALL, REPLAY, MUSIC, PLAYLIST }
+
+/** The shelf titles YouTube gives a set of playlists, for the Playlist filter. */
+private val PLAYLIST_SHELF_TITLES = listOf("Playlist", "Danh sách phát", "再生リスト")
+
 private fun List<ShelfItem>.playingItemMatcher(song: Song?): (ShelfItem) -> Boolean {
     song ?: return { false }
     // The card that was played, when the shelf holds it, and only that one —
@@ -187,13 +202,15 @@ fun HomeScreen(
     /** The signed-in account's name, for the personal station's "Name's Station". */
     listenerName: String? = null,
     /**
-     * Opens the drawer from the masthead's mark. Null leaves the mark inert.
-     *
-     * v4.1: the listener's own page left this corner. Profile is a bottom-bar
-     * destination now, so the mark is the way into the drawer — one place for
-     * the account, the stats and the app's settings.
+     * Opens the drawer from the menu glyph at the head of the category rail —
+     * the same job the app's mark did in v4.1, in the place v4.2's top
+     * navigation puts it. Null leaves the glyph inert.
      */
     onBrandClick: (() -> Unit)? = null,
+    /** Replay '26: the existing Replay story, not a second one. Null inerts it. */
+    onOpenReplay: (() -> Unit)? = null,
+    /** The empty filters' one action, which is the real Library tab. */
+    onOpenLibrary: (() -> Unit)? = null,
     onTopPickClick: ((TopPick, String) -> Unit)? = null,
     onTopPickLongPress: ((TopPick) -> Unit)? = null,
     /** A Find Your Mood tile, and its name. The shelf is only drawn when this is set. */
@@ -202,11 +219,30 @@ fun HomeScreen(
     onMoodsShowAll: () -> Unit = {},
     /** Whether the Top Picks and mood artwork may animate — see [LocalArtworkMotion]. */
     artworkMotion: Boolean = true,
-    /** The Replay year story's button beside the wordmark, or null for none. See [ReplayYearButton]. */
-    replayYear: ReplayYearBadge? = null,
 ) {
+    // v4.2: Home opens on a category rail rather than on the brand mark. The
+    // rail is the page's top navigation; the greeting it used to sit above is
+    // still the first line of the feed, one row below it.
+    var category by rememberSaveable { mutableStateOf(HomeCategory.ALL) }
+    val shelves = (state as? UiState.Success)?.data
+    // "Playlist" means a shelf of playlists, in whichever language YouTube
+    // returned its title: the app's own word for it, or the three names
+    // [localizeShelfTitle] already knows how to translate.
+    val playlistWord = stringResource(Res.string.playlists)
+    val filteredShelves = remember(shelves, category, playlistWord) {
+        val all = shelves.orEmpty()
+        when (category) {
+            HomeCategory.ALL, HomeCategory.REPLAY -> all
+            // The feed's own track lists: Quick picks, Listen again, Recents.
+            HomeCategory.MUSIC -> all.filter { it.layout == ShelfLayout.LIST }
+            HomeCategory.PLAYLIST -> all.filter { shelf ->
+                shelf.title.contains(playlistWord, ignoreCase = true) ||
+                    PLAYLIST_SHELF_TITLES.any { shelf.title.contains(it, ignoreCase = true) }
+            }
+        }
+    }
     // The feed's own recents shelf is drawn as the quick-access grid under the
-    // greeting rather than as another pager further down — see QuickAccessGrid.
+    // greeting rather than as another pager further down — see QuickAccessRail.
     // It stays in the loaded data and is only skipped in the feed below, so
     // nothing about where it comes from changes.
     val recentsShelf = (state as? UiState.Success)?.data
@@ -248,12 +284,25 @@ fun HomeScreen(
             },
         ) {
             if (title != null) {
-                item {
+                item(key = "home:categories") {
+                    HomeCategoryRail(
+                        selected = category,
+                        onSelect = { picked ->
+                            if (picked == HomeCategory.REPLAY) {
+                                // Not a filter: the chip opens the Replay story the
+                                // app already has, and the rail stays where it was.
+                                onOpenReplay?.invoke()
+                            } else {
+                                category = picked
+                            }
+                        },
+                        onOpenMenu = onBrandClick,
+                    )
+                }
+                item(key = "home:title") {
                     HomeTitle(
                         title = title,
-                        replayYear = replayYear,
                         listenerName = listenerName,
-                        onBrandClick = onBrandClick,
                     )
                 }
             }
@@ -268,9 +317,11 @@ fun HomeScreen(
                     )
                 }
             }
-            if (recentsShelf != null && !recentlyPlayedLoading && recentsShelf.items.isNotEmpty()) {
+            if (category == HomeCategory.ALL &&
+                recentsShelf != null && !recentlyPlayedLoading && recentsShelf.items.isNotEmpty()
+            ) {
                 item(key = "home:quick-access") {
-                    QuickAccessGrid(
+                    QuickAccessRail(
                         shelf = recentsShelf,
                         onItemClick = { item -> onItemClick(item, recentsShelf.title) },
                         onItemLongPress = onItemLongPress,
@@ -279,7 +330,7 @@ fun HomeScreen(
                     )
                 }
             }
-            if (onTopPickClick != null) {
+            if (onTopPickClick != null && category == HomeCategory.ALL) {
                 when {
                     !topPicks.isNullOrEmpty() -> item(key = "top-picks") {
                         TopPicksShelf(
@@ -303,19 +354,44 @@ fun HomeScreen(
                     MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
                 }
                 is UiState.Success -> {
-                    if (recentlyPlayedLoading) {
+                    if (recentlyPlayedLoading && category == HomeCategory.ALL) {
                         recentlyPlayedSkeleton()
                     }
-                    itemsIndexedShelves(
-                        shelves = state.data.filterNot { it === recentsShelf },
-                        onMoodClick = onMoodClick,
-                        onMoodsShowAll = onMoodsShowAll,
-                        onItemClick = onItemClick,
-                        onItemLongPress = onItemLongPress,
-                        currentSong = currentSong,
-                        isPlaying = isPlaying,
-                    )
-                    if (loadingMore) feedMoreSkeleton()
+                    if (category != HomeCategory.ALL && filteredShelves.isEmpty()) {
+                        // Honest rather than blank: the filter found nothing in
+                        // this feed, and Library is where the listener's own
+                        // collections always are.
+                        item(key = "home:filter-empty") {
+                            MessageState(
+                                message = stringResource(
+                                    if (category == HomeCategory.PLAYLIST) {
+                                        Res.string.home_filter_empty_playlists
+                                    } else {
+                                        Res.string.home_filter_empty_music
+                                    },
+                                ),
+                                actionLabel = onOpenLibrary?.let { stringResource(Res.string.library) },
+                                onAction = onOpenLibrary,
+                            )
+                        }
+                    } else {
+                        itemsIndexedShelves(
+                            shelves = if (category == HomeCategory.ALL) {
+                                state.data.filterNot { it === recentsShelf }
+                            } else {
+                                filteredShelves
+                            },
+                            onMoodClick = onMoodClick.takeIf { category == HomeCategory.ALL },
+                            onMoodsShowAll = onMoodsShowAll,
+                            onItemClick = onItemClick,
+                            onItemLongPress = onItemLongPress,
+                            currentSong = currentSong,
+                            isPlaying = isPlaying,
+                        )
+                    }
+                    // Paging is a Home-only affordance: a filtered view has no
+                    // request of its own to make.
+                    if (loadingMore && category == HomeCategory.ALL) feedMoreSkeleton()
                 }
             }
         }
@@ -595,34 +671,132 @@ private fun HomeAmbientDepth(modifier: Modifier = Modifier) {
 }
 
 /**
- * Home's editorial masthead: mark at the left, the listener at the right, then
- * a deliberately oversized "Listen now" over a wash of coral light.
+ * Home's top navigation, v4.2: the drawer's handle, then four categories.
  *
- * This replaces the old centred wordmark-and-nothing-else header. v4.1 puts
- * the app's own icon in the corner in place of the wide wordmark: there it is
- * the drawer's handle, and the greeting beneath it carries the identity the
- * wordmark used to. Nothing sits opposite it — the listener's face is the last
- * destination in the bottom bar now.
+ * The rail is the page's chrome, so it is one shaded band rather than a row of
+ * floating pills: a black ramp that starts clear at its top edge — which is the
+ * soft shadow over the feed — and is opaque by the time it reaches the chips.
+ * That edge is the whole of the separation from the scrolling content. There is
+ * no border, no second surface and no blur of its own.
+ *
+ * The selected chip takes the theme's accent, the same "one of these is chosen"
+ * state Library's and Search's filters use. It is deliberately not a fixed
+ * green: this app ships eight accents and a light theme, and a chip that could
+ * not take the theme's colour would be the one thing on Home that did not belong
+ * to it.
+ */
+@Composable
+private fun HomeCategoryRail(
+    selected: HomeCategory,
+    onSelect: (HomeCategory) -> Unit,
+    onOpenMenu: (() -> Unit)?,
+) {
+    val labels = listOf(
+        stringResource(Res.string.home_category_all),
+        stringResource(Res.string.home_category_replay),
+        stringResource(Res.string.home_category_music),
+        stringResource(Res.string.home_category_playlist),
+    )
+    val categories = HomeCategory.entries
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                // Three stops rather than two: the first eighth is the soft
+                // shadow, so the band has no visible top edge where it meets
+                // the page.
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0f),
+                    0.16f to Color.Black.copy(alpha = 0.22f),
+                    1f to Color.Black.copy(alpha = 0.58f),
+                ),
+            )
+            .padding(top = 2.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val interaction = remember { MutableInteractionSource() }
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .then(
+                    if (onOpenMenu != null) {
+                        Modifier.clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            onClick = onOpenMenu,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = MusoIcons.Menu,
+                contentDescription = stringResource(Res.string.open_menu),
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState())
+                .padding(start = 4.dp, end = PAGE_GUTTER),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            categories.forEachIndexed { index, option ->
+                val chosen = option == selected
+                val shape = CircleShape
+                Text(
+                    text = labels[index],
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.W600,
+                    ),
+                    color = if (chosen) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f)
+                    },
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(shape)
+                        .background(
+                            color = if (chosen) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                Color.Black.copy(alpha = 0.42f)
+                            },
+                            shape = shape,
+                        )
+                        .clickable { onSelect(option) }
+                        // 13sp of label over 8dp either side is a 32dp chip — the
+                        // height the reference uses, and the floor at which a
+                        // thumb still lands on the right one.
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Home's greeting: the page's opener, one row under the category rail.
+ *
+ * v4.2 took the brand mark out of it — the drawer's handle is the rail's own
+ * first control now — and the Replay door with it, since Replay is a category
+ * there. What is left is the salutation at heading size over the listener's
+ * name, which is the identity the old masthead was carrying.
  */
 @Composable
 private fun HomeTitle(
     title: String,
-    replayYear: ReplayYearBadge? = null,
     listenerName: String? = null,
-    onBrandClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    // v2.6 masthead: one line of chrome — the lockup, the Replay door, the
-    // listener — then the page's name at heading size. v2.5 set the name as a
-    // 38 sp display line over a full-height wash, which pushed Recents below
-    // the fold on a short phone and made Home open with more air than content.
-    // v2.7: the lockup a touch larger and a touch further left than v2.6's
-    // 22 dp flush with the page gutter. Only the mark moves: the heading below
-    // keeps the gutter it shares with every other page.
-    // v4.1: the 34 dp wordmark becomes the square app icon at 34 dp. It reads
-    // as the app's mark rather than as a banner, it is the drawer's handle,
-    // and the greeting below keeps the heading weight it was given in v4.0.
-    val markSize = 34.dp
     // Read outside the draw lambda: a draw scope is not a composable scope.
     val accent = MaterialTheme.colorScheme.primary
     Column(
@@ -640,20 +814,10 @@ private fun HomeTitle(
                     ),
                 )
             }
-            // No top padding of its own: [HOME_TITLE_LIFT] already leaves the
-            // mark 8dp under the status bar, and adding more
-            // here only pushed the heading away from the top of the page.
-            .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 6.dp),
+            // The category rail is the page's first row now, so the greeting
+            // opens 10dp under it rather than at the very top of the feed.
+            .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 10.dp, bottom = 6.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            HomeBrandMark(markSize, onBrandClick)
-            Spacer(Modifier.weight(1f))
-            if (replayYear != null) {
-                ReplayYearButton(replayYear, height = 20.dp)
-            }
-        }
-
-        Spacer(Modifier.height(14.dp))
         Text(
             text = rememberMusoGreeting(
                 morning = stringResource(Res.string.greeting_morning),
@@ -682,53 +846,6 @@ private fun HomeHeadingStyle() = MaterialTheme.typography.displaySmall.copy(
     fontSize = 26.sp,
     letterSpacing = (-0.5).sp,
 )
-
-/**
- * The app's mark, top-left of Home, and the drawer's handle.
- *
- * `icon.png` rather than the wide wordmark: the drawer needs a control at the
- * corner that a listener already reads as "the app", and a square mark is the
- * same object from the launcher, the drawer and the top bar of every other
- * tab. It gives under the finger the way the nav bar's destinations do.
- */
-@Composable
-private fun HomeBrandMark(
-    size: Dp,
-    onClick: (() -> Unit)?,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = tween(if (pressed) 90 else 180),
-        label = "home-mark-press",
-    )
-    val shape = RoundedCornerShape(9.dp)
-    Image(
-        painter = painterResource(Res.drawable.musophone_icon),
-        contentDescription = "MusoPhone",
-        contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .size(size)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(shape)
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(
-                        interactionSource = interaction,
-                        indication = null,
-                        onClick = onClick,
-                    )
-                } else {
-                    Modifier
-                },
-            ),
-    )
-}
-
 /**
  * Shared by the home feed, Explore and Library so headings line up across tabs.
  *
@@ -747,6 +864,7 @@ internal fun SectionHeader(title: String, subtitle: String = "", onShowAll: (() 
         onAction = onShowAll,
     )
 }
+
 @Composable
 internal fun localizeShelfTitle(title: String): String {
     val trimmed = title.trim()
@@ -1132,8 +1250,22 @@ private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector
  * in the pager it replaces — the films do not change, only where they are laid
  * out.
  */
+/**
+ * Home's quick access, v4.2: the recents shelf as a horizontal rail of compact
+ * cards rather than a two-column grid.
+ *
+ * The brief asks for compact horizontal playlist cards — a small square cover,
+ * the title beside it, a dark grey surface and minimal padding — so the grid
+ * that filled the first screen with six rows is a rail that holds a dozen and
+ * scrolls. Nothing about the data changes: this is still the feed's own Recents
+ * shelf, and a card that is playing still shows its bars.
+ *
+ * The card itself is [MusoV4QuickAccessTile], the v4.0 component: at a fixed
+ * width inside a row it is exactly the card the brief describes, and reusing it
+ * keeps the quick-access tile's playing state and long-press menu in one place.
+ */
 @Composable
-private fun QuickAccessGrid(
+private fun QuickAccessRail(
     shelf: HomeShelf,
     onItemClick: (ShelfItem) -> Unit,
     onItemLongPress: ((ShelfItem) -> Unit)?,
@@ -1141,32 +1273,31 @@ private fun QuickAccessGrid(
     isPlaying: Boolean,
 ) {
     val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
-    Column(
+    LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MusoV4.Gutter, end = MusoV4.Gutter, top = 4.dp, bottom = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(top = 4.dp, bottom = 6.dp),
+        contentPadding = PaddingValues(horizontal = MusoV4.Gutter),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        shelf.items.take(QUICK_ACCESS_LIMIT).chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { item ->
-                    MusoV4QuickAccessTile(
-                        title = item.title,
-                        artworkUrl = item.thumbnailUrl.artworkAt(CARD_ART_PX),
-                        onClick = { onItemClick(item) },
-                        onLongPress = onItemLongPress?.let { { it(item) } },
-                        isPlaying = isCurrentItem(item) && isPlaying,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
+        items(shelf.items.take(QUICK_ACCESS_LIMIT)) { item ->
+            MusoV4QuickAccessTile(
+                title = item.title,
+                artworkUrl = item.thumbnailUrl.artworkAt(CARD_ART_PX),
+                onClick = { onItemClick(item) },
+                onLongPress = onItemLongPress?.let { { it(item) } },
+                isPlaying = isCurrentItem(item) && isPlaying,
+                modifier = Modifier.width(QUICK_ACCESS_CARD_WIDTH),
+            )
         }
     }
 }
 
-/** How many recents the quick-access grid shows: three rows of two. */
-private const val QUICK_ACCESS_LIMIT = 6
+/** How wide one quick-access card is: enough for two lines of a title beside a 56dp cover. */
+private val QUICK_ACCESS_CARD_WIDTH = 168.dp
+
+/** How many recents the quick-access rail holds before it stops: "quick", not the shelf's whole length. */
+private const val QUICK_ACCESS_LIMIT = 12
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -60,6 +61,7 @@ import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.playback.MusicOnlyPlayback
+import com.music.bitchord.ui.theme.rememberArtworkPalette
 import com.music.bitchord.ui.player.PlayerDock
 import com.music.bitchord.ui.player.PlayerSkipGlyph
 import com.music.bitchord.ui.player.PlayerSkipMotion
@@ -367,7 +369,6 @@ fun MiniPlayer(
     modifier: Modifier = Modifier,
     autoMixArtwork: (@Composable (String?, Modifier) -> Unit)? = null,
 ) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val haptics = rememberHaptics()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val nextMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
@@ -383,6 +384,29 @@ fun MiniPlayer(
     // v4.0: the bar is one step squarer than it was, so it belongs to the same
     // geometry as the covers inside it rather than sitting on its own ladder.
     val shape = RoundedCornerShape(12.dp)
+    // v4.2: the bar takes its colour from the sleeve it is playing.
+    //
+    // [rememberArtworkPalette] quantises the artwork's dominant swatch and
+    // keeps the result in its cache keyed by URL, so a track the app has
+    // already shown is tinted on the first frame and no sleeve is decoded
+    // twice. In dark mode both of its surface tones are near-black cuts of that
+    // swatch, which is the darkened, non-neon tint this bar wants. With no
+    // artwork at all the palette falls back to the theme's own background, so
+    // the bar is the plain dark one rather than an arbitrary colour.
+    val artworkUrl = remember(song.thumbnailUrl, song.videoId) {
+        song.artworkAt(ROW_ART_PX)
+    }
+    val palette = rememberArtworkPalette(imageUrl = artworkUrl, artPx = ROW_ART_PX)
+    val backdrop = remember(palette.elevated, palette.background) {
+        // elevated rather than wash. wash follows the sleeve's *bottom edge*
+        // brightness, and in dark mode that band and the background land within
+        // a tenth of each other on the lightness scale — a tint so quiet it
+        // barely reads as the track's own colour. elevated is the dominant
+        // swatch at a fixed 0.22 lightness: 1.7x the background's, dark enough
+        // for white text on any sleeve, and distinct enough that changing
+        // track visibly changes the bar.
+        Brush.verticalGradient(listOf(palette.elevated, palette.background))
+    }
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)
@@ -400,26 +424,11 @@ fun MiniPlayer(
                 locked = controlsLocked,
                 onBlocked = onBlockedControl,
             )
-            .then(
-                if (reduceDynamicBlur) {
-                    Modifier.clip(shape).background(MaterialTheme.colorScheme.surface)
-                } else {
-                    Modifier
-                        .clip(shape)
-                        .optimizedHazeEffect(
-                            state = hazeState,
-                            // v3.2: the thinnest frost, so the ambient wash and
-                            // the artwork behind it stay visible through the
-                            // bar. It should read as a pane of glass resting on
-                            // the page, not as a solid card laid over it.
-                            style = HazeMaterials.ultraThin(MaterialTheme.colorScheme.surface),
-                        )
-                },
-            )
-            // The same film and lit rim as every other glass surface, at the
-            // lightest body in the app: only the rim and the gradient catch
-            // the light, and the page keeps moving underneath.
-            .musoGlassSurface(shape, depth = 0.55f, body = 0.10f)
+            // A flat pane of the artwork's own colour: no glass, no rim, no
+            // second surface behind the cover. The tint changes with the track
+            // and the bar itself does not move.
+            .clip(shape)
+            .background(backdrop)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.

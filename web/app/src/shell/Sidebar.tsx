@@ -41,14 +41,36 @@ const PRIMARY_NAV: SpotifyNavItem[] = [
   { to: '/new', label: 'Explore', icon: <Radio size={22} strokeWidth={2} /> },
 ];
 
-const LIBRARY_NAV: SpotifyNavItem[] = [
-  { to: '/library/recent', label: 'Recently Played', icon: <History size={20} strokeWidth={2} /> },
+/**
+ * The four groups the Android v4.2 drawer uses, in its order. MAIN is the top
+ * box; the rest are in the library box, which is the one that scrolls.
+ */
+const MUSIC_NAV: SpotifyNavItem[] = [
   { to: '/library/made-for-you', label: 'Made for You', icon: <Sparkles size={20} strokeWidth={2} /> },
   { to: '/library/artists', label: 'Artists', icon: <User size={20} strokeWidth={2} /> },
   { to: '/library/albums', label: 'Albums', icon: <Music2 size={20} strokeWidth={2} /> },
   { to: '/library/songs', label: 'Songs', icon: <Heart size={20} strokeWidth={2} /> },
   { to: '/library/playlists', label: 'Playlists', icon: <ListMusic size={20} strokeWidth={2} /> },
 ];
+
+/*
+ * Listening history has one home in v4.2: the activity group. It was the first
+ * row of the library group, where it read as a collection rather than as a
+ * record of what has been played; the route is the same page either way.
+ */
+const ACTIVITY_NAV: SpotifyNavItem[] = [
+  { to: '/library/recent', label: 'History', icon: <History size={20} strokeWidth={2} /> },
+];
+
+/** A heading for one of the groups. Hidden in the collapsed rail, where the
+ *  icons carry the column on their own. */
+function NavGroupLabel({ children }: { children: ReactNode }) {
+  return (
+    <div className="mt-3 mb-1 px-3 text-[10.5px] font-bold tracking-[0.12em] text-tertiary uppercase">
+      {children}
+    </div>
+  );
+}
 
 function NavItemRow({
   item,
@@ -161,6 +183,7 @@ export function Sidebar() {
             </div>
           )}
 
+          {!collapsed && <NavGroupLabel>Main</NavGroupLabel>}
           <ul className="flex flex-col gap-1">
             {PRIMARY_NAV.map((item) => (
               <NavItemRow key={item.to} item={item} collapsed={collapsed} onNavigate={close} />
@@ -181,11 +204,19 @@ export function Sidebar() {
               {!collapsed && <span>Your Library</span>}
             </PrefetchLink>
           </div>
+          {!collapsed && <NavGroupLabel>Your music</NavGroupLabel>}
 
           {/* Library Sections & Playlists Scroller */}
           <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1 [scrollbar-width:thin] [scrollbar-color:#282828_transparent]">
             <ul className="flex flex-col gap-0.5">
-              {LIBRARY_NAV.map((item) => (
+              {MUSIC_NAV.map((item) => (
+                <NavItemRow key={item.to} item={item} collapsed={collapsed} onNavigate={close} />
+              ))}
+            </ul>
+
+            {!collapsed && <NavGroupLabel>Your activity</NavGroupLabel>}
+            <ul className="flex flex-col gap-0.5">
+              {ACTIVITY_NAV.map((item) => (
                 <NavItemRow key={item.to} item={item} collapsed={collapsed} onNavigate={close} />
               ))}
             </ul>
@@ -240,7 +271,9 @@ export function Sidebar() {
           </div>
 
           {/* Bottom Account & App Controls */}
-          <div className="mt-auto shrink-0 border-t border-[#282828] pt-2 flex flex-col gap-1">
+          <div className="mt-auto flex shrink-0 flex-col gap-1 border-t border-[#282828] pt-1">
+            {/* Extension and About are app pages, not account settings, so
+                they sit above the group rather than inside it. */}
             <ul className="flex flex-col gap-0.5">
               <NavItemRow
                 item={{
@@ -262,7 +295,8 @@ export function Sidebar() {
               />
             </ul>
 
-            <div className="mt-1 w-full px-1">
+            {!collapsed && <NavGroupLabel>Account</NavGroupLabel>}
+            <div className="w-full px-1">
               <AccountButton compact={collapsed} />
             </div>
 

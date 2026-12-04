@@ -86,16 +86,21 @@ private const val SCRIM_ALPHA = 0.62f
  * The navigation drawer: the listener, their other accounts, and every place
  * the app keeps that is not one of the bottom bar's destinations.
  *
- * v4.1 modelled this on the current Spotify drawer — a portrait card that is
- * itself the way to Profile, the signed-in identities as circles beneath it,
- * then one column of large, plain rows. It is a panel rather than a menu, so
- * the page it covers is dimmed and still visible at the edge, and it closes
- * the way a sheet does: tap the scrim, press back, or drag it back out.
+ * v4.2 keeps v4.1's portrait card — it is both who is listening and the way to
+ * their page — and organises the rows under it into four headings: MAIN, YOUR
+ * MUSIC, YOUR ACTIVITY and ACCOUNT. Everything a listener needs that is not a
+ * bottom-bar destination now lives in exactly one of them, including the three
+ * things v4.2 moved off Profile: Open Replay, History and Switch account.
+ *
+ * The identity chips v4.1 drew under the card are gone: Switch account in the
+ * ACCOUNT group opens the same selector (which is where adding a channel lives),
+ * so the drawer no longer offered two ways to do one thing.
  *
  * Every row here opens something the app already had. Nothing was invented to
  * fill the column: there is no messaging, no social feed and no update inbox in
- * MusoPhone, so the drawer offers the pages that exist — stats, recents,
- * downloads, mixes, parties, settings — and share for inviting somebody.
+ * MusoPhone, so the drawer offers the pages that exist — the library, mixes,
+ * downloads, parties, stats, Replay, history, settings — and share for inviting
+ * somebody.
  *
  * The animation is driven by [Animatable] rather than by a transition so the
  * drag and the open/close move the same single value; the whole panel and its
@@ -111,8 +116,10 @@ fun MusoDrawerHost(
     onViewProfile: () -> Unit,
     onSignIn: () -> Unit,
     onSwitchAccount: () -> Unit,
+    onLibrary: () -> Unit,
     onListeningStats: () -> Unit,
-    onRecents: () -> Unit,
+    onOpenReplay: () -> Unit,
+    onHistory: () -> Unit,
     onDownloads: () -> Unit,
     onMixes: () -> Unit,
     onListenTogether: () -> Unit,
@@ -217,35 +224,19 @@ fun MusoDrawerHost(
                         if (signedIn) onViewProfile() else onSignIn()
                     },
                 )
-                Spacer(Modifier.height(16.dp))
-                DrawerAccounts(
-                    account = account,
-                    signedIn = signedIn,
-                    onSwitchAccount = {
-                        onDismiss()
-                        onSwitchAccount()
-                    },
-                    onSignIn = {
-                        onDismiss()
-                        onSignIn()
-                    },
-                )
-                Spacer(Modifier.height(14.dp))
-                HorizontalDivider(
-                    thickness = 0.7.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.14f),
-                )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(12.dp))
+                // v4.2 groups the drawer into four headed columns. The groups
+                // are the page's information architecture, not decoration: a
+                // listener looking for their history looks under activity, and
+                // the account's own doors are together at the bottom.
+                DrawerGroupLabel(stringResource(R.string.drawer_group_main))
                 DrawerRow(
-                    icon = MusoIcons.Equalizer,
-                    label = stringResource(R.string.drawer_listening_stats),
-                    onClick = { onDismiss(); onListeningStats() },
+                    icon = MusoIcons.Library,
+                    label = stringResource(R.string.drawer_your_library),
+                    onClick = { onDismiss(); onLibrary() },
                 )
-                DrawerRow(
-                    icon = MusoIcons.Clock,
-                    label = stringResource(R.string.drawer_recents),
-                    onClick = { onDismiss(); onRecents() },
-                )
+
+                DrawerGroupLabel(stringResource(R.string.drawer_group_your_music))
                 DrawerRow(
                     icon = MusoIcons.Album,
                     label = stringResource(R.string.drawer_mixes),
@@ -260,6 +251,32 @@ fun MusoDrawerHost(
                     icon = MusoIcons.Person,
                     label = stringResource(R.string.drawer_listen_together),
                     onClick = { onDismiss(); onListenTogether() },
+                )
+
+                // The three things v4.2 took off Profile. They live here — one
+                // home each — and each opens the page the app already had.
+                DrawerGroupLabel(stringResource(R.string.drawer_group_your_activity))
+                DrawerRow(
+                    icon = MusoIcons.Equalizer,
+                    label = stringResource(R.string.drawer_listening_stats),
+                    onClick = { onDismiss(); onListeningStats() },
+                )
+                DrawerRow(
+                    icon = MusoIcons.Rewind,
+                    label = stringResource(R.string.profile_open_replay),
+                    onClick = { onDismiss(); onOpenReplay() },
+                )
+                DrawerRow(
+                    icon = MusoIcons.Clock,
+                    label = stringResource(R.string.history),
+                    onClick = { onDismiss(); onHistory() },
+                )
+
+                DrawerGroupLabel(stringResource(R.string.drawer_group_account))
+                DrawerRow(
+                    icon = MusoIcons.SwitchAccount,
+                    label = stringResource(R.string.switch_account),
+                    onClick = { onDismiss(); onSwitchAccount() },
                 )
                 DrawerRow(
                     icon = MusoIcons.Settings,
@@ -356,110 +373,26 @@ private fun DrawerProfileCard(
 }
 
 /**
- * The identities row: this account, then the way to another.
+ * A heading for one of the drawer's four groups.
  *
- * Brand channels are a real second identity in this app — each has its own
- * library and history — so switching is worth a control of its own rather than
- * a line in a settings list. Signed out there is only one chip, and it signs
- * in.
+ * Small, tracked and muted, so it names the column without competing with the
+ * rows under it. A group label is the only thing in the drawer that is not a
+ * destination, which is what makes the grouping legible at a glance.
  */
 @Composable
-private fun DrawerAccounts(
-    account: Account?,
-    signedIn: Boolean,
-    onSwitchAccount: () -> Unit,
-    onSignIn: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        DrawerAccountChip(
-            name = if (signedIn) account?.name else stringResource(R.string.sign_in),
-            imageUrl = if (signedIn) account?.thumbnailUrl else null,
-            caption = if (signedIn) {
-                account?.name?.trim()?.split(Regex("\\s+"))?.firstOrNull()
-                    ?: stringResource(R.string.drawer_signed_in)
-            } else {
-                stringResource(R.string.sign_in)
-            },
-            onClick = if (signedIn) onSwitchAccount else onSignIn,
-        )
-        if (signedIn) {
-            DrawerAddAccountChip(onClick = onSwitchAccount)
-        }
-    }
-}
-
-@Composable
-private fun DrawerAccountChip(
-    name: String?,
-    imageUrl: String?,
-    caption: String,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .width(76.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        MusoAvatar(
-            name = name,
-            imageUrl = imageUrl,
-            size = 44.dp,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = caption,
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun DrawerAddAccountChip(onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .width(76.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f))
-                .border(
-                    width = 0.7.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
-                    shape = CircleShape,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = MusoIcons.Plus,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.drawer_add_account),
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+private fun DrawerGroupLabel(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontSize = 10.sp,
+            letterSpacing = 1.3.sp,
+            fontWeight = FontWeight.W700,
+        ),
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 2.dp),
+    )
 }
 
 /**
@@ -483,7 +416,7 @@ private fun DrawerRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 54.dp)
+            .heightIn(min = 48.dp)
             .background(
                 color = if (pressed) {
                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)

@@ -16,6 +16,7 @@ import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { Banner, bannerButtonClass } from './Banner';
 import { pageTitleFor } from './TopBar';
 import { MiniPlayerWindow } from './MiniPlayerWindow';
+import { MobileNav } from './MobileNav';
 import { PlayerBar } from './PlayerBar';
 import { SidePanel } from './SidePanel';
 import { Sidebar } from './Sidebar';
@@ -172,7 +173,9 @@ export function AppShell() {
       </div>
 
       {/* Main Desktop Grid: Sidebar + Scrollable View + Persistent Bottom Player Bar */}
-      <div className="flex h-[calc(100%-84px)] min-h-0 w-full flex-1 overflow-hidden p-2 gap-2 max-sm:p-0 max-sm:gap-0 max-sm:h-[calc(100%-72px)]">
+      {/* On a phone the mini player and the bottom navigation are two rows, so
+          the page gives back their combined height rather than the bar's. */}
+      <div className="flex h-[calc(100%-84px)] min-h-0 w-full flex-1 overflow-hidden p-2 gap-2 max-sm:p-0 max-sm:gap-0 max-sm:h-[calc(100%-128px)]">
         <Sidebar />
         <div className="glass-sheet relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[8px] max-sm:rounded-none">
           <TopBar />
@@ -198,6 +201,7 @@ export function AppShell() {
       <div className="relative z-(--z-web-chrome) h-[84px] w-full shrink-0 px-4 max-sm:h-[72px] max-sm:px-2">
         <PlayerBar />
       </div>
+      <MobileNav />
       <MiniPlayerWindow />
       {desktopBridge ? <DesktopLyricsBridge /> : null}
       {fullScreen && (

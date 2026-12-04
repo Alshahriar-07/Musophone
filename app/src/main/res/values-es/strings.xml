@@ -1699,4 +1699,9 @@
     <string name="drawer_invite_friends">Invite friends</string>
     <string name="drawer_invite_message">I\'m listening with MusoPhone — a hi-res player for YouTube Music. https://musophone.vercel.app</string>
     <string name="drawer_open">Open menu</string>
+    <string name="drawer_group_main">Main</string>
+    <string name="drawer_group_your_music">Your music</string>
+    <string name="drawer_group_your_activity">Your activity</string>
+    <string name="drawer_group_account">Account</string>
+    <string name="drawer_your_library">Your library</string>
 </resources>

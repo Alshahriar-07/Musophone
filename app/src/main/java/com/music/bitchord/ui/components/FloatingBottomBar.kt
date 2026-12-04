@@ -63,7 +63,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -173,6 +176,25 @@ internal fun tabLabelStyle(): TextStyle =
 internal val GlassSpring = spring<Float>(dampingRatio = 0.72f, stiffness = 320f)
 
 /**
+ * The bar's shade: clear at its top edge, near-black under the labels.
+ *
+ * v4.2's bottom navigation has no border and no outer plate, so this ramp is
+ * the whole of what separates it from the page. The first stops are the soft
+ * shadow above the bar — the shade starts at nothing and is already a third
+ * black by the time it reaches the tabs, which is what makes it read as the
+ * page darkening towards its edge rather than as an object sitting on top of
+ * it. The bottom is nearly opaque so the labels keep their contrast over
+ * whatever happens to be behind them.
+ */
+private val NAV_SCRIM = Brush.verticalGradient(
+    0.00f to Color.Black.copy(alpha = 0.00f),
+    0.08f to Color.Black.copy(alpha = 0.34f),
+    0.20f to Color.Black.copy(alpha = 0.66f),
+    0.45f to Color.Black.copy(alpha = 0.84f),
+    1.00f to Color.Black.copy(alpha = 0.94f),
+)
+
+/**
  * How far the indicator elongates along its travel, at full stride.
  *
  * This is the part that reads as liquid rather than as a sliding rectangle. A
@@ -199,7 +221,7 @@ internal const val STRETCH = 0.16f
  */
 internal const val SQUASH = 0.5f
 
-@OptIn(ExperimentalHazeMaterialsApi::class)
+@OptIn(ExperimentalHazeMaterialsApi::class, ExperimentalHazeApi::class)
 @Composable
 fun FloatingBottomBar(
     tabs: List<BottomTab>,
@@ -211,15 +233,15 @@ fun FloatingBottomBar(
     onActiveTabTap: () -> Unit = {},
 ) {
     val pillShape = RoundedCornerShape(percent = 50)
-    // v3.2: a full-width glass dock attached to the bottom edge. Only its top
-    // corners are rounded — the bottom is the screen's own edge, so there is
-    // no floating gap and no black strip beneath it. The surface runs all the
-    // way into the gesture area; only the *content* is inset above the system
-    // navigation bar, which is what keeps the glass behind the gesture hint.
-    val dockShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
-    val container = MaterialTheme.colorScheme.surface
+    // v4.2: a full-width bar on the window's own edge. No floating capsule, no
+    // rounded outer plate, no glass and no lit rim. What separates it from the
+    // page is the shade in [NAV_SCRIM] over a live blur, so whatever scrolls
+    // under it is dimmed and softened rather than cut off by a slab.
+    //
+    // The surface reaches the screen's bottom edge; only the *content* is inset
+    // above the system navigation bar, which keeps the shade behind the gesture
+    // hint instead of leaving a strip of page under it.
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     // The glass settle is exactly the motion "reduce animation" promises to
     // drop — snapping both the indicator's travel and the glyph's pop to
@@ -285,22 +307,24 @@ fun FloatingBottomBar(
             .fillMaxWidth()
             .then(
                 if (reduceDynamicBlur) {
-                    Modifier.clip(dockShape).background(container)
-                } else if (useGlass) {
-                    Modifier.liquidGlass(shape = dockShape)
-                } else {
                     Modifier
-                        .clip(dockShape)
-                        .optimizedHazeEffect(
-                            state = hazeState,
-                            style = HazeMaterials.regular(container),
-                        )
+                } else {
+                    // 18dp, sampled at a third of the resolution: enough that a
+                    // title scrolling under the bar reads as frosted rather
+                    // than as legible text showing through.
+                    Modifier.hazeEffect(state = hazeState) {
+                        backgroundColor = Color.Transparent
+                        tints = emptyList()
+                        blurRadius = 18.dp
+                        noiseFactor = 0f
+                        inputScale = HazeInputScale.Fixed(0.33f)
+                    }
                 },
             )
-            // The film and its lit rim, brightest along the top edge — the rim
-            // is the only thing separating the dock from the page, so it has
-            // to read as a lit lip rather than a border.
-            .musoGlassSurface(dockShape, depth = 0.55f, body = 0.14f),
+            // The shade itself. Clear where it begins, so its own top edge is
+            // the soft shadow above the bar rather than a line — there is no
+            // border and no hairline anywhere on this surface.
+            .background(NAV_SCRIM),
     ) {
         Box(
             modifier = Modifier
@@ -389,20 +413,11 @@ fun FloatingBottomBar(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // A real glass pill samples whatever artwork is behind it, not the
-            // theme's surface color, so a fixed onSurfaceVariant gray can lose
-            // contrast against it. Glass mode reads luminance off the surface
-            // color instead and picks pure black or white, same as the tint
-            // Echo's floating nav bar uses for its own liquid glass.
-            val glassTint = glassContentColor()
-            val adaptiveTint = if (useGlass) glassTint else null
             tabs.forEachIndexed { index, tab ->
                 BottomBarItem(
                     tab = tab,
                     selected = index == selectedIndex,
                     glassSpec = glassSpec,
-                    selectedTint = adaptiveTint,
-                    unselectedTint = adaptiveTint?.copy(alpha = 0.65f),
                     onClick = { onTabSelected(index) },
                     onActiveTabTap = onActiveTabTap,
                     modifier = Modifier.weight(1f),

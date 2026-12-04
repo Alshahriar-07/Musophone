@@ -110,7 +110,6 @@ fun LibraryScreen(
     onNewPlaylist: () -> Unit,
     onImportSpotifyPlaylist: (() -> Unit)? = null,
     onShowAll: (HomeShelf) -> Unit,
-    replay: @Composable () -> Unit,
     onSignIn: () -> Unit,
     onRetry: () -> Unit,
     refreshing: Boolean,
@@ -187,9 +186,6 @@ fun LibraryScreen(
                         onAction = onSignIn,
                     )
                 }
-            }
-            if (category == LibraryCategory.ALL) {
-                item(key = "library:replay") { replay() }
             }
             if ((category == LibraryCategory.ALL || category == LibraryCategory.FOLDERS) &&
                 links.isNotEmpty()

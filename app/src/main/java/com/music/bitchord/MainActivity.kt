@@ -194,7 +194,6 @@ import com.music.bitchord.ui.screens.DiscordScreen
 import com.music.bitchord.ui.screens.EqualizerScreen
 import com.music.bitchord.ui.screens.HistoryScreen
 import com.music.bitchord.ui.screens.ProfileScreen
-import com.music.bitchord.ui.screens.LibraryReplayEntry
 import com.music.bitchord.ui.screens.libraryDeviceItems
 import com.music.bitchord.ui.screens.SPOTIFY_BROWSE_ID
 import com.music.bitchord.ui.screens.libraryLinks
@@ -2648,33 +2647,16 @@ private fun BitChordApp(
     // picture, so they cannot disagree. Read while any of them is on screen —
     // which includes the Library tab, since the cards live at the top of it.
     // See [rememberReplayState].
-    val replayOpen = route == AppRoute.Replay || replayStory != null || showReplayShare ||
-        (selectedTab == TAB_LIBRARY && detail == null && route == null)
+    val replayOpen = route == AppRoute.Replay || replayStory != null || showReplayShare
     val replayPageOpen = replayEntryId != null || replayStory != null || showReplayShare
     val (replay, setReplayPeriod) = rememberReplayState(replayOpen, replayPageOpen)
     // The year the Home button offers. Read only while Home or the story is up.
     val replayYear = com.music.bitchord.ui.replay.year.rememberReplayYear(
         active = selectedTab == TAB_HOME || yearStoryOpen,
     )
-    val replayYearDescription = replayYear?.let {
-        stringResource(R.string.replay_year_open, it.year.toString())
-    }
-    val replayYearBadge = remember(replayYear, replayYearDescription) {
-        replayYear?.let { year ->
-            com.music.bitchord.ui.screens.ReplayYearBadge(
-                year = year.year,
-                artworkUrl = year.data.summary.songs.firstOrNull()?.song?.thumbnailUrl,
-                contentDescription = replayYearDescription.orEmpty(),
-                onOpen = { yearStoryOpen = true },
-            )
-        }
-    }
     // The story has its own soundtrack: whatever was playing stops for it, and
     // stays stopped after, rather than coming back in under the last card.
     LaunchedEffect(yearStoryOpen) { if (yearStoryOpen) controller?.pause() }
-    val replayCards = remember(replay.summary) {
-        replay.summary?.takeUnless { it.isEmpty }?.cards(context).orEmpty()
-    }
 
     // ---- The track in the player ----
     // Whatever started this track knew its title and its artwork, but rarely
@@ -3245,21 +3227,12 @@ private fun BitChordApp(
                                 history = historyState,
                                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                 onLoadHistory = viewModel::loadHistory,
-                                onOpenHistory = { navigator.push(AppRoute.History) },
-                                onOpenReplay = { navigator.push(AppRoute.Replay) },
                                 // Profile's gear was wired to Profile Settings.
                                 // It must open App Settings; account settings
-                                // stay one tap away on their own chip, and are
-                                // also reachable from Settings → Account.
+                                // are the last row of the page, and are also
+                                // reachable from Settings → Account.
                                 onAppSettings = { navigator.push(AppRoute.Settings) },
                                 onAccountSettings = { navigator.push(AppRoute.AccountScrobbling) },
-                                // The account switcher the top bar's avatar used
-                                // to open: still here, on the page that avatar
-                                // now leads to.
-                                onSwitchAccount = {
-                                    viewModel.loadChannels()
-                                    showAccountSelector = true
-                                },
                                 onSongClick = { song ->
                                     playRadio(song, QueueSource(profileLabel, PlaybackSourceType.HOME))
                                 },
@@ -3785,15 +3758,18 @@ private fun BitChordApp(
                                 topPicks = topPicks,
                                 topPicksLoading = topPicksLoading,
                                 listenerName = account?.name,
-                                // The masthead's mark is the drawer's handle.
+                                // The rail's first control is the drawer's handle;
+                                // its Replay chip opens the year story, and its empty
+                                // filters point at the real Library tab.
                                 onBrandClick = openDrawer,
+                                onOpenReplay = { yearStoryOpen = true },
+                                onOpenLibrary = { selectedTab = TAB_LIBRARY },
                                 // Neither shelf is drawn without its callback.
                                 onTopPickClick = openTopPick.takeUnless { hideTopPicks },
                                 onMoodClick = playMood.takeUnless { hideHomeMoods },
                                 onMoodsShowAll = { navigator.push(AppRoute.Moods) },
                                 // Nothing on Home is seen while the greeting covers it.
                                 artworkMotion = artworkMotion,
-                                replayYear = replayYearBadge,
                                 onTopPickLongPress = { pick ->
                                     pick.browseId?.let { browseId ->
                                         onShelfLongPress(
@@ -4044,14 +4020,8 @@ private fun BitChordApp(
                                 history = historyState,
                                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                 onLoadHistory = viewModel::loadHistory,
-                                onOpenHistory = { navigator.push(AppRoute.History) },
-                                onOpenReplay = { navigator.push(AppRoute.Replay) },
                                 onAppSettings = { navigator.push(AppRoute.Settings) },
                                 onAccountSettings = { navigator.push(AppRoute.AccountScrobbling) },
-                                onSwitchAccount = {
-                                    viewModel.loadChannels()
-                                    showAccountSelector = true
-                                },
                                 onSongClick = { song ->
                                     playRadio(song, QueueSource(profileLabel, PlaybackSourceType.HOME))
                                 },
@@ -4070,18 +4040,10 @@ private fun BitChordApp(
                                 onNewPlaylist = { creatingPlaylist = true },
                                 onImportSpotifyPlaylist = { showSpotifyImportDialog = true },
                                 onShowAll = { shelf -> navigator.push(AppRoute.LibraryShowAll(shelf)) },
-                                replay = {
-                                    LibraryReplayEntry(
-                                        cards = replayCards,
-                                        loading = replay.loading,
-                                        holder = account?.name.orEmpty(),
-                                        memberSince = replay.memberSince,
-                                        onOpenReplay = { page ->
-                                            replayLandingPage = page
-                                            navigator.push(AppRoute.Replay)
-                                        },
-                                    )
-                                },
+                                // v4.2: no Replay cards at the head of Library. Replay
+                                // has one home — the drawer's Open Replay — and the page
+                                // now opens on its own content rather than on a second
+                                // copy of the listening statistics.
                                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
                                 onRetry = viewModel::loadLibrary,
                                 refreshing = MainViewModel.Feed.LIBRARY in refreshing,
@@ -4651,8 +4613,15 @@ private fun BitChordApp(
                         viewModel.loadChannels()
                         showAccountSelector = true
                     },
+                    onLibrary = { onTabSelected(TAB_LIBRARY) },
                     onListeningStats = { navigator.push(AppRoute.Replay) },
-                    onRecents = { navigator.push(AppRoute.History) },
+                    // Replay is the year story here — the stats page is the row
+                    // above it — so the two doors do not open the same thing.
+                    onOpenReplay = { yearStoryOpen = true },
+                    onHistory = {
+                        navigator.push(AppRoute.History)
+                        viewModel.loadHistory()
+                    },
                     onDownloads = { navigator.push(AppRoute.Downloads) },
                     onMixes = { navigator.push(AppRoute.Mixes) },
                     onListenTogether = { navigator.push(AppRoute.ListenTogether) },

@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * MusoPhone's icon language, v2.5.
@@ -135,23 +138,53 @@ object MusoIcons {
         }
     }
 
-    /** Settings: three sliders with their knobs — the tuning metaphor, not a gear. */
+    /**
+     * Settings: a cog.
+     *
+     * v4.2 replaced the three sliders this used to draw. That drawing is the
+     * same one an audio-shape control wants, so the single glyph that opens
+     * Settings read as "tune the sound" everywhere it appeared — in the drawer,
+     * on Profile, in the account selector. A gear is the symbol every platform
+     * uses for the same door, and it is now the one Settings icon in the app.
+     */
     val Settings: ImageVector by lazy {
         glyph("muso_settings") {
             outline {
-                moveTo(4f, 6.8f); lineTo(20f, 6.8f)
-                moveTo(4f, 12f); lineTo(20f, 12f)
-                moveTo(4f, 17.2f); lineTo(20f, 17.2f)
-            }
-            solid {
-                for ((x, y) in listOf(9.2f to 6.8f, 15f to 12f, 7.6f to 17.2f)) {
-                    // From the knob's left edge, so the two arcs close a circle
-                    // centred on x rather than one shifted by a radius.
-                    moveTo(x - 1.7f, y)
-                    arcToRelative(1.7f, 1.7f, 0f, isMoreThanHalf = true, isPositiveArc = true, 3.4f, 0f)
-                    arcToRelative(1.7f, 1.7f, 0f, isMoreThanHalf = true, isPositiveArc = true, -3.4f, 0f)
-                    close()
+                // The ring.
+                moveTo(12f, 5.4f)
+                arcToRelative(6.6f, 6.6f, 0f, isMoreThanHalf = true, isPositiveArc = true, 0f, 13.2f)
+                arcToRelative(6.6f, 6.6f, 0f, isMoreThanHalf = true, isPositiveArc = true, 0f, -13.2f)
+                // Its hole.
+                moveTo(12f, 8.9f)
+                arcToRelative(3.1f, 3.1f, 0f, isMoreThanHalf = true, isPositiveArc = true, 0f, 6.2f)
+                arcToRelative(3.1f, 3.1f, 0f, isMoreThanHalf = true, isPositiveArc = true, 0f, -6.2f)
+                // Eight teeth around it: the silhouette has to read as a cog at
+                // 20dp, where a bare ring would read as a record and a ring of
+                // spokes as a sun.
+                for (tooth in 0 until 8) {
+                    val angle = tooth * 45.0 * PI / 180.0
+                    val dx = cos(angle).toFloat()
+                    val dy = sin(angle).toFloat()
+                    moveTo(12f + 7.1f * dx, 12f + 7.1f * dy)
+                    lineTo(12f + 9.6f * dx, 12f + 9.6f * dy)
                 }
+            }
+        }
+    }
+
+    /**
+     * Menu: three rules, the drawer's handle at the head of Home's categories.
+     *
+     * A hamburger rather than a panel outline with a division in it: at 22dp the
+     * panel's own 1.9 stroke leaves two counters barely twice the stroke wide,
+     * and the mark turns to mush on a phone held at arm's length.
+     */
+    val Menu: ImageVector by lazy {
+        glyph("muso_menu") {
+            outline {
+                moveTo(4.4f, 7f); lineTo(19.6f, 7f)
+                moveTo(4.4f, 12f); lineTo(19.6f, 12f)
+                moveTo(4.4f, 17f); lineTo(19.6f, 17f)
             }
         }
     }

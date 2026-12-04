@@ -78,16 +78,21 @@ export function TopBar() {
   const setDrawerOpen = useUi((s) => s.setDrawerOpen);
   const extension = useExtension();
   const { pathname } = useLocation();
+  // Home draws the drawer's handle at the head of its own category rail, the
+  // way the phone does, so the bar does not put a second one above it.
+  const railCarriesMenu = pathname === '/' || pathname.startsWith('/home');
 
   return (
     <header className="flex h-(--mobile-top-bar-height) shrink-0 items-center gap-3 px-4 max-sm:px-3">
-      <button
-        className="glass-material press grid size-10 shrink-0 place-items-center rounded-[14px] text-primary sm:hidden"
-        aria-label="Open menu"
-        onClick={() => setDrawerOpen(true)}
-      >
-        <Menu size={20} strokeWidth={2} />
-      </button>
+      {!railCarriesMenu && (
+        <button
+          className="glass-material press grid size-10 shrink-0 place-items-center rounded-[14px] text-primary sm:hidden"
+          aria-label="Open menu"
+          onClick={() => setDrawerOpen(true)}
+        >
+          <Menu size={20} strokeWidth={2} />
+        </button>
+      )}
       <PrefetchLink
         to="/home"
         className="inline-flex items-center gap-2 sm:hidden"
