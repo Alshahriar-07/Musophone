@@ -68,7 +68,7 @@ export default function DebugPage() {
   return (
     <>
       <PageHeader title="Debug" />
-      <div className="mx-(--body-gutter) mt-5 max-w-[980px]">
+      <div className="ui-page mt-5 max-w-[980px]">
         <form
           className="flex gap-2.5"
           onSubmit={(e) => {
@@ -77,13 +77,13 @@ export default function DebugPage() {
           }}
         >
           <input
-            className="h-9 flex-1 rounded-[10px] border-0 bg-quinary px-3.5 type-title-3"
+            className="ui-field h-9 flex-1 rounded-[8px] px-3.5 text-[13px]"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Video id or YouTube link"
             aria-label="Video id or YouTube link"
           />
-          <button className="h-9 rounded-pill bg-key-bg px-[18px] type-title-3-emphasized text-white disabled:opacity-40" type="submit" disabled={!id}>
+          <button className="ui-btn ui-btn-primary disabled:opacity-40" type="submit" disabled={!id}>
             Play
           </button>
         </form>
@@ -94,7 +94,7 @@ export default function DebugPage() {
           {TEST_TRACKS.map((t) => (
             <li key={t.id}>
               <button
-                className="flex w-full justify-between gap-3 rounded-row px-2.5 py-[7px] text-left type-body hover:bg-tracklist-hover data-[current=true]:text-key"
+                className="flex w-full justify-between gap-3 rounded-[8px] px-2.5 py-[7px] text-left text-[12.5px] transition-colors hover:bg-white/[0.045] data-[current=true]:text-primary"
                 data-current={nowPlaying?.videoId === t.id}
                 onClick={() => void playVideo(t.id)}
               >
@@ -107,7 +107,7 @@ export default function DebugPage() {
 
         <div className="flex items-baseline justify-between">
           <h2 className={sectionHeader}>Track log</h2>
-          <div className="flex gap-4 type-body text-key">
+          <div className="flex gap-4 text-[12px] font-medium text-primary">
             <button onClick={() => setFilter(filter === 'all' ? 'current' : 'all')}>
               {filter === 'all' ? 'Show current track' : 'Show everything'}
             </button>
@@ -115,7 +115,7 @@ export default function DebugPage() {
           </div>
         </div>
         <ol
-          className="max-h-[420px] overflow-auto rounded-[10px] bg-quinary px-3 py-2.5 [font:400_12px/18px_ui-monospace,Menlo,Consolas,monospace]"
+          className="max-h-[420px] overflow-auto rounded-[10px] border border-hairline bg-inset px-3 py-2.5 [font:400_11.5px/18px_ui-monospace,Menlo,Consolas,monospace]"
           data-testid="track-log"
         >
           {shown.map((line) => (

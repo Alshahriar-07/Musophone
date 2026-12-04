@@ -10,7 +10,7 @@ import { useLocation } from 'react-router';
 const TITLES: [RegExp, string][] = [
   [/^\/$|^\/home/, 'Home'],
   [/^\/search/, 'Search'],
-  [/^\/new/, 'New'],
+  [/^\/new/, 'Explore'],
   [/^\/library/, 'Library'],
   [/^\/album/, 'Album'],
   [/^\/artist/, 'Artist'],
@@ -29,11 +29,11 @@ export function pageTitleFor(pathname: string): string | undefined {
 }
 
 /**
- * The extension's state, in the chrome, everywhere in the app. It only ever
- * says "Connected" when the last handshake got an answer from the extension
- * itself, and it carries the diagnostics sentence as its tooltip otherwise.
+ * The extension's state as a quiet inline note, not a badge: one dot and a
+ * word. The diagnostics sentence is still there on hover, and the whole note
+ * opens the Extension page.
  */
-function ExtensionChip({ status }: { status: ExtensionStatus }) {
+function ExtensionStatusNote({ status }: { status: ExtensionStatus }) {
   const checking = status.state === 'checking';
   const connected = status.state === 'present';
   const hint = checking
@@ -44,35 +44,31 @@ function ExtensionChip({ status }: { status: ExtensionStatus }) {
   return (
     <PrefetchLink
       to="/extension"
-      className="press group flex h-8 shrink-0 items-center gap-2 glass-field rounded-[6px] px-3 text-secondary hover:text-primary transition-colors"
+      className="group flex h-8 shrink-0 items-center gap-2 rounded-[6px] px-1.5 transition-colors hover:bg-white/[0.04]"
       title={hint}
       aria-live="polite"
     >
-      <span className="relative grid size-2 place-items-center">
-        <span
-          className={`absolute inset-0 rounded-full ${
-            checking
-              ? 'animate-pulse bg-key/60'
-              : connected
-                ? 'bg-green shadow-[0_0_10px_color-mix(in_srgb,var(--systemGreen)_65%,transparent)]'
-                : 'bg-tertiary shadow-[0_0_10px_color-mix(in_srgb,var(--systemTertiary)_55%,transparent)]'
-          }`}
-          aria-hidden="true"
-        />
-      </span>
-      <span className="type-[600_11px/13px] whitespace-nowrap">
-        <span className="max-md:hidden">
-          {checking ? 'Checking extension' : connected ? `Connected · v${status.extension.info.version}` : 'Extension not detected'}
+      <span
+        className={`size-[5px] shrink-0 rounded-full ${
+          checking ? 'animate-pulse bg-tertiary' : connected ? 'bg-green' : 'bg-tertiary/70'
+        }`}
+        aria-hidden="true"
+      />
+      <span className="text-[11.5px] font-medium whitespace-nowrap text-secondary group-hover:text-primary">
+        <span className="hidden md:inline">
+          {checking ? 'Checking extension' : connected ? 'Extension connected' : 'Extension not detected'}
         </span>
         <span className="md:hidden">{checking ? 'Checking' : connected ? 'Connected' : 'Not detected'}</span>
       </span>
+      {connected && <span className="hidden text-[10.5px] tabular-nums text-tertiary lg:inline">v{status.extension.info.version}</span>}
     </PrefetchLink>
   );
 }
 
 /**
- * The command bar above the page sheet: where you are, search, and whether the
- * extension answered. On a phone it is the bar that opens the rail, too.
+ * The command bar: where you are, search, and whether the extension answered.
+ * It is deliberately thin — a title, a field, a note — so the page below is
+ * the first thing with weight.
  */
 export function TopBar() {
   const setDrawerOpen = useUi((s) => s.setDrawerOpen);
@@ -83,41 +79,34 @@ export function TopBar() {
   const railCarriesMenu = pathname === '/' || pathname.startsWith('/home');
 
   return (
-    <header className="flex h-(--mobile-top-bar-height) shrink-0 items-center gap-3 px-4 max-sm:px-3">
+    <header className="relative flex h-(--mobile-top-bar-height) shrink-0 items-center gap-3 border-b border-hairline px-5 max-sm:px-3">
       {!railCarriesMenu && (
         <button
-          className="glass-material press grid size-10 shrink-0 place-items-center rounded-[14px] text-primary sm:hidden"
+          className="ui-icon-btn size-8 shrink-0 text-primary sm:hidden"
           aria-label="Open menu"
           onClick={() => setDrawerOpen(true)}
         >
-          <Menu size={20} strokeWidth={2} />
+          <Menu size={18} strokeWidth={1.8} />
         </button>
       )}
-      <PrefetchLink
-        to="/home"
-        className="inline-flex items-center gap-2 sm:hidden"
-        aria-label="MusoPhone, Home"
-      >
-        <LogoMark size={22} />
-        <span className="type-[700_16px/20px] tracking-[-0.02em]">MusoPhone</span>
+      <PrefetchLink to="/home" className="inline-flex items-center gap-2 sm:hidden" aria-label="MusoPhone, Home">
+        <LogoMark size={18} />
+        <span className="text-[13px] font-semibold tracking-[-0.02em]">MusoPhone</span>
       </PrefetchLink>
 
-      <div className="hidden min-w-0 items-center gap-2.5 sm:flex">
-        <span className="size-1.5 shrink-0 rounded-full bg-key shadow-[0_0_12px_var(--keyColor)]" aria-hidden="true" />
-        <p className="truncate type-[600_11px/14px] uppercase tracking-[0.18em] text-secondary">
-          {pageTitleFor(pathname) ?? 'MusoPhone'}
-        </p>
+      <div className="hidden min-w-0 items-center gap-2 sm:flex">
+        <p className="truncate text-[12px] font-medium text-secondary">{pageTitleFor(pathname) ?? 'MusoPhone'}</p>
       </div>
 
       <div className="flex-1" />
 
       {pathname !== '/search' && (
-        <div className="hidden w-[min(310px,32vw)] lg:block">
+        <div className="hidden w-[min(300px,30vw)] lg:block">
           <SearchField compact />
         </div>
       )}
 
-      <ExtensionChip status={extension} />
+      <ExtensionStatusNote status={extension} />
     </header>
   );
 }

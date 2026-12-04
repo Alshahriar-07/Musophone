@@ -8,9 +8,9 @@ import { browseHref } from './links';
 import { CircleLockup, SquareLockup, TrackLockup, VideoLockup } from './Lockups';
 import { playList } from './play';
 
-// Arrow buttons: round glass pucks, only ≥1000px, shown on shelf hover.
+// Arrow buttons: charcoal discs with a hairline, only ≥1000px, on shelf hover.
 const arrow =
-  'absolute top-1/2 z-3 hidden size-9 -translate-y-1/2 place-items-center rounded-full bg-[rgb(12_12_16/0.45)] text-white opacity-0 shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_10px_24px_-12px_rgb(0_0_0/0.7)] backdrop-blur-xl transition-[opacity,background-color,transform] duration-(--duration-arrow) ease-out hover:bg-key-bg active:scale-95 disabled:pointer-events-none lg:grid lg:enabled:group-hover/shelf:opacity-100';
+  'absolute top-1/2 z-3 hidden size-8 -translate-y-1/2 place-items-center rounded-full border border-hairline-strong bg-overlay text-primary opacity-0 shadow-card transition-[opacity,background-color,transform] duration-(--duration-arrow) ease-out hover:bg-hover active:scale-95 disabled:pointer-events-none lg:grid lg:enabled:group-hover/shelf:opacity-100';
 
 function renderItem(shelf: Shelf, item: MusicItem): ReactNode {
   switch (shelf.layout) {
@@ -64,7 +64,7 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
         disabled={edges.start}
         onClick={() => page(-1)}
       >
-        <ChevronLeft size={18} strokeWidth={2.4} />
+        <ChevronLeft size={16} strokeWidth={2} />
       </button>
       <ul
         ref={list}
@@ -79,7 +79,7 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
         disabled={edges.end}
         onClick={() => page(1)}
       >
-        <ChevronRight size={18} strokeWidth={2.4} />
+        <ChevronRight size={16} strokeWidth={2} />
       </button>
     </div>
   );
@@ -88,16 +88,16 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
 /** A shelf's title: prominent headline with link and optional strapline/subtitle. */
 function ShelfTitle({ title, strapline, to }: { title: string; strapline?: string | null; to?: string | null }) {
   return (
-    <div className="mx-(--body-gutter) mb-3 flex flex-col gap-0.5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-[clamp(18px,1.6vw,22px)] font-bold tracking-[-0.025em] text-primary">
+    <div className="mx-(--body-gutter) mb-2.5 flex flex-col gap-0.5">
+      <div className="flex min-h-7 items-center justify-between gap-3">
+        <h2 className="ui-section-title">
           {to ? (
-            <PrefetchLink to={to} className="group/title inline-flex items-center gap-1.5 hover:text-key transition-colors">
+            <PrefetchLink to={to} className="group/title inline-flex items-center gap-1 transition-colors hover:text-primary">
               <span>{title}</span>
               <ChevronRight
-                size={17}
-                strokeWidth={2.4}
-                className="text-tertiary transition-transform duration-200 group-hover/title:translate-x-0.5 group-hover/title:text-key"
+                size={15}
+                strokeWidth={2}
+                className="text-tertiary transition-transform duration-200 group-hover/title:translate-x-0.5"
               />
             </PrefetchLink>
           ) : (
@@ -105,7 +105,7 @@ function ShelfTitle({ title, strapline, to }: { title: string; strapline?: strin
           )}
         </h2>
       </div>
-      {strapline && <p className="text-[12px] text-secondary font-medium">{strapline}</p>}
+      {strapline && <p className="text-[12px] font-normal text-secondary">{strapline}</p>}
     </div>
   );
 }

@@ -9,9 +9,8 @@ interface CreatePlaylistDialogProps {
   onCreated: (playlistId: string) => void;
 }
 
-const field =
-  'glass-field w-full rounded-[10px] border border-white/[0.06] px-3.5 py-2.5 type-body text-primary placeholder:text-tertiary focus:border-key/60 focus:outline-none';
-const label = 'mb-1.5 block type-callout-emphasized text-secondary';
+const field = 'ui-field w-full rounded-[9px] px-3.5 py-2.5 text-[13px] placeholder:text-tertiary';
+const label = 'mb-1.5 block text-[12px] font-medium text-secondary';
 
 /**
  * "Create Playlist": a name, an optional description, and a real private
@@ -54,7 +53,7 @@ export function CreatePlaylistDialog({ onClose, onCreated }: CreatePlaylistDialo
         <div className="flex items-center justify-end gap-2">
           <button
             type="button"
-            className="press h-9 rounded-[6px] px-4 type-callout-emphasized text-secondary hover:text-primary disabled:opacity-40"
+            className="ui-btn ui-btn-quiet ui-btn-sm"
             disabled={busy}
             onClick={onClose}
           >
@@ -63,7 +62,7 @@ export function CreatePlaylistDialog({ onClose, onCreated }: CreatePlaylistDialo
           <button
             type="submit"
             form="create-playlist"
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-[6px] bg-key px-5 type-callout-emphasized text-white shadow-sm transition-transform hover:scale-102 active:scale-98 disabled:opacity-40"
+            className="ui-btn ui-btn-primary ui-btn-sm"
             disabled={busy || !name.trim()}
           >
             {busy && <Loader2 size={15} className="animate-spin" />}
@@ -75,17 +74,17 @@ export function CreatePlaylistDialog({ onClose, onCreated }: CreatePlaylistDialo
       <form id="create-playlist" className="flex flex-col gap-4" onSubmit={submit}>
         <div className="flex items-start gap-3.5">
           <span
-            className="grid size-[76px] flex-none place-items-center overflow-hidden rounded-[10px] border border-white/[0.07] bg-[linear-gradient(145deg,#3a3a3a,#1a1a1a)] text-secondary shadow-[inset_0_1px_0_rgb(255_255_255/0.09)]"
+            className="grid size-[76px] flex-none place-items-center overflow-hidden rounded-[9px] border border-hairline bg-white/[0.035] text-tertiary"
             aria-hidden="true"
           >
             <Music size={28} strokeWidth={1.8} />
           </span>
           <div className="min-w-0 flex-1 pt-0.5">
-            <div className="flex items-center gap-1.5 type-callout-emphasized text-primary">
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-primary">
               <Image size={14} />
               Artwork
             </div>
-            <p className="mt-1 type-callout text-secondary">
+            <p className="mt-1 text-[12px] leading-[17px] text-secondary">
               YouTube Music picks the cover from the first track added. Uploading a custom cover isn’t available
               through the music API.
             </p>
@@ -126,7 +125,7 @@ export function CreatePlaylistDialog({ onClose, onCreated }: CreatePlaylistDialo
         </label>
 
         {error && (
-          <p className="rounded-[8px] border border-destructive/30 bg-destructive/10 px-3 py-2 type-callout text-primary" role="alert">
+          <p className="rounded-[9px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12px] text-primary" role="alert">
             {error}
           </p>
         )}

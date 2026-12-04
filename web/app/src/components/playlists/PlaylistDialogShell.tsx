@@ -67,12 +67,12 @@ export function PlaylistDialogShell({ title, detail, locked, onClose, children, 
 
   return createPortal(
     <div
-      className="fixed inset-0 z-(--z-modal) grid animate-fade place-items-center bg-scrim p-3 backdrop-blur-[6px] sm:p-6"
+      className="ui-scrim fixed inset-0 z-(--z-modal) grid animate-fade place-items-center p-3 sm:p-6"
       onPointerDown={(event) => event.target === event.currentTarget && !locked && onClose()}
     >
       <div
         ref={panel}
-        className="glass-dialog flex max-h-[min(740px,calc(100vh-24px))] w-[min(540px,calc(100vw-24px))] animate-zoom flex-col rounded-[12px] border border-white/[0.08]"
+        className="ui-dialog flex max-h-[min(740px,calc(100vh-24px))] w-[min(540px,calc(100vw-24px))] animate-zoom flex-col rounded-[14px]"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -80,7 +80,7 @@ export function PlaylistDialogShell({ title, detail, locked, onClose, children, 
       >
         <header className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
           <div className="min-w-0">
-            <h2 id={titleId} className="type-[700_20px/26px] tracking-[-0.02em]">
+            <h2 id={titleId} className="text-[18px] font-semibold tracking-[-0.02em]">
               {title}
             </h2>
             {detail && (
@@ -90,7 +90,7 @@ export function PlaylistDialogShell({ title, detail, locked, onClose, children, 
             )}
           </div>
           <button
-            className="press grid size-8 flex-none place-items-center rounded-[6px] bg-quinary text-secondary shadow-[inset_0_1px_0_var(--tileRim),inset_0_0_0_1px_var(--tileHairline)] hover:text-primary disabled:opacity-40"
+            className="ui-icon-btn size-8 flex-none disabled:opacity-40"
             aria-label="Close"
             disabled={locked}
             onClick={onClose}
@@ -100,7 +100,7 @@ export function PlaylistDialogShell({ title, detail, locked, onClose, children, 
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">{children}</div>
-        {footer && <footer className="border-t-[0.5px] border-t-divider px-5 py-3.5">{footer}</footer>}
+        {footer && <footer className="border-t border-hairline px-5 py-3.5">{footer}</footer>}
       </div>
     </div>,
     document.body,

@@ -8,9 +8,9 @@
 /** What a shelf holds, named after it (Apple's letters in the comments). */
 export type ShelfKind = 'editorial' | 'square' | 'tracks' | 'horizontal' | 'video' | 'circle';
 
-export const shelfSection = 'mt-9 first:mt-3';
+export const shelfSection = 'mt-8 first:mt-3';
 
-export const shelfHeader = 'mx-(--body-gutter) mb-3 flex min-h-[26px] items-center text-[clamp(19px,1.6vw,22px)] font-bold tracking-[-0.025em]';
+export const shelfHeader = 'ui-section-title mx-(--body-gutter) mb-3 flex min-h-[26px] items-center';
 
 /** The scrolling grid; a kind from `shelfKinds` fills in its rows, widths and column counts. */
 export const shelfList = [
@@ -19,7 +19,7 @@ export const shelfList = [
   '-my-4 px-(--body-gutter) py-4 scroll-px-(--body-gutter)',
   'overflow-x-auto overflow-y-hidden overscroll-x-none snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto',
   '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden *:min-w-0 *:snap-start',
-  '[--gap:16px] [--n:var(--cols-s)] min-[1260px]:[--n:var(--cols-m)] min-[1580px]:[--n:var(--cols-l)] min-[1940px]:[--n:var(--cols-xl)]',
+  '[--gap:14px] [--n:var(--cols-s)] min-[1260px]:[--n:var(--cols-m)] min-[1580px]:[--n:var(--cols-l)] min-[1940px]:[--n:var(--cols-xl)]',
   'lg:auto-cols-[calc((100%-(var(--n)-1)*var(--gap))/var(--n))] lg:gap-x-(--gap)',
 ].join(' ');
 

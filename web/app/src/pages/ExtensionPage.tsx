@@ -108,21 +108,21 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
   };
 
   return (
-    <aside className="glass-card rounded-[8px] border border-white/[0.06] p-5 lg:sticky lg:top-4" aria-live="polite">
+    <aside className="ui-panel rounded-[12px] p-5 lg:sticky lg:top-4" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[14px] font-bold text-white tracking-tight">Connection Status</h2>
+        <h2 className="text-[13px] font-semibold text-primary">Connection Status</h2>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[11px] font-semibold border ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
             connected
-              ? 'bg-[#1ed760]/10 text-[#1ed760] border-[#1ed760]/20'
+              ? 'border-green/25 bg-green/10 text-green'
               : status.state === 'checking'
-                ? 'bg-[#e5a00d]/10 text-[#e5a00d] border-[#e5a00d]/20 animate-pulse'
-                : 'bg-white/[0.04] text-secondary border-white/[0.06]'
+                ? 'animate-pulse border-[#e5a00d]/25 bg-[#e5a00d]/10 text-[#e5a00d]'
+                : 'border-hairline bg-white/[0.03] text-secondary'
           }`}
         >
           <span
             className={`size-1.5 rounded-full ${
-              connected ? 'bg-[#1ed760]' : status.state === 'checking' ? 'bg-[#e5a00d]' : 'bg-[#727272]'
+              connected ? 'bg-green' : status.state === 'checking' ? 'bg-[#e5a00d]' : 'bg-tertiary'
             }`}
             aria-hidden="true"
           />
@@ -167,7 +167,7 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
           <div className="pt-2 flex flex-col gap-1.5">
             <dt className="text-[12px] text-tertiary">Probed IDs</dt>
             {diagnostics.ids.map((id) => (
-              <dd key={id} className="break-all rounded-[4px] bg-white/[0.05] px-2 py-1 font-mono text-[11px] text-secondary">
+              <dd key={id} className="break-all rounded-[5px] border border-hairline bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-secondary">
                 {id}
               </dd>
             ))}
@@ -178,7 +178,7 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
       <p className="mt-4 text-[12px] text-secondary leading-relaxed">{diagnostics.hint}</p>
 
       <button
-        className="mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-[6px] bg-white px-4 text-[13px] font-semibold text-black transition-all hover:bg-white/90 active:scale-[0.98] disabled:opacity-50"
+        className="ui-btn ui-btn-primary mt-4 w-full disabled:opacity-50"
         onClick={check}
         disabled={checking}
       >
@@ -227,21 +227,24 @@ export default function ExtensionPage() {
           <div className="flex min-w-0 flex-col">
             {/* Desktop Native Engine Banner */}
             {isDesktop && (
-              <section className="mb-4 rounded-[8px] bg-[#1ed760]/10 border border-[#1ed760]/20 p-4">
-                <p className="text-[14px] font-bold text-[#1ed760]">MusoPhone Windows Desktop Engine Active</p>
-                <p className="mt-1 text-[12.5px] text-white/80 leading-relaxed">
+              <section className="mb-4 flex gap-3 rounded-[12px] border border-hairline bg-panel p-4">
+                <span className="mt-1 size-1.5 shrink-0 rounded-full bg-green" aria-hidden="true" />
+                <div>
+                <p className="text-[13px] font-semibold text-primary">MusoPhone Windows Desktop Engine Active</p>
+                <p className="mt-1 text-[12px] leading-[18px] text-secondary">
                   You are using the standalone Windows desktop application. All YouTube streams, lyrics providers, and
                   Discord Rich Presence are handled natively by the desktop engine. No browser extension is needed!
                 </p>
+                </div>
               </section>
             )}
 
             {/* Hero Card */}
-            <section className="glass-card rounded-[8px] flex items-center gap-4 px-5 py-4">
-              <LogoMark size={44} />
+            <section className="ui-panel flex items-center gap-4 rounded-[12px] px-5 py-4">
+              <LogoMark size={38} />
               <div className="min-w-0">
-                <p className="text-[15px] font-bold text-white tracking-tight">MusoPhone Companion Extension</p>
-                <p className="mt-0.5 text-[13px] text-secondary leading-normal">
+                <p className="text-[14px] font-semibold text-primary">MusoPhone Companion Extension</p>
+                <p className="mt-0.5 text-[12.5px] leading-[18px] text-secondary">
                   Connects the web player to YouTube Music, Spotify and Discord across Chrome, Edge, Brave and Firefox.
                 </p>
               </div>
@@ -255,7 +258,7 @@ export default function ExtensionPage() {
                   {status.state === 'checking' && 'Checking…'}
                   {status.state === 'missing' && (isDesktop ? 'Active (Desktop Engine)' : 'Not installed')}
                   {status.state === 'present' && (
-                    <span className="inline-flex items-center gap-1.5 text-[#1ed760] font-medium">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-green">
                       <Check size={14} strokeWidth={2.5} />
                       {isDesktop ? 'Connected · Native Desktop' : `Installed · v${status.extension.info.version}`}
                     </span>
@@ -302,10 +305,10 @@ export default function ExtensionPage() {
                   <ChevronRight size={16} strokeWidth={2.4} className={settingsUi.chevron} />
                 </a>
                 {updating && (
-                  <ol className="mt-3 space-y-2 glass-card rounded-[8px] p-4 text-[13px] text-secondary">
+                  <ol className="ui-panel mt-3 space-y-2 rounded-[12px] p-4 text-[12.5px] text-secondary">
                     {forUpdate.updateSteps.map((step, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <span className="grid size-5 flex-none place-items-center rounded-[4px] bg-white/[0.08] text-[11px] font-bold text-white">
+                        <span className="grid size-5 flex-none place-items-center rounded-[5px] border border-hairline bg-white/[0.04] text-[11px] font-semibold text-primary">
                           {idx + 1}
                         </span>
                         <span className="leading-relaxed">{step}</span>
@@ -326,34 +329,34 @@ export default function ExtensionPage() {
               {downloads.map(({ browser, title, detail, href, Icon }) => (
                 <div
                   key={browser}
-                  className="glass-card rounded-[8px] border border-white/[0.06] p-4 transition-all hover:border-white/[0.12]"
+                  className="ui-card rounded-[12px] p-4"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="grid size-10 flex-none place-items-center rounded-[6px] bg-[#242424] text-white">
-                        <Icon size={22} />
+                      <div className="grid size-10 flex-none place-items-center rounded-[8px] border border-hairline bg-white/[0.04] text-primary">
+                        <Icon size={20} />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-[14px] font-bold text-white truncate">{title}</h3>
+                          <h3 className="truncate text-[13px] font-semibold text-primary">{title}</h3>
                           {browser === currentBrowser && (
-                            <span className="rounded-[4px] bg-[#242424] px-1.5 py-0.5 text-[10px] font-semibold text-[#1ed760] border border-[#1ed760]/20">
+                            <span className="rounded-full border border-hairline bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-secondary">
                               Your Browser
                             </span>
                           )}
                         </div>
-                        <p className="text-[12px] text-secondary truncate mt-0.5">{detail}</p>
+                        <p className="mt-0.5 truncate text-[11.5px] text-secondary">{detail}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-none">
                       <button
-                        className="rounded-[6px] bg-[#242424] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#2c2c2c] transition-colors border border-white/[0.08]"
+                        className="ui-btn ui-btn-secondary ui-btn-sm"
                         onClick={() => setChosen(chosen === browser ? null : browser)}
                       >
                         {chosen === browser ? 'Hide Steps' : 'Instructions'}
                       </button>
                       <a
-                        className="inline-flex items-center gap-1.5 rounded-[6px] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-black hover:bg-white/90 active:scale-[0.98] transition-all"
+                        className="ui-btn ui-btn-primary ui-btn-sm"
                         href={href}
                         download={`musophone-extension-${browser}.zip`}
                         onClick={() => setChosen(browser)}
@@ -364,14 +367,14 @@ export default function ExtensionPage() {
                   </div>
 
                   {chosen === browser && selectedDownload && (
-                    <div className="mt-4 border-t border-white/[0.06] pt-3.5">
-                      <h4 className="text-[12px] font-semibold text-white uppercase tracking-wider mb-2.5">
+                    <div className="mt-4 border-t border-hairline pt-3.5">
+                      <h4 className="mb-2.5 text-[10.5px] font-semibold tracking-[0.1em] text-tertiary uppercase">
                         Installation Steps
                       </h4>
                       <ol className="space-y-2 text-[12.5px] text-secondary">
                         {selectedDownload.steps.map((step, idx) => (
                           <li key={idx} className="flex items-start gap-2.5">
-                            <span className="grid size-5 flex-none place-items-center rounded-[4px] bg-white/[0.08] text-[11px] font-bold text-white">
+                            <span className="grid size-5 flex-none place-items-center rounded-[5px] border border-hairline bg-white/[0.04] text-[11px] font-semibold text-primary">
                               {idx + 1}
                             </span>
                             <span className="leading-relaxed">{step}</span>

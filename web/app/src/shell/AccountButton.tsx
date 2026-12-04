@@ -18,12 +18,12 @@ const desktopSignIn =
       ).musophoneDesktop?.accounts?.signIn
     : undefined;
 
-// The signed-out button: clean Spotify-style rectangular with subtle rounding
-const pill =
-  'self-start rounded-[6px] bg-key px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:brightness-110 disabled:opacity-60 transition-transform active:scale-95';
-const avatar = 'glass-field inline-grid flex-none place-items-center rounded-[6px] object-cover text-[11px] font-bold text-primary';
+// The signed-out button: the app's one primary pill.
+const pill = 'ui-btn ui-btn-primary ui-btn-sm self-start';
+const avatar =
+  'inline-grid flex-none place-items-center overflow-hidden rounded-full border border-hairline bg-white/[0.05] object-cover text-[11px] font-bold text-primary';
 const compactAccountButton =
-  'glass-field grid size-8 place-items-center rounded-[6px] text-secondary hover:text-primary transition-colors';
+  'ui-icon-btn size-8 border border-hairline bg-white/[0.03]';
 
 function Avatar({ src, name, size }: { src: string | null; name: string; size: number }) {
   return src ? (
@@ -69,9 +69,9 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
       );
     }
     return compact ? (
-      <a
-        className="grid size-8 place-items-center rounded-[6px] bg-key text-white shadow-sm hover:scale-105 active:scale-95 transition-transform"
-        href={SIGN_IN_URL}
+              <a
+          className="grid size-8 place-items-center rounded-full bg-action text-action-ink transition-transform hover:scale-105 active:scale-95"
+          href={SIGN_IN_URL}
         target="_blank"
         rel="noreferrer"
         aria-label="Sign In"
@@ -121,8 +121,8 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
         // Signed in: a 24px avatar and the name, opening the account menu.
         className={
           compact
-            ? 'press grid size-9 place-items-center rounded-full hover:bg-quinary aria-expanded:bg-quinary'
-            : 'flex w-full min-w-0 items-center gap-2 rounded-nav px-1 py-1.5 text-start type-body-reduced text-primary hover:bg-quinary aria-expanded:bg-quinary'
+            ? 'grid size-8 place-items-center rounded-full transition-colors hover:bg-white/[0.06] aria-expanded:bg-white/[0.06]'
+            : 'flex w-full min-w-0 items-center gap-2 rounded-[8px] px-1.5 py-1.5 text-start text-[12.5px] font-medium text-primary transition-colors hover:bg-white/[0.05] aria-expanded:bg-white/[0.05]'
         }
         aria-haspopup="menu"
         aria-expanded={anchor !== null}

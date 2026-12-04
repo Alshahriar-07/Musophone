@@ -25,10 +25,10 @@ import { settingsUi } from './settingsStyles';
 
 const lede = 'mx-4 mb-4 type-body-tall text-secondary';
 const error = 'mx-4 mt-3 type-callout text-red';
-const primary = 'flex-none rounded-pill bg-key-bg px-4 py-1.5 type-body-emphasized text-white disabled:opacity-45';
+const primary = 'ui-btn ui-btn-primary ui-btn-sm flex-none disabled:opacity-45';
 // The code, large, as the phone shows it.
-const invite = 'flex flex-col items-center gap-2.5 rounded-[10px] bg-quinary px-4 py-7 text-center';
-const inviteCode = 'type-[700_40px/48px] tracking-[0.18em]';
+const invite = 'flex flex-col items-center gap-2.5 rounded-[12px] border border-hairline bg-panel px-4 py-8 text-center';
+const inviteCode = 'text-[38px] font-bold leading-[46px] tracking-[0.18em] tabular-nums text-primary';
 
 /**
  * Listen Together (ListenTogetherScreen on the phone): start a party or join
@@ -109,7 +109,7 @@ function StartOrJoin({ signedIn }: { signedIn: boolean }) {
           <span>Join with a Code</span>
           <span className="flex gap-2">
             <input
-              className="w-[110px] flex-none rounded-[8px] border-0 bg-quaternary px-2.5 py-[5px] text-center type-body tracking-[0.12em] text-primary uppercase"
+              className="ui-field h-8 w-[112px] flex-none rounded-[7px] px-2.5 text-center text-[12.5px] tracking-[0.12em] text-primary uppercase"
               value={code}
               maxLength={7}
               placeholder="ABC123"
@@ -175,7 +175,7 @@ function InviteCard({ code, server, signedIn }: { code: string; server: string |
       )}
       {!signedIn && <SignInFirst />}
       <button
-        className="mt-1.5 flex-none rounded-pill bg-key-bg px-7 py-2.5 type-title-3-emphasized text-white disabled:opacity-45"
+        className="ui-btn ui-btn-primary mt-1.5 flex-none px-7 disabled:opacity-45"
         disabled={!signedIn || join.isPending || data?.isFull || preview.isError}
         onClick={() => join.mutate()}
       >
@@ -223,7 +223,7 @@ function InParty() {
         <p className={inviteCode}>{state.code}</p>
         <p className={settingsUi.footer}>{status}</p>
         <button
-          className="inline-flex items-center gap-1.5 rounded-pill bg-quaternary px-3.5 py-1.5 type-callout-emphasized"
+          className="ui-btn ui-btn-secondary ui-btn-sm"
           onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}
           title={link}
         >

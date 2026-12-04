@@ -100,7 +100,7 @@ export function VolumeControl({ className = '', iconSize = 20 }: VolumeControlPr
     >
       {/* Floating Popover Slider: Anchored above the volume icon, does NOT shift player bar */}
       <div
-        className={`absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2.5 glass-dialog rounded-[8px] px-3 py-2 transition-all duration-200 ease-out origin-bottom ${
+        className={`ui-dialog absolute bottom-[calc(100%+10px)] left-1/2 z-[100] flex -translate-x-1/2 origin-bottom items-center gap-2.5 rounded-[10px] px-3 py-2 transition-all duration-200 ease-out ${
           isOpen
             ? 'pointer-events-auto opacity-100 scale-100 translate-y-0'
             : 'pointer-events-none opacity-0 scale-95 translate-y-1'
@@ -119,7 +119,7 @@ export function VolumeControl({ className = '', iconSize = 20 }: VolumeControlPr
           value={level}
           aria-label="Volume"
           tabIndex={isOpen ? 0 : -1}
-          className="h-1.5 w-24 cursor-pointer appearance-none rounded-full bg-[#44444c] accent-white transition-all [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-md hover:accent-key"
+          className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-white/20 accent-white [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
           onPointerDown={() => setIsInteracting(true)}
           onPointerUp={() => {
             setIsInteracting(false);

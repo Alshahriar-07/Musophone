@@ -103,7 +103,7 @@ export default function SettingsPage() {
         <section className={settingsUi.group}>
           <div className="relative px-4 py-[13px]">
             <div className="flex items-center justify-between gap-4">
-              <span className="type-title-3 font-semibold text-white">Accent colour</span>
+              <span className="text-[13px] font-medium text-primary">Accent colour</span>
               <span className="type-body-reduced text-secondary">{activeAccent.name}</span>
             </div>
             <div className="mt-3 grid grid-cols-5 gap-2.5 sm:grid-cols-9" role="radiogroup" aria-label="Accent colour">
@@ -118,8 +118,8 @@ export default function SettingsPage() {
                     aria-label={option.name}
                     title={option.name}
                     onClick={() => setAccent(option.id)}
-                    className={`relative grid size-8 place-items-center justify-self-center rounded-full transition-transform hover:scale-110 focus-visible:scale-110 active:scale-95 ${
-                      selected ? 'ring-2 ring-key ring-offset-2 ring-offset-[#181818]' : 'ring-1 ring-white/10 hover:ring-white/30'
+                    className={`relative grid size-9 place-items-center justify-self-center rounded-full transition-transform hover:scale-110 focus-visible:scale-110 active:scale-95 sm:size-8 ${
+                      selected ? 'ring-2 ring-key ring-offset-2 ring-offset-panel' : 'ring-1 ring-hairline hover:ring-hairline-strong'
                     }`}
                   >
                     <span

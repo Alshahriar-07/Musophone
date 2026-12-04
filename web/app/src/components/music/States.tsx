@@ -2,19 +2,16 @@ import { LogoMark } from '@/components/icons/LogoMark';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { recheckExtension, useExtension } from '@/extension/useExtension';
 
-/** A page-sized message: a glass scene rather than a small card in a large void. */
+/** A page-sized message: an inset panel, a mark, one sentence, one action. */
 export const stateStyles = {
-  state:
-    'glass-card relative mx-auto my-10 flex w-[min(560px,100%)] flex-col items-center gap-3 overflow-hidden rounded-[8px] px-8 py-10 text-center',
-  glow: 'pointer-events-none absolute -top-24 left-1/2 -z-1 size-64 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--keyColor)_18%,transparent),transparent)] blur-2xl',
-  mark: 'glass-field relative grid size-14 place-items-center rounded-[8px] text-primary',
-  title: 'text-[20px] font-bold text-white tracking-tight',
-  detail: 'max-w-[420px] text-[13.5px] text-secondary leading-relaxed',
-  footnote: 'mt-1 max-w-[400px] text-[12px] text-tertiary',
-  actions: 'mt-4 flex items-center gap-3',
-  button:
-    'inline-flex h-9.5 items-center rounded-[6px] bg-white px-5 text-[13px] font-bold text-black transition-transform hover:scale-102 active:scale-98 shadow-sm',
-  quietButton: 'text-[13px] font-semibold text-secondary hover:text-primary transition-colors',
+  state: 'ui-panel mx-auto my-12 flex w-[min(520px,100%)] flex-col items-center gap-3 rounded-[16px] px-8 py-11 text-center',
+  mark: 'grid size-12 place-items-center rounded-[11px] border border-hairline bg-white/[0.04] text-primary',
+  title: 'text-[17px] font-semibold tracking-[-0.015em] text-primary',
+  detail: 'max-w-[400px] text-[13px] leading-[19px] text-secondary',
+  footnote: 'mt-0.5 max-w-[390px] text-[11.5px] leading-[16px] text-tertiary',
+  actions: 'mt-3 flex flex-wrap items-center justify-center gap-3',
+  button: 'ui-btn ui-btn-primary',
+  quietButton: 'ui-btn ui-btn-quiet',
 };
 
 /**
@@ -26,9 +23,8 @@ export function NeedsExtension({ what = 'YouTube Music' }: { what?: string }) {
   const hint = status.state === 'missing' ? status.diagnostics.hint : null;
   return (
     <div className={stateStyles.state}>
-      <span className={stateStyles.glow} aria-hidden="true" />
       <span className={stateStyles.mark}>
-        <LogoMark size={44} />
+        <LogoMark size={32} />
       </span>
       <p className={stateStyles.title}>Browse {what} with the MusoPhone extension</p>
       <p className={stateStyles.detail}>
@@ -50,9 +46,8 @@ export function NeedsExtension({ what = 'YouTube Music' }: { what?: string }) {
 export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
     <div className={stateStyles.state}>
-      <span className={stateStyles.glow} aria-hidden="true" />
       <span className={stateStyles.mark}>
-        <LogoMark size={40} />
+        <LogoMark size={30} />
       </span>
       <p className={stateStyles.title}>Couldn’t load this page</p>
       <p className={stateStyles.detail}>{error instanceof Error ? error.message : String(error)}</p>
@@ -68,9 +63,8 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
 export function EmptyState({ title, detail }: { title: string; detail?: string }) {
   return (
     <div className={stateStyles.state}>
-      <span className={stateStyles.glow} aria-hidden="true" />
       <span className={stateStyles.mark}>
-        <LogoMark size={40} />
+        <LogoMark size={30} />
       </span>
       <p className={stateStyles.title}>{title}</p>
       {detail && <p className={stateStyles.detail}>{detail}</p>}
@@ -81,9 +75,9 @@ export function EmptyState({ title, detail }: { title: string; detail?: string }
 /** A later page of a long list failed: what's loaded stays, with a way to try again. */
 export function LoadMoreError({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="flex items-center justify-center gap-2.5 px-(--body-gutter) pt-6 pb-10 type-callout text-secondary">
+    <div className="ui-page flex items-center justify-center gap-2.5 pt-6 pb-10 text-[12px] text-secondary">
       <span>Couldn’t load more.</span>
-      <button className="type-callout-emphasized text-key hover:underline" onClick={onRetry}>
+      <button className="text-[12px] font-semibold text-primary hover:underline" onClick={onRetry}>
         Try Again
       </button>
     </div>

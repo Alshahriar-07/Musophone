@@ -54,8 +54,8 @@ export default function AlbumPage() {
         {artists && <p>{artists}</p>}
       </footer>
       {data.more.length > 0 && (
-        // "More By" and friends sit on the alternate shelf background (report §3, section--alternate).
-        <div className="bg-shelf pb-5">
+        // "More By" and friends open a contrasting band, cut by one hairline.
+        <div className="mt-4 border-t border-hairline pt-3 pb-6">
           <Shelves shelves={data.more} />
         </div>
       )}

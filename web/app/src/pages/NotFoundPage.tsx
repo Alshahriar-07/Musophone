@@ -18,28 +18,25 @@ export default function NotFoundPage() {
     <>
       <PageHeader title="Page not found" />
       <div className={stateStyles.state}>
-        <div className="mb-2">
-          <LogoMark size={64} />
-        </div>
+        <span className={stateStyles.mark}>
+          <LogoMark size={30} />
+        </span>
         <p className={stateStyles.title}>We couldn’t find that page</p>
         <p className={stateStyles.detail}>
           The link may be from an older MusoPhone build, or the page may have moved. Nothing is broken — pick up
           somewhere else.
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-          <PrefetchLink to="/home" className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-key-bg px-4 type-body-emphasized text-white">
+          <PrefetchLink to="/home" className="ui-btn ui-btn-primary ui-btn-sm">
             <House size={14} strokeWidth={2} aria-hidden="true" />
             Go to Home
           </PrefetchLink>
-          <PrefetchLink
-            to="/search"
-            className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-quinary px-4 type-body-emphasized text-primary hover:bg-thin-material"
-          >
+          <PrefetchLink to="/search" className="ui-btn ui-btn-secondary ui-btn-sm">
             <Search size={14} strokeWidth={2} aria-hidden="true" />
             Search
           </PrefetchLink>
         </div>
-        <PrefetchLink to="/extension" className="mt-2 type-callout text-key hover:underline">
+        <PrefetchLink to="/extension" className="mt-1 text-[12px] text-secondary hover:text-primary hover:underline">
           Looking for the browser extension?
         </PrefetchLink>
       </div>

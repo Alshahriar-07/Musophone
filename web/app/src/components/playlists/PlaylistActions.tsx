@@ -37,7 +37,7 @@ export function PlaylistActions() {
       <button
         ref={trigger}
         type="button"
-        className="press grid size-11 flex-none place-items-center rounded-full bg-key text-white shadow-[0_10px_30px_-10px_var(--keyColor)] transition-transform hover:scale-105 active:scale-95"
+        className="grid size-10 flex-none place-items-center rounded-full bg-action text-action-ink transition-transform hover:scale-105 active:scale-95"
         aria-label="Create or add a playlist"
         aria-haspopup="menu"
         aria-expanded={open}

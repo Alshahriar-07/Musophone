@@ -77,7 +77,7 @@ export function Menu({ anchor, placement = 'below-end', onClose, label, matchWid
       <div
         ref={panel}
         // Apple's amp-contextual-menu (report §8).
-        className="glass-dialog fixed z-(--z-contextual-menus) max-w-[320px] min-w-[196px] animate-menu-in overflow-y-auto rounded-[16px] p-1.5"
+        className="ui-dialog fixed z-(--z-contextual-menus) max-w-[320px] min-w-[200px] animate-menu-in overflow-y-auto rounded-[12px] p-1.5"
         style={position}
         role="menu"
         aria-label={label}
@@ -104,7 +104,7 @@ interface MenuItemProps {
 export function MenuItem({ onSelect, icon, checked, destructive, disabled, trailing, children }: MenuItemProps) {
   return (
     <button
-      className="flex min-h-8 w-full items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-start type-[400_13px/18px] text-primary transition-colors enabled:hover:bg-quinary focus-visible:bg-quinary disabled:text-tertiary data-destructive:text-destructive"
+      className="flex min-h-8 w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-start text-[13px] leading-[18px] text-primary transition-colors enabled:hover:bg-white/[0.065] focus-visible:bg-white/[0.065] disabled:text-tertiary data-destructive:text-destructive"
       role={checked === undefined ? 'menuitem' : 'menuitemradio'}
       aria-checked={checked === undefined ? undefined : !!checked}
       data-destructive={destructive || undefined}
@@ -120,10 +120,10 @@ export function MenuItem({ onSelect, icon, checked, destructive, disabled, trail
 }
 
 export function MenuSeparator() {
-  return <div className="glass-rule mx-2.5 my-2" role="separator" />;
+  return <div className="ui-divider mx-2 my-1.5" role="separator" />;
 }
 
 /** A non-interactive heading inside a menu. */
 export function MenuHeader({ children }: { children: ReactNode }) {
-  return <div className="px-2.5 pt-1.5 pb-1 type-[600_10px/13px] uppercase tracking-[0.14em] text-tertiary">{children}</div>;
+  return <div className="px-2.5 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.13em] text-tertiary">{children}</div>;
 }

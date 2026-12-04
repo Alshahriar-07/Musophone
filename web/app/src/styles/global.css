@@ -49,7 +49,7 @@
   --animate-zoom: zoom 0.24s var(--ease-spring);
   --animate-fade-in: fade-in 0.5s ease;
   --animate-enter: enter 0.42s var(--ease-glide);
-  --animate-page: page-in 480ms var(--ease-glide);
+  --animate-page: page-in 320ms var(--ease-glide);
   --animate-rise: rise 620ms var(--ease-glide) both;
   --animate-morph: morph 0.32s var(--ease-out-panel);
   --animate-spin: spin 1s linear infinite;
@@ -121,11 +121,11 @@
   @keyframes page-in {
     from {
       opacity: 0;
-      transform: translateY(10px) scale(0.996);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
   }
   @keyframes rise {
@@ -247,6 +247,18 @@
 
   --color-divider: var(--labelDivider);
   --color-vibrant-divider: var(--vibrantDivider);
+
+  /* The v3 surface ladder and its one hairline. */
+  --color-stage: var(--surface-stage);
+  --color-panel: var(--surface-panel);
+  --color-raised: var(--surface-raised);
+  --color-overlay: var(--surface-overlay);
+  --color-hover: var(--surface-hover);
+  --color-inset: var(--surface-inset);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-action: var(--action-bg);
+  --color-action-ink: var(--action-ink);
   --color-glass: var(--glassMaterialBackground);
   --color-glass-shadow: var(--glassMaterialShadowColor);
   --color-thin-material: var(--systemStandardThinMaterialSover);
@@ -281,6 +293,9 @@
   --radius-rail: var(--radius-rail);
   --radius-sheet: var(--radius-sheet);
   --radius-dock: var(--radius-dock);
+  --radius-control: 7px;
+  --radius-panel: 12px;
+  --radius-card: 10px;
   --radius-pill: 1000px;
   --radius-full: 50%;
 
@@ -290,8 +305,11 @@
 
   --shadow-*: initial;
   --shadow-glass: 0 10px 40px var(--glassMaterialShadowColor);
-  --shadow-float: 0 24px 70px -28px var(--sheetShadow);
-  --shadow-tile: 0 16px 40px -26px var(--tileShadow);
+  --shadow-float: var(--shadow-panel);
+  --shadow-tile: var(--shadow-card);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-dialog: var(--shadow-dialog);
 
   --type-header-emphasized: var(--header-emphasized);
   --type-large-title: var(--large-title);
@@ -638,9 +656,9 @@
 /* ---- The stage --------------------------------------------------------------- */
 
 /*
- * A fixed light field that never scrolls: the aurora the glass refracts. Three
- * soft lights drift against each other for a slow, ambient movement, over a
- * pearl (or near-black) field with a grain film to break up banding.
+ * The stage. One still light from above over near-black charcoal, then a
+ * vignette. No aurora, no drifting blobs, no grain: the page's own artwork is
+ * the only colour in the room.
  */
 .app-ambient {
   position: fixed;
@@ -648,85 +666,26 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  /* The full-bleed artwork is the field the glass refracts; the scrim only
-   * darkens it enough for text, never hides it. */
-  background-image: var(--appScrim), var(--appBackgroundImage);
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat, no-repeat;
+  background-image: var(--stage-gradient);
 }
 
 .app-ambient::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: var(--background-image-grain);
-  opacity: 0.032;
-  mix-blend-mode: soft-light;
+  background: radial-gradient(130% 100% at 50% 35%, transparent 46%, rgb(0 0 0 / 0.34) 100%);
 }
 
-.app-ambient__light {
-  position: absolute;
-  border-radius: 50%;
-  opacity: var(--auroraOpacity);
-  will-change: transform;
-}
-
-.app-ambient__light--one {
-  top: -34%;
-  left: -8%;
-  width: 76%;
-  height: 104%;
-  background: radial-gradient(closest-side, var(--auroraOne) 0%, transparent 72%);
-  filter: blur(80px);
-  animation: var(--animate-drift-one);
-}
-
-.app-ambient__light--two {
-  top: -20%;
-  right: -18%;
-  width: 68%;
-  height: 88%;
-  background: radial-gradient(closest-side, var(--auroraTwo) 0%, transparent 70%);
-  filter: blur(90px);
-  opacity: calc(var(--auroraOpacity) * 0.7);
-  animation: var(--animate-drift-two);
-}
-
-.app-ambient__light--three {
-  bottom: -34%;
-  left: 22%;
-  width: 72%;
-  height: 76%;
-  background: radial-gradient(closest-side, var(--auroraThree) 0%, transparent 70%);
-  filter: blur(100px);
-  opacity: calc(var(--auroraOpacity) * 0.55);
-  animation: var(--animate-drift-three);
-}
-
-/* A narrow beam of light from the top edge: the glow on the glass's rim. */
+/* The old field's lights remain in the markup but are no longer drawn. */
+.app-ambient__light,
 .app-ambient__beam {
-  position: absolute;
-  top: -18%;
-  left: 50%;
-  width: 62%;
-  height: 58%;
-  translate: -50% 0;
-  rotate: -12deg;
-  background: radial-gradient(closest-side, var(--ambientBeam) 0%, transparent 70%);
-  filter: blur(60px);
-  animation: var(--animate-breath);
+  display: none;
 }
 
-/* The field's own vignette: keeps the edges quiet under the floating chrome. */
 .app-ambient__vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 100% at 50% 40%, transparent 40%, rgb(0 0 0 / 0.12) 100%);
-}
-
-:root[data-appearance='dark'] .app-ambient__vignette {
-  background: radial-gradient(125% 105% at 50% 28%, transparent 38%, rgb(0 0 0 / 0.42) 100%);
+  background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.025) 0%, transparent 60%);
 }
 
 /* Artwork's 0.5px inner stroke (report §1, "Inner stroke"), Apple's "has-borders". */
@@ -812,6 +771,7 @@
     font: var(--body);
     color: var(--systemPrimary);
     background-color: var(--pageBG);
+    font-feature-settings: 'ss01' 1, 'cv11' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -1014,5 +974,351 @@
     --tileTop: #17171c;
     --tileBottom: #17171c;
     --glassSheen: transparent;
+  }
+}
+
+/* ============================================================================
+ * v3 components — "Obsidian".
+ *
+ * One panel, one card, one field, one button pair, one hairline. These are
+ * deliberately quiet: the artwork and the type carry the page; the chrome
+ * recedes. Every value comes from a token, so one edit moves the whole app.
+ * ========================================================================== */
+
+@layer components {
+  /* The sheet a page lives on: a charcoal panel with a single hairline. */
+  .ui-panel {
+    background-color: var(--surface-panel);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* A content card. It lifts 2px and brightens its surface on hover — no tilt,
+   * no parallax, no scale. The loop is 180ms, the platform's own tempo. */
+  .ui-card {
+    position: relative;
+    background-color: var(--surface-panel);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    transition:
+      background-color 160ms var(--ease-standard),
+      border-color 160ms var(--ease-standard),
+      transform 160ms var(--ease-out-panel),
+      box-shadow 160ms var(--ease-standard);
+  }
+
+  .ui-card:hover,
+  .ui-card:focus-within {
+    background-color: var(--surface-raised);
+    border-color: var(--hairline-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .ui-card--static:hover,
+  .ui-card--static:focus-within {
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* A quiet filled row or well inside a panel. */
+  .ui-row {
+    border-radius: var(--radius-control);
+    transition: background-color 140ms var(--ease-standard);
+  }
+
+  .ui-row:hover {
+    background-color: rgb(255 255 255 / 0.045);
+  }
+
+  .ui-row[aria-current='page'],
+  .ui-row[data-active] {
+    background-color: rgb(255 255 255 / 0.075);
+  }
+
+  /* Buttons. One pair: a white primary and a bordered secondary at 36px. */
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
+    padding-inline: 14px;
+    border-radius: 8px;
+    font: 600 12.5px / 1 var(--font-family);
+    letter-spacing: -0.003em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 140ms var(--ease-spring),
+      background-color 140ms var(--ease-standard),
+      border-color 140ms var(--ease-standard),
+      opacity 140ms var(--ease-standard);
+  }
+
+  .ui-btn:active {
+    transform: scale(0.97);
+  }
+
+  .ui-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .ui-btn-primary {
+    background-color: var(--action-bg);
+    color: var(--action-ink);
+  }
+
+  .ui-btn-primary:hover:not(:disabled) {
+    background-color: var(--action-bg-hover);
+  }
+
+  .ui-btn-secondary {
+    background-color: transparent;
+    border: 1px solid var(--hairline-strong);
+    color: var(--systemPrimary);
+  }
+
+  .ui-btn-secondary:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.07);
+    border-color: rgb(255 255 255 / 0.18);
+  }
+
+  .ui-btn-quiet {
+    background-color: transparent;
+    color: var(--systemSecondary);
+    padding-inline: 10px;
+  }
+
+  .ui-btn-quiet:hover:not(:disabled) {
+    color: var(--systemPrimary);
+    background-color: rgb(255 255 255 / 0.05);
+  }
+
+  .ui-btn-sm {
+    height: 28px;
+    padding-inline: 10px;
+    font-size: 11.5px;
+  }
+
+  /* Circular icon button, 32px. */
+  .ui-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    color: var(--systemSecondary);
+    transition:
+      background-color 140ms var(--ease-standard),
+      color 140ms var(--ease-standard),
+      transform 140ms var(--ease-spring);
+  }
+
+  .ui-icon-btn:hover {
+    color: var(--systemPrimary);
+    background-color: rgb(255 255 255 / 0.07);
+  }
+
+  .ui-icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  .ui-icon-btn[aria-pressed='true'],
+  .ui-icon-btn[aria-current='page'] {
+    color: var(--systemPrimary);
+  }
+
+  /* A small tag or status label: rectangular, hairline, never a capsule. */
+  .ui-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding-inline: 7px;
+    border-radius: 5px;
+    border: 1px solid var(--hairline);
+    color: var(--systemSecondary);
+    font: 500 10.5px / 1 var(--font-family);
+    letter-spacing: 0.01em;
+    transition:
+      background-color 140ms var(--ease-standard),
+      color 140ms var(--ease-standard),
+      border-color 140ms var(--ease-standard);
+  }
+
+  .ui-chip:hover {
+    color: var(--systemPrimary);
+    background-color: rgb(255 255 255 / 0.04);
+    border-color: var(--hairline-strong);
+  }
+
+  .ui-chip[aria-pressed='true'],
+  .ui-chip[data-selected] {
+    background-color: rgb(255 255 255 / 0.1);
+    border-color: transparent;
+    color: var(--systemPrimary);
+  }
+
+  /* Inline status: a dot and a word, no container. */
+  .ui-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 11.5px / 1 var(--font-family);
+    color: var(--systemSecondary);
+    white-space: nowrap;
+  }
+
+  /* A segmented control: one recessed field holding text segments. */
+  .ui-segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background-color: var(--surface-inset);
+  }
+
+  .ui-segment {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding-inline: 11px;
+    border-radius: 6px;
+    font: 500 11.5px / 1 var(--font-family);
+    color: var(--systemSecondary);
+    transition:
+      background-color 140ms var(--ease-standard),
+      color 140ms var(--ease-standard);
+  }
+
+  .ui-segment:hover {
+    color: var(--systemPrimary);
+  }
+
+  .ui-segment[aria-pressed='true'],
+  .ui-segment[aria-current='page'] {
+    background-color: rgb(255 255 255 / 0.1);
+    color: var(--systemPrimary);
+  }
+
+  /* Inputs: one field, a hairline, a focused accent ring. */
+  .ui-field {
+    background-color: var(--surface-inset);
+    border: 1px solid var(--hairline);
+    border-radius: 7px;
+    color: var(--systemPrimary);
+    transition:
+      border-color 140ms var(--ease-standard),
+      background-color 140ms var(--ease-standard),
+      box-shadow 140ms var(--ease-standard);
+  }
+
+  .ui-field:hover {
+    border-color: var(--hairline-strong);
+  }
+
+  .ui-field:focus,
+  .ui-field:focus-within {
+    outline: none;
+    border-color: color-mix(in srgb, var(--keyColor) 55%, transparent);
+    background-color: var(--surface-panel);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--keyColor) 16%, transparent);
+  }
+
+  /* Menus and dialogs: one opaque-ish charcoal sheet, no heavy blur. */
+  .ui-dialog {
+    background-color: var(--surface-overlay);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 11px;
+    box-shadow: var(--shadow-dialog);
+  }
+
+  .ui-scrim {
+    background-color: rgb(4 5 7 / 0.62);
+    backdrop-filter: blur(3px);
+  }
+
+  /* Typography roles. */
+  .ui-page-title {
+    font: 700 clamp(25px, 2.1vw, 30px) / 1.12 var(--font-display);
+    letter-spacing: -0.032em;
+    color: var(--systemPrimary);
+    text-wrap: balance;
+  }
+
+  .ui-section-title {
+    font: 600 16px / 21px var(--font-display);
+    letter-spacing: -0.018em;
+    color: var(--systemPrimary);
+  }
+
+  .ui-link-quiet {
+    font: 500 11.5px / 1 var(--font-family);
+    color: var(--systemTertiary);
+    transition: color 140ms var(--ease-standard);
+  }
+
+  .ui-link-quiet:hover {
+    color: var(--systemPrimary);
+  }
+
+  .ui-eyebrow {
+    font: 600 10.5px / 13px var(--font-family);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--systemTertiary);
+  }
+
+  .ui-divider {
+    height: 1px;
+    background-color: var(--hairline);
+  }
+
+  /* The whole page's column: equal edges, one gutter. */
+  .ui-page {
+    padding-inline: var(--body-gutter);
+  }
+
+  /* The hero: artwork or the page's own subject, with its type beneath. */
+  .ui-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--hairline);
+    background-color: var(--surface-panel);
+  }
+}
+
+/* Under reduced motion the interface rests: nothing fades, lifts or slides. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-card,
+  .ui-card:hover,
+  .ui-btn,
+  .ui-icon-btn,
+  .ui-row {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Touch screens get taller controls: the pointer is a thumb, not a cursor. */
+@media (max-width: 483px) {
+  .ui-btn {
+    height: 40px;
+    border-radius: 9px;
+  }
+
+  .ui-btn-sm {
+    height: 36px;
+  }
+
+  .ui-segment {
+    height: 30px;
+    padding-inline: 12px;
   }
 }

@@ -21,11 +21,11 @@ interface DetailHeaderProps {
   motion?: AppleMotion | null;
 }
 
-/** Shuffle (circle) · Play (pill), report §14; also the Spotify playlist's Import button. */
+/** Shuffle (circle) · Play (pill); also the Spotify playlist's Import button. */
 export const detailButton = {
-  pill: 'inline-flex h-10 min-w-[140px] items-center justify-center gap-2 rounded-[6px] bg-key px-5 text-[13.5px] font-bold text-white shadow-sm transition-transform hover:scale-102 active:scale-98 disabled:opacity-40',
+  pill: 'ui-btn ui-btn-primary min-w-[128px] h-10',
   circle:
-    'glass-field grid size-10 place-items-center rounded-[6px] text-primary hover:bg-white/[0.08] transition-colors disabled:opacity-40',
+    'grid size-10 place-items-center rounded-full border border-hairline-strong text-primary transition-colors hover:bg-white/[0.07] disabled:opacity-40',
 };
 
 /**
@@ -39,31 +39,25 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion }
   const library = signedIn ? info.library : null;
   return (
     // Artwork beside the headings, description and actions; stacked and centred below 768px.
-    <div className="mx-(--body-gutter) mb-10 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-x-9 pt-9 [grid-template-areas:'artwork_headings'_'artwork_description'_'artwork_actions'] max-md:grid-cols-[1fr] max-md:grid-rows-[auto] max-md:justify-items-center max-md:pt-2 max-md:text-center max-md:[grid-template-areas:'artwork'_'headings'_'actions'_'description']">
-      <div className="glass-tile relative w-[286px] self-start rounded-[26px] p-2.5 [grid-area:artwork] max-lg:w-[232px] max-md:w-[min(286px,72vw)]">
-        {info.thumbnail && (
-          // A blurred copy behind the artwork: the cover's own light in the glass.
-          <div className="absolute inset-2 -z-1 scale-90 opacity-45 blur-[26px] saturate-200" aria-hidden="true">
-            <Artwork src={info.thumbnail} displayWidth={80} radius="var(--radius-artwork-large)" />
-          </div>
-        )}
-        <Artwork src={info.thumbnail} displayWidth={270} radius="18px" eager />
+    <div className="ui-page mb-9 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-x-8 pt-7 [grid-template-areas:'artwork_headings'_'artwork_description'_'artwork_actions'] max-md:grid-cols-[1fr] max-md:grid-rows-[auto] max-md:justify-items-center max-md:pt-2 max-md:text-center max-md:[grid-template-areas:'artwork'_'headings'_'actions'_'description']">
+      <div className="relative w-[252px] self-start overflow-hidden rounded-[10px] shadow-[0_24px_55px_-24px_rgb(0_0_0/0.85)] [grid-area:artwork] max-lg:w-[216px] max-md:w-[min(252px,68vw)]">
+        <Artwork src={info.thumbnail} displayWidth={252} radius="10px" eager />
         {/* Apple's motion artwork, over the cover once it's playing. */}
         {motion && (
           <MotionArtwork
             key={motion.url}
             motion={motion}
-            className="absolute inset-2 rounded-[18px] object-cover opacity-0 transition-opacity duration-600 ease-in data-ready:opacity-100"
+            className="absolute inset-0 rounded-[10px] object-cover opacity-0 transition-opacity duration-600 ease-in data-ready:opacity-100"
           />
         )}
       </div>
-      <div className="flex flex-col pt-4 [grid-area:headings] max-md:items-center max-md:pt-5">
-        <h1 className="flex items-center text-[clamp(26px,2.6vw,36px)] leading-[1.08] font-bold tracking-[-0.03em] max-md:justify-center">
+      <div className="flex flex-col pt-2 [grid-area:headings] max-md:items-center max-md:pt-5">
+        <h1 className="flex items-center gap-2 text-[clamp(28px,2.8vw,38px)] leading-[1.06] font-bold tracking-[-0.038em] max-md:justify-center">
           {info.title}
-          {info.explicit && <ExplicitBadge size={16} />}
+          {info.explicit && <ExplicitBadge size={15} />}
         </h1>
         {info.artists.length > 0 && (
-          <div className="text-[clamp(17px,1.5vw,21px)] leading-[1.25] font-normal tracking-[-0.015em] text-primary">
+          <div className="mt-1.5 text-[clamp(15px,1.3vw,18px)] leading-[1.3] font-normal tracking-[-0.01em] text-secondary">
             {info.artists.map((artist, i) => {
               const href = artistHref(artist.id);
               return (
@@ -81,21 +75,21 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion }
             })}
           </div>
         )}
-        <div className="mt-1 type-callout-emphasized text-secondary">{[info.subtitle, info.meta].filter(Boolean).join(' · ')}</div>
+        <div className="mt-2 text-[11.5px] font-medium tracking-[0.01em] text-tertiary">{[info.subtitle, info.meta].filter(Boolean).join(' · ')}</div>
       </div>
       {info.description && (
-        <div className="mt-[38px] flex max-w-[440px] items-end type-body-tall text-secondary [grid-area:description] max-md:mt-5">
+        <div className="mt-7 flex max-w-[480px] items-end text-[13px] leading-[20px] text-secondary [grid-area:description] max-md:mt-5">
           <p className={expanded ? 'min-w-0' : 'min-w-0 line-clamp-3'}>
             {info.description}
           </p>
           {!expanded && info.description.length > 180 && (
-            <button className="shrink-0 ps-[5px] type-subhead-emphasized text-primary" onClick={() => setExpanded(true)}>
+            <button className="shrink-0 ps-1.5 text-[10.5px] font-semibold tracking-[0.08em] text-primary" onClick={() => setExpanded(true)}>
               MORE
             </button>
           )}
         </div>
       )}
-      <div className="mt-3.5 flex items-center gap-3.5 self-end [grid-area:actions]">
+      <div className="mt-5 flex items-center gap-2.5 self-end [grid-area:actions]">
         <button className={detailButton.circle} aria-label="Shuffle" onClick={onShuffle} disabled={!canPlay}>
           <Shuffle size={18} strokeWidth={2.2} />
         </button>

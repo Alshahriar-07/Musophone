@@ -6,13 +6,13 @@ import { LYRIC_EXTENSION_ORIGINS as EXTENSION_ORIGINS } from '@/lyrics/http';
 import { useLyricsSettings } from '@/lyrics/settings';
 import { sourceById } from '@/lyrics/sources';
 
-const section = 'mx-1 mt-[18px] mb-1.5 type-subhead-emphasized uppercase text-secondary';
-const note = 'mx-1 mb-2 type-callout text-secondary';
-const group = 'overflow-hidden rounded-[14px] bg-quinary shadow-[inset_0_1px_0_var(--tileRim),inset_0_0_0_1px_var(--tileHairline)]';
-const row = 'flex items-center gap-2 py-2 pr-2.5 pl-3';
+const section = 'mx-1 mt-5 mb-1.5 text-[10.5px] font-semibold tracking-[0.1em] text-tertiary uppercase';
+const note = 'mx-1 mb-2 text-[12px] leading-[17px] text-secondary';
+const group = 'overflow-hidden rounded-[10px] border border-hairline bg-white/[0.02]';
+const row = 'flex items-center gap-2 py-2.5 pr-2.5 pl-3';
 const toggle = 'flex min-w-0 flex-1 cursor-pointer items-center gap-2.5';
 const checkbox = 'size-4 accent-key';
-const moveButton = 'grid size-[26px] place-items-center rounded-[6px] text-secondary enabled:hover:bg-quaternary disabled:opacity-30';
+const moveButton = 'grid size-[26px] place-items-center rounded-[6px] text-secondary transition-colors enabled:hover:bg-white/[0.07] enabled:hover:text-primary disabled:opacity-30';
 
 /**
  * Lyric providers, as the desktop's settings have them: switch each on or
@@ -58,19 +58,19 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
   return createPortal(
     // A modal (report §8): scrim, 14px card radius, fade with a slight zoom, 30px close circle.
     <div
-      className="fixed inset-0 z-(--z-modal) grid animate-fade place-items-center bg-scrim backdrop-blur-[6px]"
+      className="ui-scrim fixed inset-0 z-(--z-modal) grid animate-fade place-items-center"
       onPointerDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="glass-dialog flex max-h-[min(720px,calc(100vh-48px))] w-[min(520px,calc(100vw-32px))] animate-zoom flex-col rounded-[8px] border border-white/[0.08]"
+        className="ui-dialog flex max-h-[min(720px,calc(100vh-48px))] w-[min(520px,calc(100vw-32px))] animate-zoom flex-col rounded-[14px]"
         role="dialog"
         aria-modal="true"
         aria-label="Lyric settings"
       >
         <header className="flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 className="type-[700_20px/26px] tracking-[-0.02em]">Lyrics</h2>
+          <h2 className="text-[18px] font-semibold tracking-[-0.02em]">Lyrics</h2>
           <button
-            className="press grid size-8 place-items-center rounded-[6px] bg-quinary text-secondary shadow-[inset_0_1px_0_var(--tileRim),inset_0_0_0_1px_var(--tileHairline)] hover:text-primary"
+            className="ui-icon-btn size-8"
             aria-label="Close"
             onClick={onClose}
           >
@@ -86,12 +86,12 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
               const source = sourceById(id)!;
               const on = !disabled.includes(id);
               return (
-                <li key={id} className={`${row} [&+&]:border-t-[0.5px] [&+&]:border-t-divider`}>
+                <li key={id} className={`${row} [&+&]:border-t [&+&]:border-t-hairline`}>
                   <label className={toggle}>
                     <input type="checkbox" className={checkbox} checked={on} onChange={(e) => setEnabled(id, e.currentTarget.checked)} />
                     <span className="flex min-w-0 flex-col">
-                      <span className="type-body-emphasized">{source.label}</span>
-                      <span className="truncate type-callout text-secondary">{source.detail}</span>
+                      <span className="text-[12.5px] font-medium">{source.label}</span>
+                      <span className="truncate text-[11.5px] text-secondary">{source.detail}</span>
                     </span>
                   </label>
                   <span className="flex gap-0.5">
@@ -110,16 +110,16 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
           <label className={`${group} ${toggle} py-2 pr-2.5 pl-3`}>
             <input type="checkbox" className={checkbox} checked={preferSyllables} onChange={(e) => setPreferSyllables(e.currentTarget.checked)} />
             <span className="flex min-w-0 flex-col">
-              <span className="type-body-emphasized">Prefer syllable timing</span>
-              <span className="truncate type-callout text-secondary">Keep looking past a line-timed answer for a word-timed one.</span>
+              <span className="text-[12.5px] font-medium">Prefer syllable timing</span>
+              <span className="truncate text-[11.5px] text-secondary">Keep looking past a line-timed answer for a word-timed one.</span>
             </span>
           </label>
 
           <label className={`${group} ${toggle} mt-2 py-2 pr-2.5 pl-3`}>
             <input type="checkbox" className={checkbox} checked={latinScript} onChange={(e) => setLatinScript(e.currentTarget.checked)} />
             <span className="flex min-w-0 flex-col">
-              <span className="type-body-emphasized">Latin script</span>
-              <span className="type-callout text-secondary">
+              <span className="text-[12.5px] font-medium">Latin script</span>
+              <span className="text-[11.5px] text-secondary">
                 Bengali as Banglish and Hindi as Hinglish; English stays as written.
               </span>
             </span>
@@ -135,7 +135,7 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
                 once.
               </p>
               <button
-                className="press flex-none rounded-pill bg-key-bg px-3.5 py-1.5 type-callout-emphasized text-white"
+                className="ui-btn ui-btn-primary ui-btn-sm flex-none"
                 onClick={() => void getBridge()?.call('lyrics.requestPermissions', { origins: missing })}
               >
                 Allow
@@ -147,7 +147,7 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
 
           <h3 className={section}>PaxSenix key</h3>
           <input
-            className="glass-field w-full rounded-[12px] border-0 px-3 py-2 type-body text-primary"
+            className="ui-field h-9 w-full rounded-[8px] px-3 text-[12.5px] text-primary"
             type="password"
             placeholder="For PaxSenix: Spotify and Musixmatch"
             value={key}
@@ -156,7 +156,7 @@ export function LyricsSettings({ onClose }: { onClose: () => void }) {
             autoComplete="off"
           />
 
-          <button className="mt-[18px] type-callout-emphasized text-key" onClick={reset}>
+          <button className="mt-5 text-[12px] font-medium text-secondary hover:text-primary" onClick={reset}>
             Restore Defaults
           </button>
         </div>

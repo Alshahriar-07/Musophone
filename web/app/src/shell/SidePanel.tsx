@@ -7,8 +7,9 @@ import { LyricsSkeleton } from './LyricsPanel';
 const LyricsPanel = lazy(() => import('./LyricsPanel').then((m) => ({ default: m.LyricsPanel })));
 
 /**
- * Up Next / Lyrics: a refined glass tray floating over the page sheet with Spotify-inspired borders and blur.
- * Hidden under the full-screen player, which has its own full-screen lyrics layout.
+ * Up Next / Lyrics: a charcoal tray that slides in over the page, one
+ * hairline, the same radius as the sheet beneath. Hidden under the full-screen
+ * player, which has its own lyrics layout.
  */
 export function SidePanel() {
   const panel = useUi((s) => s.sidePanel);
@@ -17,7 +18,7 @@ export function SidePanel() {
 
   return (
     <aside
-      className="absolute inset-y-2 right-2 z-(--z-web-chrome) flex w-(--side-panel-width) animate-slide-in flex-col overflow-hidden glass-material rounded-[8px] max-sm:inset-x-1 max-sm:inset-y-1 max-sm:w-auto"
+      className="ui-panel absolute inset-y-2 right-2 z-(--z-web-chrome) flex w-(--side-panel-width) animate-slide-in flex-col overflow-hidden rounded-[14px] max-sm:inset-x-1 max-sm:inset-y-1 max-sm:w-auto"
       aria-label={panel === 'up-next' ? 'Up Next' : 'Lyrics'}
     >
       {panel === 'up-next' ? (

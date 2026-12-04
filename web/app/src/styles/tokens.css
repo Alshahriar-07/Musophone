@@ -1,89 +1,90 @@
 /*
- * Design tokens, taken from the measurements in web/docs/apple-music-dom.md.
+ * MusoPhone design tokens v3 — "Obsidian".
  *
- * The names follow Apple's own token names, so a value can be checked against
- * the report by name. Light first, then dark under [data-appearance='dark'].
+ * A quiet, precision-first system: deep charcoal surfaces that step in small,
+ * deliberate increments, one hairline, one type family, one radius ladder.
+ * The accent is reserved for state (selection, focus, progress), never used as
+ * decoration. Every value below is a token; components never hard-code colour.
  *
- * Apple serves higher-contrast text alphas and a deeper key colour to browsers
- * without the system SF font. MusoPhone renders DM Sans everywhere, so those
- * variants are the ones used here (report §9).
- *
- * v2.5 gives the palette MusoPhone's own foundation: an AMOLED-black dark
- * appearance, neutral charcoal surfaces, and one accent family (the crimson
- * of the Android app's default theme). Light mode keeps a warm porcelain base
- * and uses a deeper cut of the accent where the dark one would fail contrast.
- * Every surface below is a neutral step; the accent is confined to controls,
- * selection and focus.
+ * Token names from v2 are kept because pages, utilities and the full-screen
+ * player read them by name. The legacy glass tokens at the foot of this file
+ * are pinned for the maximized player so it keeps its existing appearance.
  */
 
 :root {
   /* ---- Type ------------------------------------------------------------ */
   --font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* font: <weight> <size>/<line-height> (report §10) */
-  --header-emphasized: 700 34px / 40px var(--font-family);
-  --large-title: 400 26px / 32px var(--font-family);
-  --large-title-emphasized: 700 26px / 32px var(--font-family);
-  --title-1-emphasized: 700 22px / 26px var(--font-family);
-  --title-2: 400 17px / 22px var(--font-family);
-  --title-2-emphasized: 700 17px / 22px var(--font-family);
-  --title-3: 400 15px / 20px var(--font-family);
-  --title-3-emphasized: 600 15px / 20px var(--font-family);
-  --body: 400 13px / 16px var(--font-family);
-  --body-emphasized: 600 13px / 16px var(--font-family);
-  --body-tall: 400 13px / 18px var(--font-family);
-  --headline: 700 13px / 16px var(--font-family);
-  --body-reduced: 400 14px / 20px var(--font-family);
-  --callout: 400 12px / 15px var(--font-family);
-  --callout-medium: 500 12px / 15px var(--font-family);
-  --callout-emphasized: 600 12px / 15px var(--font-family);
+  --header-emphasized: 700 32px / 38px var(--font-display);
+  --large-title: 400 22px / 28px var(--font-display);
+  --large-title-emphasized: 700 22px / 28px var(--font-display);
+  --title-1-emphasized: 700 19px / 24px var(--font-display);
+  --title-2: 400 16px / 22px var(--font-family);
+  --title-2-emphasized: 600 16px / 22px var(--font-family);
+  --title-3: 400 14px / 19px var(--font-family);
+  --title-3-emphasized: 600 14px / 19px var(--font-family);
+  --body: 400 13px / 18px var(--font-family);
+  --body-emphasized: 600 13px / 18px var(--font-family);
+  --body-tall: 400 13px / 20px var(--font-family);
+  --headline: 600 13px / 18px var(--font-family);
+  --body-reduced: 400 13px / 18px var(--font-family);
+  --callout: 400 12px / 16px var(--font-family);
+  --callout-medium: 500 12px / 16px var(--font-family);
+  --callout-emphasized: 600 12px / 16px var(--font-family);
   --subhead-emphasized: 600 11px / 14px var(--font-family);
   --caption-2: 500 10px / 13px var(--font-family);
-  --footnote: 400 11px / 14px var(--font-family);
+  --footnote: 400 11px / 15px var(--font-family);
 
   /* ---- Layout ------------------------------------------------------------ */
   --app-frame-padding: 0px;
   --app-frame-gap: 0px;
-  --web-navigation-width: 240px;
-  --web-navigation-collapsed: 72px;
+  --web-navigation-width: 236px;
+  --web-navigation-collapsed: 64px;
   --player-bar-height: 84px;
-  --appBackgroundImage: url('/musophone-background.jpg');
-  /* The app is edge-to-edge; only the floating chrome keeps an inset. */
-  --shell-inset: 12px;
-  --body-gutter: 25px;
+  --appBackgroundImage: none;
+  /* The app is edge-to-edge; the shell keeps a small inset. */
+  --shell-inset: 8px;
+  --body-gutter: clamp(20px, 2.2vw, 36px);
   --player-pill-height: 80px;
-  --player-bottom-offset: 16px;
-  --side-panel-width: clamp(300px, 25vw, 360px);
-  --mobile-top-bar-height: 58px;
-  --mini-player-height: 52px;
+  --player-bottom-offset: 8px;
+  --side-panel-width: clamp(300px, 24vw, 352px);
+  --mobile-top-bar-height: 52px;
+  --mini-player-height: 56px;
 
-  /* ---- Radii (Clean Spotify Desktop language) --------------------------- */
-  --radius-artwork-small: 4px; /* 40px track rows, horizontal lockups */
-  --radius-artwork-medium: 6px; /* square lockups */
-  --radius-artwork-large: 8px; /* album header, editorial cards */
-  --radius-nav-item: 6px;
-  --radius-track-row: 6px;
-  --radius-pill: 6px; /* replaced extreme pill with clean rounded rectangle */
-  /* Pane shapes */
-  --radius-rail: 8px;
-  --radius-sheet: 8px;
-  --radius-dock: 8px;
-  --radius-tile: 8px;
-  --radius-field: 6px;
+  /* ---- Radii: one ladder ------------------------------------------------ */
+  --radius-artwork-small: 5px; /* 40px rows, lists */
+  --radius-artwork-medium: 7px; /* square lockups */
+  --radius-artwork-large: 9px; /* heroes, page artwork */
+  --radius-nav-item: 8px;
+  --radius-track-row: 8px;
+  --radius-pill: 999px;
+  --radius-rail: 11px;
+  --radius-sheet: 12px;
+  --radius-dock: 12px;
+  --radius-tile: 10px;
+  --radius-field: 7px;
+
+  /* ---- Spacing rhythm ---------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
 
   /* ---- Motion ------------------------------------------------------------ */
-  --ease-out-panel: cubic-bezier(0.215, 0.61, 0.355, 1);
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  /* Settles with a touch of overshoot: presses and panes, never layout. */
-  --ease-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
-  /* Long, decelerating travel: page arrivals and sheets. */
+  --ease-out-panel: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.22, 1.06, 0.36, 1);
   --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-panel: 0.42s;
+  --duration-panel: 0.32s;
   --duration-fast: 140ms;
-  --duration-page: 420ms;
+  --duration-page: 300ms;
   --duration-drift: 46s;
   --global-transition: opacity 0.1s ease-in;
-  --duration-arrow: 0.25s;
+  --duration-arrow: 0.2s;
 
   /* ---- z-index ----------------------------------------------------------- */
   --z-default: 1;
@@ -93,284 +94,191 @@
   --z-contextual-menus: 9951;
   --z-modal: 10001;
 
-  /* ---- Colour: light ----------------------------------------------------- */
-  color-scheme: light;
+  /* ---- Colour: dark (the app's only appearance) ------------------------- */
+  color-scheme: dark;
 
-  /* Warm porcelain rather than white: the app's light mode is a surface, not
-   * a blank document. */
-  --pageBG: #f3f1f6;
-  --pageBG-rgb: 243, 241, 246;
+  --pageBG: #0a0b0d;
+  --pageBG-rgb: 10, 11, 13;
 
-  --systemPrimary: #16121ae6;
-  --systemSecondary: #16121aa8;
-  --systemTertiary: #16121a85;
-  --systemQuaternary: #16121a1a;
-  --systemQuinary: #16121a0d;
+  /* Surface ladder: stage, panel, raised, hover. */
+  --surface-stage: #0a0b0d;
+  --surface-panel: #121418;
+  --surface-raised: #17191e;
+  --surface-overlay: #1c1f25;
+  --surface-hover: #202329;
+  --surface-inset: #0e1013;
 
-  --systemPrimary-onDark: #f7f7f9eb;
-  --systemSecondary-onDark: #f7f7f9a3;
-  --systemTertiary-onDark: #f7f7f966;
+  --hairline: rgb(255 255 255 / 0.065);
+  --hairline-strong: rgb(255 255 255 / 0.11);
+  --hairline-soft: rgb(255 255 255 / 0.04);
 
-  /* Accent palette. Each appearance picks one cut of the active hue; the
-   * accent never tints a surface, only controls, selection and focus. */
+  --systemPrimary: rgb(245 245 247 / 0.94);
+  --systemSecondary: rgb(245 245 247 / 0.56);
+  --systemTertiary: rgb(245 245 247 / 0.36);
+  --systemQuaternary: rgb(255 255 255 / 0.1);
+  --systemQuinary: rgb(255 255 255 / 0.05);
+
+  --systemPrimary-onDark: #f5f5f7ef;
+  --systemSecondary-onDark: #f5f5f7a3;
+  --systemTertiary-onDark: #f5f5f766;
+
+  /* Accent. Confined to state: selection, focus, progress, the needle. */
   --accent-light: #c2173a;
-  --accent-dark: #ff4d67;
-  --keyColor: var(--accent-light);
-  --keyColor-rollover: color-mix(in srgb, var(--keyColor) 82%, #000000);
-  --keyColor-pressed: color-mix(in srgb, var(--keyColor) 90%, #000000);
+  --accent-dark: #b8b8c4;
+  --keyColor: var(--accent-dark);
+  --keyColor-rollover: color-mix(in srgb, var(--keyColor) 84%, #ffffff);
+  --keyColor-pressed: color-mix(in srgb, var(--keyColor) 88%, #000000);
   --keyColorBG: var(--keyColor);
-  --selectionColor: var(--keyColor);
-  --keyColor-focus-color: color-mix(in srgb, var(--keyColor) 45%, transparent);
+  --selectionColor: color-mix(in srgb, var(--keyColor) 32%, transparent);
+  --keyColor-focus-color: color-mix(in srgb, var(--keyColor) 62%, transparent);
 
-  --systemRed: #ff3b30;
-  --systemGreen: #28cd41;
-  --systemBlue: #007aff;
+  /* The one primary button: white on charcoal, Apple's own idiom. */
+  --action-bg: #f5f5f7;
+  --action-ink: #0b0c0f;
+  --action-bg-hover: #ffffff;
+
+  --systemRed: #ff6b6b;
+  --systemGreen: #3ddc97;
+  --systemBlue: #4fb3ff;
   --systemGray: #8e8e93;
-  --systemGray2: #aeaeb2;
-  --systemGray3: #c7c7cc;
-  --systemGray4: #d1d1d6;
-  --systemGray5: #e5e5ea;
-  --systemGray6: #f2f2f7;
+  --systemGray2: #6c6c74;
+  --systemGray3: #4b4b52;
+  --systemGray4: #35353b;
+  --systemGray5: #232327;
+  --systemGray6: #151519;
 
-  --labelDivider: #00000026;
-  --vibrantDivider: #3c3c434a;
+  --labelDivider: rgb(255 255 255 / 0.07);
+  --vibrantDivider: rgb(255 255 255 / 0.12);
 
-  --glassMaterialBackground: rgb(255 255 255 / 0.34);
-  --glassMaterialShadowColor: #1a141a12;
-  --glassMaterialInnerStroke: #000000;
-  --glassMaterialInnerStrokeAlpha: 0.05;
+  /* ---- Elevations -------------------------------------------------------- */
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.035) inset, 0 24px 60px -40px rgb(0 0 0 / 0.7);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -30px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 28px 55px -28px rgb(0 0 0 / 0.72);
+  --shadow-dialog: 0 40px 100px -24px rgb(0 0 0 / 0.78), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-dock: 0 22px 50px -34px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.05) inset;
+
+  /* ---- Legacy surfaces (kept: player and older components read them) ----- */
+  --glassMaterialBackground: rgb(255 255 255 / 0.055);
+  --glassMaterialShadowColor: #00000080;
+  --glassMaterialInnerStroke: #ffffff;
+  --glassMaterialInnerStrokeAlpha: 0.12;
   --glassMaterialBackdropFilter: saturate(155%) blur(11px) brightness(1.04);
-  /* Regular Glass: one shared recipe, scaled per pane. Low blur so the field
-   * stays legible through the pane; a masked 1px lit rim; a specular sweep. */
   --glassBlurPanel: saturate(165%) blur(18px) brightness(1.14);
   --glassBlurCard: saturate(150%) blur(12px) brightness(1.1);
   --glassBlurField: saturate(155%) blur(14px) brightness(1.12);
   --glassBlurDock: saturate(175%) blur(22px) brightness(1.16);
   --glassBlurDialog: saturate(160%) blur(30px) brightness(1.06);
-  --glassEdge: rgb(255 255 255 / 0.98);
-  --glassEdgeDim: rgb(255 255 255 / 0.5);
-  --glassSpecular: rgb(255 255 255 / 0.34);
-  --glassSpecularSoft: rgb(255 255 255 / 0.09);
-  --contentVeil: linear-gradient(180deg, rgb(250 248 253 / 0.55), rgb(246 243 250 / 0.42));
-
-  /*
-   * Liquid Glass. Every pane is built from the same five parts: a translucent
-   * body the ambient field shows through, a lit top edge, a darker bottom rim,
-   * a hairline all round, and a soft shadow that lifts it off the field. The
-   * body is a gradient rather than one flat colour, so the pane reads thicker
-   * at its top than at its foot.
-   */
-  --glassFill: rgb(255 255 255 / 0.3);
-  --glassFillStrong: rgb(255 255 255 / 0.46);
-  --glassCardFill: rgb(255 255 255 / 0.34);
-  --glassDialogFill: rgb(252 250 255 / 0.72);
-  --glassFieldFill: rgb(255 255 255 / 0.4);
-  --glassSheen: rgb(255 255 255 / 0.8);
-  --glassSheenSoft: rgb(255 255 255 / 0.24);
-  --glassRim: rgb(255 255 255 / 0.98);
-  --glassRimBottom: rgb(255 255 255 / 0.4);
-  --glassHairline: rgb(22 18 26 / 0.13);
-  --glassDrop: rgb(27 21 30 / 0.22);
-  --ambientBeam: rgb(255 255 255 / 0.5);
-  --appScrim: linear-gradient(180deg, rgb(250 248 253 / 0.86) 0%, rgb(244 241 249 / 0.8) 46%, rgb(238 234 245 / 0.88) 100%);
-
-  /* The stage the glass sits on: a pearl field with an accent-tinted aurora
-   * and one cool counter-light, so every pane has something to refract. */
+  --glassEdge: rgb(255 255 255 / 0.78);
+  --glassEdgeDim: rgb(255 255 255 / 0.26);
+  --glassSpecular: rgb(255 255 255 / 0.4);
+  --glassSpecularSoft: rgb(255 255 255 / 0.1);
+  --glassFill: rgb(255 255 255 / 0.07);
+  --glassFillStrong: rgb(255 255 255 / 0.12);
+  --glassCardFill: rgb(255 255 255 / 0.06);
+  --glassDialogFill: rgb(40 43 52 / 0.56);
+  --glassFieldFill: rgb(255 255 255 / 0.08);
+  --glassSheen: rgb(255 255 255 / 0.42);
+  --glassSheenSoft: rgb(255 255 255 / 0.13);
+  --glassRim: rgb(255 255 255 / 0.6);
+  --glassRimBottom: rgb(255 255 255 / 0.08);
+  --glassHairline: rgb(255 255 255 / 0.15);
+  --glassDrop: rgb(0 0 0 / 0.42);
+  --ambientBeam: rgb(206 210 224 / 0.14);
+  --appScrim: linear-gradient(180deg, rgb(10 11 15 / 0.38) 0%, rgb(10 11 15 / 0.12) 42%, rgb(10 11 15 / 0.5) 100%);
+  --contentVeil: linear-gradient(180deg, rgb(12 13 17 / 0.2), rgb(12 13 17 / 0.08));
   --ambientBackground:
-    radial-gradient(120% 78% at 50% -26%, #ffffff 0%, rgb(255 255 255 / 0) 58%),
-    radial-gradient(78% 56% at 94% 6%, #e9e5f6 0%, rgb(233 229 246 / 0) 64%),
-    linear-gradient(168deg, #f5f2f9 0%, #ede8f3 48%, #e5e0ec 100%);
-  --auroraOne: color-mix(in srgb, var(--keyColor) 14%, #e2e4ee);
-  --auroraTwo: #e7e9f1;
-  --auroraThree: color-mix(in srgb, var(--keyColor) 9%, #f0e8e4);
-  --auroraVeil: rgb(255 255 255 / 0.55);
-  --auroraOpacity: 0.52;
-
-  /* A page sheet: frost, not mirror — it must stay readable under text. */
-  --sheetFillTop: rgb(255 255 255 / 0.62);
-  --sheetFillBottom: rgb(255 255 255 / 0.32);
-  --sheetRim: rgb(255 255 255 / 0.88);
-  --sheetHairline: rgb(22 18 26 / 0.07);
-  --sheetShadow: rgb(28 22 36 / 0.1);
-
-  /* Cards inside the sheet: a brighter pane with its own top light. */
-  --tileTop: rgb(255 255 255 / 0.58);
-  --tileBottom: rgb(255 255 255 / 0.22);
-  --tileHairline: rgb(22 18 26 / 0.12);
-  --tileRim: rgb(255 255 255 / 0.98);
-  --tileShadow: rgb(30 24 40 / 0.16);
-  --tileHoverShadow: rgb(30 24 40 / 0.22);
-
-  /* The play control: the one place the accent is a solid surface. */
-  --playFill: var(--keyColor);
-  --playInk: #ffffff;
-
-  /* The one accent-tinted glass: the player's play button. */
-  --keyGlass: color-mix(in srgb, var(--keyColor) 88%, transparent);
-  --keyGlassRim: color-mix(in srgb, #ffffff 55%, var(--keyColor));
-
-  --systemStandardThinMaterialSover: #f6f6f666;
-  --systemStandardThickMaterialSover: #f6f6f6b8;
-  --systemHeaderMaterialSover: #ffffffd9;
-
-  --navSidebarSelectedState: #16121a10;
-  --tracklistHoverColor: #16121a08;
-  --shelfBG: #16121a0a;
-  --opaqueShelfBG: #f1edf1;
-  --footerBg: #f7f5f8;
+    radial-gradient(96% 68% at 50% -18%, #2b2f37 0%, rgb(34 37 44 / 0) 64%),
+    radial-gradient(72% 58% at 10% 104%, #22252c 0%, rgb(34 37 44 / 0) 72%),
+    linear-gradient(172deg, #1c1f25 0%, #16181d 54%, #111318 100%);
+  --auroraOne: color-mix(in srgb, var(--keyColor) 16%, #9aa3b4);
+  --auroraTwo: #4a4f5a;
+  --auroraThree: color-mix(in srgb, var(--keyColor) 10%, #3a3d46);
+  --auroraVeil: rgb(255 255 255 / 0.05);
+  --auroraOpacity: 0.34;
+  --sheetFillTop: rgb(74 78 90 / 0.44);
+  --sheetFillBottom: rgb(44 47 56 / 0.52);
+  --sheetRim: rgb(255 255 255 / 0.16);
+  --sheetHairline: rgb(255 255 255 / 0.09);
+  --sheetShadow: rgb(0 0 0 / 0.38);
+  --tileTop: rgb(255 255 255 / 0.14);
+  --tileBottom: rgb(255 255 255 / 0.05);
+  --tileHairline: rgb(255 255 255 / 0.12);
+  --tileRim: rgb(255 255 255 / 0.38);
+  --tileShadow: rgb(0 0 0 / 0.38);
+  --tileHoverShadow: rgb(0 0 0 / 0.46);
+  --playFill: color-mix(in srgb, var(--keyColor) 92%, #ffffff);
+  --playInk: #17131a;
+  --keyGlass: color-mix(in srgb, var(--keyColor) 16%, transparent);
+  --keyGlassRim: color-mix(in srgb, var(--keyColor) 45%, #ffffff);
+  --systemStandardThinMaterialSover: #1b1e24d9;
+  --systemStandardThickMaterialSover: #1d2027e6;
+  --systemHeaderMaterialSover: #16181dcc;
+  --navSidebarSelectedState: #ffffff0e;
+  --tracklistHoverColor: #ffffff09;
+  --shelfBG: #ffffff08;
+  --opaqueShelfBG: #1a1d23;
+  --footerBg: #14161b;
   --lockupHoverBGColor: #33333340;
-  --genericJoeColor: #ebebeb;
-  --modalScrimColor: #00000073;
-  --searchBarBorderColor: #00000026;
-  --segmentedControlBG: #7676801f;
-  --segmentedControlSelectedBG: #ffffff;
-  --button-pill-color: #ffffff;
-  --button-pill-background-color: #000000;
-  --radiosityShadowColor: #0000001a;
-  --dialogShadowColor: #00000040;
-  --contextMenuOverrideTextColor: #ff3b30;
+  --genericJoeColor: #1b1e24;
+  --modalScrimColor: #000000a6;
+  --searchBarBorderColor: #ffffff1f;
+  --segmentedControlBG: #ffffff12;
+  --segmentedControlSelectedBG: #30343c;
+  --button-pill-color: #000000;
+  --button-pill-background-color: #ffffff;
+  --radiosityShadowColor: #00000038;
+  --dialogShadowColor: #00000066;
+  --contextMenuOverrideTextColor: #ff6b6b;
   --nowPlayingBackdropBG: #878787;
-
-  /* Artwork's 0.5px inner stroke (report §1, "Inner stroke"). */
-  --containerInnerStroke: #000000;
-  --containerInnerStrokeAlpha: 0.1;
-
-  /* Skeleton fill and shimmer highlight. */
-  --skeleton-fill: #0000000f;
-  --skeleton-shimmer: #ffffff99;
+  --containerInnerStroke: #ffffff;
+  --containerInnerStrokeAlpha: 0.14;
+  --skeleton-fill: #ffffff0f;
+  --skeleton-shimmer: #ffffff14;
+  --focus-ring: 0 0 0 2px var(--pageBG), 0 0 0 4px color-mix(in srgb, var(--keyColor) 70%, transparent);
 }
 
-@media (min-width: 1000px) {
-  :root {
-    --body-gutter: 40px;
-  }
+/* Light appearance is retained for completeness; the app ships dark. */
+:root[data-appearance='light'] {
+  color-scheme: light;
+  --pageBG: #f4f4f6;
+  --pageBG-rgb: 244, 244, 246;
+  --surface-stage: #f4f4f6;
+  --surface-panel: #ffffff;
+  --surface-raised: #fbfbfc;
+  --surface-overlay: #ffffff;
+  --surface-hover: #f0f0f3;
+  --surface-inset: #eaeaee;
+  --hairline: rgb(0 0 0 / 0.07);
+  --hairline-strong: rgb(0 0 0 / 0.12);
+  --hairline-soft: rgb(0 0 0 / 0.04);
+  --systemPrimary: rgb(18 18 22 / 0.92);
+  --systemSecondary: rgb(18 18 22 / 0.58);
+  --systemTertiary: rgb(18 18 22 / 0.38);
+  --systemQuaternary: rgb(0 0 0 / 0.09);
+  --systemQuinary: rgb(0 0 0 / 0.05);
+  --accent-dark: #6b6b74;
+  --keyColor: #52525b;
+  --action-bg: #131316;
+  --action-ink: #f7f7f9;
+  --action-bg-hover: #26262b;
+  --labelDivider: rgb(0 0 0 / 0.08);
+  --genericJoeColor: #e7e7eb;
+  --modalScrimColor: #00000066;
+  --skeleton-fill: #0000000d;
+  --skeleton-shimmer: #ffffff88;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.04), 0 20px 40px -36px rgb(0 0 0 / 0.2);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-dialog: 0 30px 80px -24px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05);
 }
 
-
-:root[data-appearance='dark'] {
-  color-scheme: dark;
-
-    /* Deep charcoal, not pure black: the stage has depth, and the glass has
-     * something to sit on. Every surface above it is a neutral step; the
-     * accent never tints the backdrop, only the light in it. */
-    --pageBG: #16181d;
-    --pageBG-rgb: 22, 24, 29;
-
-    --systemPrimary: #f7f7f9eb;
-    --systemSecondary: #a4a4ac;
-    --systemTertiary: #71717a;
-    --systemQuaternary: #ffffff1a;
-    --systemQuinary: #ffffff0a;
-
-    --keyColor: var(--accent-dark);
-    --keyColor-rollover: color-mix(in srgb, var(--keyColor) 82%, #ffffff);
-    --keyColor-pressed: color-mix(in srgb, var(--keyColor) 88%, #000000);
-    --keyColorBG: color-mix(in srgb, var(--keyColor) 55%, #000000);
-    --selectionColor: var(--keyColor);
-
-    --systemRed: #ff6b6b;
-    --systemGreen: #3ddc97;
-    --systemBlue: #4fb3ff;
-    --systemGray: #8f8f98;
-    --systemGray2: #63636b;
-    --systemGray3: #48484d;
-    --systemGray4: #323237;
-    --systemGray5: #232327;
-    --systemGray6: #141417;
-
-    --labelDivider: #ffffff14;
-    --vibrantDivider: #ffffff26;
-
-    --glassMaterialBackground: rgb(255 255 255 / 0.055);
-    --glassMaterialShadowColor: #00000080;
-    --glassMaterialInnerStroke: #ffffff;
-    --glassMaterialInnerStrokeAlpha: 0.12;
-
-    /* High transparency: the wave behind the pane must stay recognisable.
-     * The panes are faded charcoal, never an opaque black slab — the blur and
-     * a light fill carry the material, so the field behind still shows through. */
-    --glassFill: rgb(255 255 255 / 0.07);
-    --glassFillStrong: rgb(255 255 255 / 0.12);
-    --glassCardFill: rgb(255 255 255 / 0.06);
-    --glassDialogFill: rgb(40 43 52 / 0.56);
-    --glassFieldFill: rgb(255 255 255 / 0.08);
-    --glassSheen: rgb(255 255 255 / 0.42);
-    --glassSheenSoft: rgb(255 255 255 / 0.13);
-    --glassRim: rgb(255 255 255 / 0.6);
-    --glassRimBottom: rgb(255 255 255 / 0.08);
-    --glassHairline: rgb(255 255 255 / 0.15);
-    --glassDrop: rgb(0 0 0 / 0.42);
-    --glassEdge: rgb(255 255 255 / 0.78);
-    --glassEdgeDim: rgb(255 255 255 / 0.26);
-    --glassSpecular: rgb(255 255 255 / 0.4);
-    --glassSpecularSoft: rgb(255 255 255 / 0.1);
-    --ambientBeam: rgb(206 210 224 / 0.14);
-    --appScrim: linear-gradient(180deg, rgb(10 11 15 / 0.38) 0%, rgb(10 11 15 / 0.12) 42%, rgb(10 11 15 / 0.5) 100%);
-    --contentVeil: linear-gradient(180deg, rgb(12 13 17 / 0.2), rgb(12 13 17 / 0.08));
-
-    /* Soft grey light over deep charcoal: radial shading, no colour wash. The
-     * accent is a whisper inside the grey, enough to make the light belong to
-     * the chosen accent without tinting the stage. */
-    --ambientBackground:
-      radial-gradient(96% 68% at 50% -18%, #2b2f37 0%, rgb(34 37 44 / 0) 64%),
-      radial-gradient(72% 58% at 10% 104%, #22252c 0%, rgb(34 37 44 / 0) 72%),
-      linear-gradient(172deg, #1c1f25 0%, #16181d 54%, #111318 100%);
-    --auroraOne: color-mix(in srgb, var(--keyColor) 16%, #9aa3b4);
-    --auroraTwo: #4a4f5a;
-    --auroraThree: color-mix(in srgb, var(--keyColor) 10%, #3a3d46);
-    --auroraVeil: rgb(255 255 255 / 0.05);
-    --auroraOpacity: 0.34;
-
-    --sheetFillTop: rgb(74 78 90 / 0.44);
-    --sheetFillBottom: rgb(44 47 56 / 0.52);
-    --sheetRim: rgb(255 255 255 / 0.16);
-    --sheetHairline: rgb(255 255 255 / 0.09);
-    --sheetShadow: rgb(0 0 0 / 0.38);
-
-    --tileTop: rgb(255 255 255 / 0.14);
-    --tileBottom: rgb(255 255 255 / 0.05);
-    --tileHairline: rgb(255 255 255 / 0.12);
-    --tileRim: rgb(255 255 255 / 0.38);
-    --tileShadow: rgb(0 0 0 / 0.38);
-    --tileHoverShadow: rgb(0 0 0 / 0.46);
-
-    /* A lit accent surface with a dark glyph: the accent stays the star and
-     * the glyph stays legible on it. */
-    --playFill: color-mix(in srgb, var(--keyColor) 92%, #ffffff);
-    --playInk: #17131a;
-
-    --keyGlass: color-mix(in srgb, var(--keyColor) 16%, transparent);
-    --keyGlassRim: color-mix(in srgb, var(--keyColor) 45%, #ffffff);
-
-    --systemStandardThinMaterialSover: #1b1e24d9;
-    --systemStandardThickMaterialSover: #1d2027e6;
-    --systemHeaderMaterialSover: #16181dcc;
-
-    --navSidebarSelectedState: #ffffff0e;
-    --tracklistHoverColor: #ffffff09;
-    --shelfBG: #ffffff08;
-    --opaqueShelfBG: #1a1d23;
-    --footerBg: #14161b;
-    --genericJoeColor: #1b1e24;
-    --searchBarBorderColor: #ffffff1f;
-    --segmentedControlBG: #ffffff12;
-    --segmentedControlSelectedBG: #30343c;
-    --button-pill-color: #000000;
-    --button-pill-background-color: #ffffff;
-    --radiosityShadowColor: #00000038;
-    --dialogShadowColor: #00000066;
-
-    --containerInnerStroke: #ffffff;
-    --containerInnerStrokeAlpha: 0.25;
-
-    --skeleton-fill: #ffffff12;
-    --skeleton-shimmer: #ffffff14;
+/* The stage gradient: one soft light from above, no aurora, no colour wash. */
+:root {
+  --stage-gradient:
+    radial-gradient(120% 70% at 50% -10%, #171a20 0%, rgb(23 26 32 / 0) 62%),
+    linear-gradient(180deg, #0c0d10 0%, #0a0b0d 100%);
 }
 
-/*
- * Accent palettes, each with a light cut for porcelain and a brighter dark cut.
- * The names are the ones Settings uses; the first is crimson, the default.
- */
+/* Accent palettes, each with a light cut for porcelain and a brighter dark cut. */
 :root[data-accent='rose'] {
   --accent-light: #a81248;
   --accent-dark: #ff5c8a;
@@ -414,18 +322,9 @@
 /* Increased contrast: drop the translucency, as Apple's _IC tokens do. */
 @media (prefers-contrast: more) {
   :root {
-    --glassMaterialBackground: #f2f2f2;
-    --glassMaterialBackdropFilter: none;
-    --systemSecondary: #000000c2;
-    --labelDivider: #0000004d;
-  }
-}
-
-@media (prefers-contrast: more) {
-  :root[data-appearance='dark'] {
-    --glassMaterialBackground: #000000;
-    --systemSecondary: #ffffffcc;
-    --labelDivider: #ffffff4d;
+    --systemSecondary: rgb(245 245 247 / 0.78);
+    --hairline: rgb(255 255 255 / 0.18);
+    --hairline-strong: rgb(255 255 255 / 0.26);
   }
 }
 
@@ -461,14 +360,39 @@
 }
 
 /*
- * The full-screen player always stands on a dark mesh, so it takes the
- * on-dark colours whatever the page's appearance.
+ * The full-screen player is the one page this redesign must not change. It
+ * carries these pinned values from the previous design, so global token work
+ * cannot alter its colours, radii or glass.
  */
 [data-full-screen] {
   color-scheme: dark;
+  /* The previous type scale, so inherited and type-token text is unchanged. */
+  font: var(--body);
+  --body: 400 13px / 16px var(--font-family);
+  --body-emphasized: 600 13px / 16px var(--font-family);
+  --body-tall: 400 13px / 18px var(--font-family);
+  --callout: 400 12px / 15px var(--font-family);
+  --callout-emphasized: 600 12px / 15px var(--font-family);
+  --subhead-emphasized: 600 11px / 14px var(--font-family);
+  --footnote: 400 11px / 14px var(--font-family);
+  --labelDivider: #ffffff14;
+  --pageBG: #16181d;
+  --pageBG-rgb: 22, 24, 29;
   --systemPrimary: var(--systemPrimary-onDark);
   --systemSecondary: var(--systemSecondary-onDark);
   --systemTertiary: var(--systemTertiary-onDark);
   --systemQuaternary: #ffffff2e;
   --systemQuinary: #ffffff1a;
+  --playFill: color-mix(in srgb, var(--keyColor) 92%, #ffffff);
+  --playInk: #17131a;
+  --tileTop: rgb(255 255 255 / 0.14);
+  --tileBottom: rgb(255 255 255 / 0.05);
+  --tileHairline: rgb(255 255 255 / 0.12);
+  --tileRim: rgb(255 255 255 / 0.38);
+  --tileShadow: rgb(0 0 0 / 0.38);
+  --tileHoverShadow: rgb(0 0 0 / 0.46);
+  --glassSpecular: rgb(255 255 255 / 0.4);
+  --glassSpecularSoft: rgb(255 255 255 / 0.1);
+  --glassEdgeDim: rgb(255 255 255 / 0.26);
+  --glassHairline: rgb(255 255 255 / 0.15);
 }

@@ -72,7 +72,7 @@ export function MiniPlayerWindow() {
       tabIndex={-1}
       role="dialog"
       aria-label="MusoPhone Mini Player"
-      className="glass-material fixed z-[10000] select-none flex w-[330px] flex-col overflow-hidden rounded-[14px] p-3 text-primary transition-shadow duration-200"
+      className="ui-panel fixed z-[10000] flex w-[330px] select-none flex-col overflow-hidden rounded-[14px] p-3 text-primary transition-shadow duration-200"
       style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -108,12 +108,12 @@ export function MiniPlayerWindow() {
 
       {/* Main Track & Controls Area */}
       <div className="flex items-center gap-3 pt-1">
-        <div className="relative size-12 shrink-0 overflow-hidden rounded-[8px] bg-[#222] shadow-md">
+        <div className="relative size-12 shrink-0 overflow-hidden rounded-[8px] border border-hairline bg-white/[0.04]">
           <Artwork src={nowPlaying.artworkUrl} displayWidth={48} className="size-full object-cover" />
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <span className="truncate text-[13.5px] font-bold text-white">{nowPlaying.title}</span>
+          <span className="truncate text-[13px] font-semibold text-primary">{nowPlaying.title}</span>
           <span className="truncate text-[11.5px] text-secondary">{nowPlaying.artist}</span>
         </div>
 
@@ -129,7 +129,7 @@ export function MiniPlayerWindow() {
           </button>
           <button
             type="button"
-            className="grid size-8 place-items-center rounded-full bg-white text-black hover:scale-105 active:scale-95 transition-transform shadow-sm"
+            className="grid size-8 place-items-center rounded-full bg-action text-action-ink transition-transform hover:scale-105 active:scale-95"
             aria-label={playing ? 'Pause' : 'Play'}
             onClick={togglePlay}
           >
@@ -159,7 +159,7 @@ export function MiniPlayerWindow() {
           <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/15">
             <div
               ref={bar}
-              className="relative size-full origin-left scale-x-(--progress) rounded-full bg-key transition-colors [--progress:0]"
+              className="relative size-full origin-left scale-x-(--progress) rounded-full bg-primary [--progress:0]"
             />
           </div>
         </div>

@@ -48,15 +48,15 @@ const link = 'text-inherit hover:underline group-data-current/row:text-primary';
  * a fill on hover, a stronger one for the playing row.
  */
 const row = [
-  'group/row relative grid items-center bg-transparent transition-colors duration-150 hover:bg-tracklist-hover data-unavailable:cursor-default',
-  'data-current:bg-[color-mix(in_srgb,var(--keyColor)_13%,transparent)]',
-  'before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t-[0.5px] before:border-t-divider',
+  'group/row relative grid items-center bg-transparent transition-colors duration-150 hover:bg-white/[0.045] data-unavailable:cursor-default',
+  'data-current:bg-[color-mix(in_srgb,var(--keyColor)_10%,transparent)]',
+  'before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t-[0.5px] before:border-t-hairline',
   'hover:before:border-t-transparent data-current:before:border-t-transparent [&:hover+&]:before:border-t-transparent [&[data-current]+&]:before:border-t-transparent',
 ].join(' ');
 
 const rowVariant: Record<Variant, string> = {
-  album: 'h-[46px] grid-cols-[minmax(0,1fr)_auto] rounded-[12px]',
-  playlist: `h-[54px] ${playlistColumns} rounded-[12px] max-md:grid-cols-[minmax(0,1fr)_auto]`,
+  album: 'h-12 grid-cols-[minmax(0,1fr)_auto] rounded-[8px]',
+  playlist: `h-[52px] ${playlistColumns} rounded-[8px] max-md:grid-cols-[minmax(0,1fr)_auto]`,
 };
 
 function Artists({ artists }: { artists: ArtistRef[] }) {
@@ -204,7 +204,7 @@ function Row({ track, variant, position, fallbackArtwork, playlistId, onPlayRow 
           <TrackMenu
             track={track}
             playlistId={playlistId}
-            className="absolute end-2.5 hidden size-7 place-items-center rounded-full text-key group-focus-within/row:grid group-hover/row:grid hover:bg-quinary data-open:grid"
+            className="absolute end-2.5 hidden size-7 place-items-center rounded-full text-secondary group-focus-within/row:grid group-hover/row:grid hover:bg-white/[0.08] hover:text-primary data-open:grid"
           />
         )}
       </div>
@@ -214,7 +214,7 @@ function Row({ track, variant, position, fallbackArtwork, playlistId, onPlayRow 
 
 function Header() {
   return (
-    <div className={`grid h-8 items-center ${playlistColumns} type-callout-emphasized text-secondary max-md:hidden`} aria-hidden="true">
+    <div className={`grid h-8 items-center ${playlistColumns} text-[10.5px] font-semibold tracking-[0.1em] text-tertiary uppercase max-md:hidden`} aria-hidden="true">
       <div className={`${cell} gap-3 ps-[7px]`}>Song</div>
       <div className={secondary}>Artist</div>
       <div className={tertiary}>Album</div>
@@ -267,7 +267,7 @@ export function TrackList({
   }, [last?.index, tracks.length, virtual, onNearEnd]);
 
   return (
-    <div className="mx-(--body-gutter) type-callout text-secondary" data-variant={variant} role="table" aria-label="Songs">
+    <div className="ui-page text-[12.5px] text-secondary" data-variant={variant} role="table" aria-label="Songs">
       {variant === 'playlist' && <Header />}
       <div ref={container}>
         {virtual ? (

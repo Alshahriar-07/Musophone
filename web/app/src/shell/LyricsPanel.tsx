@@ -287,7 +287,9 @@ function ProviderPicker({
           <button
             className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2.5 type-callout-emphasized transition-all duration-150 border ${
               latinScript
-                ? 'bg-[#242424] text-white border-white/20 shadow-sm'
+                ? full
+                  ? 'bg-[#242424] text-white border-white/20 shadow-sm'
+                  : 'border-hairline-strong bg-white/[0.1] text-primary'
                 : 'text-secondary hover:bg-white/[0.06] hover:text-primary border-transparent'
             }`}
             aria-label={

@@ -38,7 +38,7 @@ function useNearViewport<T extends HTMLElement>(rootMargin = '600px') {
 }
 
 const tile =
-  'relative flex aspect-video items-end overflow-hidden rounded-[20px] bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_srgb,var(--tile-color)_70%,#fff)_0%,transparent_70%),linear-gradient(160deg,var(--tile-color),color-mix(in_srgb,var(--tile-color)_55%,#000))] px-4 py-3.5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_0_0_1px_rgb(255_255_255/0.12),0_20px_44px_-26px_rgb(0_0_0/0.55)] transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),inset_0_0_0_1px_rgb(255_255_255/0.16),0_30px_60px_-26px_rgb(0_0_0/0.6)]';
+  'group/tile relative flex aspect-video items-end overflow-hidden rounded-[10px] border border-hairline bg-panel px-3.5 py-3 transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-hairline-strong hover:bg-raised';
 
 function CategoryTile({ category }: { category: Category }) {
   const { ready } = useYouTubeReady();
@@ -48,17 +48,11 @@ function CategoryTile({ category }: { category: Category }) {
   // page the tile opens — the phone caches the shelves for the same reason.
   const browse = useQuery({ ...browseQuery(category.link), enabled: ready && near });
   const borrowed = browse.data ? firstBrowseArtwork(browse.data) : null;
-  // The URL as served is a small shelf thumbnail; stretched over a tile it
-  // pixelates. Ask the CDN for the rendered size, as Artwork does
-  // everywhere else (prompt §3). Wide stills keep their fixed size.
+  // Wide stills keep their fixed size; square covers are asked for at tile size.
   const artwork = borrowed ? (borrowed.wide ? borrowed.thumbnail : sizedArtwork(borrowed.thumbnail, 480)) : null;
-  const fade = {
-    opacity: loaded ? 1 : 0,
-    transition: 'opacity 300ms ease',
-  } as React.CSSProperties;
   return (
     <li ref={ref}>
-      <PrefetchLink to={browseHref(category.link)} className={tile} style={{ '--tile-color': category.color } as React.CSSProperties}>
+      <PrefetchLink to={browseHref(category.link)} className={tile}>
         {artwork && (
           <>
             <img
@@ -70,56 +64,42 @@ function CategoryTile({ category }: { category: Category }) {
               decoding="async"
               draggable={false}
               onLoad={() => setLoaded(true)}
-              className="absolute inset-0 size-full object-cover grayscale contrast-[1.05]"
-              // Square covers in a 16:9 tile lose 44% of their height; the
-              // crop window leans up (shows 11%–67%) so faces survive and
-              // the bottom — where the tile's own label sits — is what goes.
-              style={{ ...fade, objectPosition: '50% 25%' }}
-            />
-            {/*
-              The phone's duotone, as blends: the greyscale cover multiplied
-              by the stripe colour's highlight, screened by its shadow, so
-              the photo reads as one tinted sleeve, not a pasted picture.
-            */}
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 mix-blend-multiply"
-              style={{ ...fade, background: 'color-mix(in srgb, var(--tile-color) 68%, #fff)' }}
+              className={`absolute inset-0 size-full object-cover transition-[opacity,transform] duration-500 ease-out group-hover/tile:scale-[1.02] ${
+                loaded ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{ objectPosition: '50% 30%' }}
             />
             <span
               aria-hidden="true"
-              className="absolute inset-0 mix-blend-screen"
-              style={{ ...fade, background: 'color-mix(in srgb, var(--tile-color) 32%, #000)' }}
-            />
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-3/5 bg-[linear-gradient(to_top,rgba(0,0,0,0.45),transparent)]"
-              style={fade}
+              className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.62)_0%,rgb(0_0_0/0.18)_52%,transparent_100%)]"
             />
           </>
         )}
-        {/* The solid stripe down the left, as on the phone. */}
-        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-2.5" style={{ background: 'var(--tile-color)' }} />
-        <span className="relative type-[700_16px/20px] tracking-[-0.01em] [text-shadow:0_1px_8px_#0000004d]">{category.title}</span>
+        {!artwork && (
+          <span
+            aria-hidden="true"
+            className="absolute top-3.5 right-3.5 size-2 rounded-full opacity-80"
+            style={{ backgroundColor: category.color }}
+          />
+        )}
+        <span className="relative text-[13.5px] font-semibold tracking-[-0.01em] text-primary">{category.title}</span>
       </PrefetchLink>
     </li>
   );
 }
 
 /**
- * Browse Categories bricks (report §6): 16:9 tiles, radius 10, the title at
- * the bottom left. Coloured from YouTube's own stripe colour per mood/genre,
- * with the category's first real cover borrowed as a duotone sleeve — the
- * moods page itself sends no artwork (YtMusicRepository.moodGenreArtwork).
+ * Browse categories: 16:9 tiles showing the category's own first cover,
+ * with the label on the lower left. A category with no cover yet is a plain
+ * charcoal tile with its colour as one small dot — no invented artwork.
  */
 export function CategoryTiles({ groups }: { groups: CategoryGroup[] }) {
   return (
     <>
       {groups.map((group) => (
-        <section key={group.title} className="pt-3" aria-label={group.title}>
-          <h2 className="mx-(--body-gutter) type-[700_19px/24px] tracking-[-0.02em]">{group.title}</h2>
-          {/* 4 columns at ≥1000px, gap 20px (report §6); 3, then 2, below. */}
-          <ul className="mx-(--body-gutter) mt-3 mb-8 grid grid-cols-4 gap-5 max-lg:grid-cols-3 max-[607px]:grid-cols-2 max-[607px]:gap-2.5">
+        <section key={group.title} className="pt-5" aria-label={group.title}>
+          <h2 className="ui-page ui-section-title">{group.title}</h2>
+          <ul className="ui-page mt-3 mb-8 grid grid-cols-4 gap-3 max-lg:grid-cols-3 max-[607px]:grid-cols-2">
             {group.categories.map((category) => (
               <CategoryTile key={`${category.title}-${category.link.params}`} category={category} />
             ))}

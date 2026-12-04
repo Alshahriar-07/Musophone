@@ -28,7 +28,7 @@ function ArtistName({ name, apple }: { name: string; apple: AppleArtistArt | nul
   const logoShown = !!logo && shown === logo;
   return (
     <h1
-      className="type-header-emphasized text-[clamp(34px,5vw,64px)] leading-[1.05] [text-shadow:0_2px_20px_#00000059] data-logo:w-full data-logo:[text-shadow:none]"
+      className="text-[clamp(34px,4.6vw,60px)] leading-[1.04] font-bold tracking-[-0.04em] [text-shadow:0_2px_24px_#00000066] data-logo:w-full data-logo:[text-shadow:none]"
       data-logo={logoShown || undefined}
     >
       {!logoShown && name}
@@ -103,7 +103,7 @@ export default function ArtistPage() {
           {data.audience && <p className="type-callout-emphasized text-secondary">{data.audience}</p>}
           <button
             // The 56px key-colour play button.
-            className="mt-2.5 grid size-14 place-items-center rounded-full bg-(--play-fill,var(--keyColorBG)) text-(--play-glyph,#fff) shadow-[0_2px_6px_-4px_#0006,inset_0_0_2px_#ffffff1a] disabled:opacity-40 enabled:hover:scale-[1.04]"
+            className="mt-3 grid size-14 place-items-center rounded-full bg-(--play-fill,var(--action-bg)) text-(--play-glyph,var(--action-ink)) shadow-[0_10px_30px_-12px_rgb(0_0_0/0.8)] transition-transform disabled:opacity-40 enabled:hover:scale-[1.05] enabled:active:scale-95"
             // Apple's fill for the Play circle, with the triangle in the page's colour,
             // as the phone cuts it out of the circle; white without a key colour.
             style={
@@ -119,10 +119,10 @@ export default function ArtistPage() {
           </button>
           {!apple && appleUngranted.length > 0 && (
             // The lyrics panel's permission notice, as a pill over the photograph.
-            <div className="mt-3 flex items-center gap-2.5 rounded-[999px] bg-[#0000004d] py-1.5 pr-2 pl-3.5 type-callout text-[#ffffffcc] [backdrop-filter:blur(20px)_saturate(1.6)]">
+            <div className="mt-3 flex items-center gap-2.5 rounded-full border border-hairline bg-black/45 py-1.5 pr-2 pl-3.5 text-[12px] text-primary backdrop-blur-md">
               <span>Apple Music artist art needs the extension’s permission.</span>
               <button
-                className="flex-none rounded-[999px] bg-[#ffffff26] px-2.5 py-1 type-callout-emphasized text-white hover:bg-[#ffffff40]"
+                className="flex-none rounded-full bg-white/[0.14] px-2.5 py-1 text-[11.5px] font-semibold text-primary hover:bg-white/[0.22]"
                 // Stays until the extension confirms the grant (checked when this tab comes back).
                 onClick={requestAppleAccess}
               >
@@ -145,9 +145,9 @@ export default function ArtistPage() {
       <Shelves shelves={data.shelves} />
 
       {data.description && (
-        <section className="mx-(--body-gutter) mt-3 mb-10" aria-label={`About ${data.name}`}>
-          <h2 className="type-title-2-emphasized">About {data.name}</h2>
-          <p className="mt-2 max-w-[720px] type-body-tall whitespace-pre-line text-secondary">{data.description}</p>
+        <section className="ui-page mt-6 mb-12 border-t border-hairline pt-5" aria-label={`About ${data.name}`}>
+          <h2 className="ui-section-title">About {data.name}</h2>
+          <p className="mt-2 max-w-[680px] whitespace-pre-line text-[13px] leading-[20px] text-secondary">{data.description}</p>
         </section>
       )}
     </>

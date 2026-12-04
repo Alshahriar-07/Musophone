@@ -110,11 +110,11 @@ export function Lcd() {
   if (!nowPlaying) {
     return (
       <div className="flex min-w-0 items-center gap-3 pl-0.5">
-        <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-quinary text-tertiary">
-          <LogoMark size={22} />
+        <span className="grid size-11 shrink-0 place-items-center rounded-[8px] border border-hairline bg-white/[0.03] text-tertiary">
+          <LogoMark size={20} />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="type-[600_13px/17px] text-primary">Nothing playing</span>
+          <span className="type-[600_12.5px/17px] text-primary">Nothing playing</span>
           <span className="truncate type-callout text-tertiary">Pick a song and it appears here.</span>
         </div>
       </div>
@@ -128,8 +128,8 @@ export function Lcd() {
       {/* The artwork opens the full-screen player, with an expand glyph on hover. */}
       <button
         // A music video plays here in small, at 16:9.
-        className={`group/art relative block shrink-0 overflow-hidden rounded-[14px] bg-joe shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_0_0_1px_rgb(255_255_255/0.12),0_12px_26px_-14px_rgb(0_0_0/0.8)] ${
-          video ? 'h-12 w-[84px] bg-black' : 'size-12'
+        className={`group/art relative block shrink-0 overflow-hidden rounded-[8px] border border-hairline bg-joe ${
+          video ? 'h-11 w-[78px] bg-black' : 'size-11'
         }`}
         aria-label="Open full screen player"
         onClick={() => openFullScreen(true)}
@@ -146,10 +146,7 @@ export function Lcd() {
           />
         )}
         <VideoSurface className={`absolute inset-0 transition-opacity duration-300 ${video ? 'opacity-100' : 'opacity-0'}`} />
-        <span
-          className="absolute inset-0 grid place-items-center bg-[rgb(0_0_0/0.48)] text-white opacity-0 backdrop-blur-[1px] transition-opacity duration-200 group-hover/pill:opacity-100 group-focus-visible/art:opacity-100"
-          aria-hidden="true"
-        >
+                  <span className="absolute inset-0 grid place-items-center bg-black/50 text-white opacity-0 transition-opacity duration-200 group-hover/art:opacity-100 group-focus-visible/art:opacity-100" aria-hidden="true">
           <Maximize2 size={15} strokeWidth={2.2} />
         </span>
       </button>

@@ -1,16 +1,16 @@
 import { SkeletonBlock, SkeletonLine } from '@/components/Skeleton';
 
-const row = 'grid items-center border-t-[0.5px] border-t-divider last:border-b-[0.5px] last:border-b-divider';
+const row = 'grid items-center border-t border-t-hairline last:border-b last:border-b-hairline';
 
 /** Album and playlist pages: artwork header, then the track list. */
 export function DetailSkeleton({ rows = 12, rowArtwork = false }: { rows?: number; rowArtwork?: boolean }) {
   return (
     <div aria-busy="true" aria-label="Loading">
       <div
-        className="mx-(--body-gutter) mb-10 grid grid-cols-[auto_1fr] items-end gap-x-[34px] pt-[52px] max-sm:grid-cols-[1fr] max-sm:justify-items-center max-sm:gap-y-4 max-sm:pt-4"
+        className="ui-page mb-9 grid grid-cols-[auto_1fr] items-end gap-x-8 pt-8 max-sm:grid-cols-[1fr] max-sm:justify-items-center max-sm:gap-y-4 max-sm:pt-4"
         aria-hidden="true"
       >
-        <SkeletonBlock className="w-[270px] max-lg:w-[220px] max-sm:w-[min(270px,70vw)]" aspectRatio="1" radius="var(--radius-artwork-large)" />
+        <SkeletonBlock className="w-[252px] max-lg:w-[216px] max-sm:w-[min(252px,68vw)]" aspectRatio="1" radius="var(--radius-artwork-large)" />
         <div className="flex flex-col pb-1 max-sm:items-center">
           <SkeletonLine lineHeight={32} fontSize={26} width={260} />
           <SkeletonLine lineHeight={32} fontSize={26} width={180} />
@@ -23,7 +23,7 @@ export function DetailSkeleton({ rows = 12, rowArtwork = false }: { rows?: numbe
           </div>
         </div>
       </div>
-      <div className="mx-(--body-gutter)" aria-hidden="true">
+      <div className="ui-page" aria-hidden="true">
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className={`${row} ${rowArtwork ? 'h-14 grid-cols-[52px_1fr_auto]' : 'h-[46px] grid-cols-[40px_1fr_auto]'}`}>
             {rowArtwork ? (

@@ -13,7 +13,7 @@ import { HomeSkeleton } from '@/skeletons/PageSkeletons';
 import { ShelfSkeleton } from '@/skeletons/ShelfSkeleton';
 
 const RECENT_TITLE = 'Recently Played';
-const RECENT_LIMIT = 20;
+const RECENT_LIMIT = 12;
 const RECENT_SOURCE = { title: RECENT_TITLE, type: 'home' as const };
 
 function useRecentlyPlayed(): Track[] {
@@ -24,38 +24,36 @@ function useRecentlyPlayed(): Track[] {
 }
 
 /**
- * Jump Back In, v4.2: a horizontal rail of compact cards rather than a grid.
- *
- * The card is the phone's quick-access card — small square cover, title and
- * artist beside it, one flat #242424 surface, an 8px corner and a hover play
- * pill. The rail holds more than the grid did and scrolls, so the section no
- * longer pushes the rest of Home down the page.
+ * Jump Back In: a compact grid of the songs you left off on. Each row is a
+ * charcoal card with the cover, the name and the artist; the play disc appears
+ * on hover. It shows more than a rail in the same height, and nothing scrolls
+ * sideways to reach it.
  */
 function QuickAccessRail({ tracks }: { tracks: Track[] }) {
-  const heroItems = tracks.slice(0, 10);
-  if (heroItems.length === 0) return null;
+  const items = tracks.slice(0, RECENT_LIMIT);
+  if (items.length === 0) return null;
 
   return (
     <section className="mt-2 mb-7" aria-label="Jump Back In">
-      <div className="mx-(--body-gutter) mb-3 flex items-center justify-between">
-        <h2 className="text-[22px] font-bold tracking-tight text-white">Jump Back In</h2>
+      <div className="ui-page mb-2.5 flex min-h-7 items-center justify-between gap-3">
+        <h2 className="ui-section-title">Jump Back In</h2>
         <PrefetchLink
           to="/library/recent"
-          className="text-[13px] font-bold text-secondary transition-colors hover:text-primary"
+          className="text-[12px] font-medium text-secondary transition-colors hover:text-primary"
         >
           Show all
         </PrefetchLink>
       </div>
 
-      <ul className="flex gap-3 overflow-x-auto px-(--body-gutter) pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {heroItems.map((track, idx) => {
+      <ul className="ui-page grid grid-cols-2 gap-2 lg:grid-cols-3 2xl:grid-cols-4">
+        {items.map((track, idx) => {
           const artistName = track.artists.map((a) => a.name).join(', ') || 'Unknown Artist';
           return (
-            <li key={track.videoId} className="w-[208px] shrink-0">
+            <li key={track.videoId}>
               <div
                 tabIndex={0}
                 role="button"
-                className="group relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-[8px] bg-[#242424] pr-3 transition-colors hover:bg-[#303030] focus-visible:ring-2 focus-visible:ring-key focus-visible:outline-hidden"
+                className="ui-card group flex cursor-pointer items-center gap-3 p-2 pr-2.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key/60"
                 onClick={() => playList(tracks, idx, { source: RECENT_SOURCE })}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -64,25 +62,25 @@ function QuickAccessRail({ tracks }: { tracks: Track[] }) {
                   }
                 }}
               >
-                <div className="relative size-14 shrink-0 overflow-hidden">
-                  <Artwork src={track.thumbnail} displayWidth={56} className="size-full object-cover" />
+                <div className="relative size-11 shrink-0 overflow-hidden rounded-[6px] bg-inset">
+                  <Artwork src={track.thumbnail} displayWidth={48} className="size-full object-cover" />
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col justify-center">
-                  <span className="truncate text-[13.5px] font-bold text-white">{track.title}</span>
-                  <span className="truncate text-[12px] text-secondary">{artistName}</span>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-[12.5px] font-semibold leading-[16px] text-primary">{track.title}</span>
+                  <span className="truncate text-[11.5px] leading-[15px] text-secondary">{artistName}</span>
                 </div>
 
                 <button
                   type="button"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-key text-white opacity-0 shadow-lg transition-all duration-200 group-hover:opacity-100 hover:scale-105 active:scale-95"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-action text-action-ink opacity-0 transition-[opacity,transform] duration-150 group-hover:opacity-100 focus-visible:opacity-100 active:scale-95"
                   aria-label={`Play ${track.title}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     playTrack(track, undefined, RECENT_SOURCE);
                   }}
                 >
-                  <Play size={16} fill="currentColor" />
+                  <Play size={14} fill="currentColor" />
                 </button>
               </div>
             </li>
@@ -93,29 +91,26 @@ function QuickAccessRail({ tracks }: { tracks: Track[] }) {
   );
 }
 
-/**
- * Spotify-style Listen Together Room Banner
- */
+/** A quiet invitation to a shared listening room. */
 function ListenTogetherBanner() {
   return (
-    <div className="mx-(--body-gutter) mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[8px] bg-[#242424] p-4">
-      <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-full bg-key/20 text-key">
-          <Radio size={22} />
-        </span>
-        <div className="flex flex-col">
-          <span className="text-[15px] font-bold text-white">Listen Together</span>
-          <span className="text-[13px] text-secondary">
-            Sync playback in real-time with friends in a shared listening room.
+    <div className="ui-page mb-8">
+      <div className="ui-card ui-card--static flex flex-wrap items-center justify-between gap-4 rounded-[12px] p-3.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[9px] border border-hairline bg-white/[0.04] text-secondary">
+            <Radio size={18} strokeWidth={1.8} />
           </span>
+          <div className="flex min-w-0 flex-col">
+            <span className="text-[13px] font-semibold text-primary">Listen Together</span>
+            <span className="text-[12px] text-secondary">
+              Sync playback in real-time with friends in a shared listening room.
+            </span>
+          </div>
         </div>
+        <PrefetchLink to="/settings/listen-together" className="ui-btn ui-btn-secondary ui-btn-sm">
+          Open Room
+        </PrefetchLink>
       </div>
-      <PrefetchLink
-        to="/settings/listen-together"
-        className="rounded-[6px] bg-white px-4 py-1.5 text-[13px] font-bold text-black transition-transform hover:scale-102 active:scale-98"
-      >
-        Open Room
-      </PrefetchLink>
     </div>
   );
 }
@@ -123,16 +118,13 @@ function ListenTogetherBanner() {
 /** What a category says when the feed has nothing of it yet. */
 function EmptyCategory({ category }: { category: HomeCategory }) {
   return (
-    <div className="mx-(--body-gutter) my-14 flex flex-col items-center gap-3 text-center">
-      <p className="max-w-[420px] text-[14px] leading-relaxed text-secondary">
+    <div className="ui-page my-14 flex flex-col items-center gap-3 text-center">
+      <p className="max-w-[420px] text-[13px] leading-relaxed text-secondary">
         {category === 'playlist'
           ? 'No playlists in this feed yet. Your own are always in Library.'
           : 'Nothing here is a track list yet. Follow a few artists or play something, and it will collect here.'}
       </p>
-      <PrefetchLink
-        to="/library/playlists"
-        className="rounded-[6px] bg-white px-4 py-1.5 text-[13px] font-bold text-black transition-transform hover:scale-102 active:scale-98"
-      >
+      <PrefetchLink to="/library/playlists" className="ui-btn ui-btn-secondary ui-btn-sm">
         Open Library
       </PrefetchLink>
     </div>
@@ -144,8 +136,8 @@ export default function HomePage() {
   const home = useHome();
   const recent = useRecentlyPlayed();
   const sentinel = useRef<HTMLDivElement>(null);
-  // v4.2: the rail is the page's top navigation, and its categories filter the
-  // feed the page already has rather than opening anything new.
+  // The rail is the page's top navigation, and its categories filter the feed
+  // the page already has rather than opening anything new.
   const [category, setCategory] = useState<HomeCategory>('all');
 
   useEffect(() => {
@@ -214,7 +206,7 @@ export default function HomePage() {
   return (
     <>
       <CategoryRail selected={category} onSelect={setCategory} />
-      <PageHeader title="Good day" />
+      <PageHeader title="Home" />
       {category === 'all' && recent.length > 0 && <QuickAccessRail tracks={recent} />}
       {category === 'all' && <ListenTogetherBanner />}
       {category !== 'all' && visible.length === 0 ? (

@@ -71,11 +71,11 @@ const SOURCES: Record<
 };
 
 const field =
-  'glass-field w-full rounded-[10px] border border-white/[0.06] py-2.5 pr-3.5 pl-10 type-body text-primary placeholder:text-tertiary focus:border-key/60 focus:outline-none disabled:opacity-60';
+  'ui-field w-full rounded-[9px] py-2.5 pr-3.5 pl-10 text-[13px] placeholder:text-tertiary disabled:opacity-60';
 const primary =
-  'inline-flex h-9 items-center justify-center gap-2 rounded-[6px] bg-key px-5 type-callout-emphasized text-white shadow-sm transition-transform hover:scale-102 active:scale-98 disabled:opacity-40';
+  'ui-btn ui-btn-primary ui-btn-sm';
 const secondary =
-  'press h-9 rounded-[6px] px-4 type-callout-emphasized text-secondary hover:text-primary disabled:opacity-40';
+  'ui-btn ui-btn-quiet ui-btn-sm';
 
 const STAGE_TEXT: Record<ImportProgress['stage'], { title: string; detail: string }> = {
   reading: { title: 'Importing playlist...', detail: 'Reading the playlist and its tracks.' },
@@ -225,11 +225,11 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
               <button
                 key={id}
                 type="button"
-                className="group flex items-center gap-4 rounded-[10px] border border-white/[0.07] bg-white/[0.035] p-3.5 text-left transition-colors hover:border-white/[0.14] hover:bg-white/[0.06] focus-visible:border-key/60 focus-visible:outline-none"
+                className="group flex items-center gap-4 rounded-[10px] border border-hairline bg-white/[0.025] p-3.5 text-left transition-colors hover:border-hairline-strong hover:bg-white/[0.05] focus-visible:border-key/50 focus-visible:outline-none"
                 onClick={() => choose(id)}
               >
                 <span
-                  className="grid size-11 flex-none place-items-center rounded-[10px] shadow-[inset_0_1px_0_rgb(255_255_255/0.28)]"
+                  className="grid size-11 flex-none place-items-center rounded-[9px]"
                   style={{ backgroundColor: meta.tint, color: meta.text }}
                 >
                   <Icon size={23} />
@@ -261,7 +261,7 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
             Change source
           </button>
 
-          <div className="flex items-center gap-3 rounded-[10px] border border-white/[0.07] bg-white/[0.035] px-3.5 py-3">
+          <div className="flex items-center gap-3 rounded-[10px] border border-hairline bg-white/[0.025] px-3.5 py-3">
             <span
               className="grid size-9 flex-none place-items-center rounded-[8px]"
               style={{ backgroundColor: SOURCES[phase.source].tint, color: SOURCES[phase.source].text }}
@@ -303,14 +303,14 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
           </label>
 
           {linkError && (
-            <p className="rounded-[8px] border border-destructive/30 bg-destructive/10 px-3 py-2 type-callout text-primary" role="alert">
+            <p className="rounded-[9px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12px] text-primary" role="alert">
               {linkError}
             </p>
           )}
 
           {phase.source === 'spotify' && !spotifySignedIn && <SpotifyGate status={spotify} />}
           {phase.source === 'youtube' && !signedIn && (
-            <p className="rounded-[8px] border border-white/[0.08] bg-white/[0.035] px-3 py-2.5 type-callout text-secondary">
+            <p className="rounded-[9px] border border-hairline bg-white/[0.025] px-3 py-2.5 text-[12px] leading-[17px] text-secondary">
               Sign in to YouTube Music in this browser first, then come back.
             </p>
           )}
@@ -349,7 +349,7 @@ function SpotifyGate({ status }: { status: SpotifyAuthStatus }) {
   }
   if (status.state === 'unavailable') {
     return (
-      <p className="rounded-[8px] border border-white/[0.08] bg-white/[0.035] px-3 py-2.5 type-callout text-secondary">
+      <p className="rounded-[9px] border border-hairline bg-white/[0.025] px-3 py-2.5 text-[12px] leading-[17px] text-secondary">
         Spotify imports need the MusoPhone browser extension. Install it from the Extension page, then try again.
       </p>
     );
@@ -376,7 +376,7 @@ function SpotifyGate({ status }: { status: SpotifyAuthStatus }) {
       {action && (
         <button
           type="button"
-          className="press flex-none rounded-[6px] bg-[#1ed760] px-3 py-1.5 type-callout-emphasized text-[#04120a] disabled:opacity-50"
+          className="flex-none rounded-full bg-white px-3 py-1.5 text-[11.5px] font-semibold text-black disabled:opacity-50"
           disabled={connect.isPending || retry.isPending}
           onClick={action.run}
         >
@@ -406,7 +406,7 @@ function Importing({ progress, source }: { progress: ImportProgress; source: Pla
 
       <div className="mt-5 w-full max-w-[340px]">
         <div
-          className="h-1.5 overflow-hidden rounded-pill bg-white/[0.09]"
+          className="h-1 overflow-hidden rounded-pill bg-white/[0.09]"
           role="progressbar"
           aria-label={stage.title}
           aria-valuemin={0}
@@ -414,7 +414,7 @@ function Importing({ progress, source }: { progress: ImportProgress; source: Pla
           aria-valuenow={progress.total ? progress.done : undefined}
         >
           <div
-            className={`h-full rounded-pill bg-key transition-[width] duration-300 ease-out ${progress.total ? '' : 'w-1/3 animate-pulse'}`}
+            className={`h-full rounded-pill bg-primary transition-[width] duration-300 ease-out ${progress.total ? '' : 'w-1/3 animate-pulse'}`}
             style={progress.total ? { width: `${Math.max(2, percent)}%` } : undefined}
           />
         </div>
@@ -455,7 +455,7 @@ function ImportDone({ result }: { result: ImportResult }) {
             <Artwork src={result.thumbnail} displayWidth={64} radius="10px" />
           </div>
         ) : (
-          <span className="grid size-16 flex-none place-items-center rounded-[10px] border border-white/[0.07] bg-[linear-gradient(145deg,#3a3a3a,#1a1a1a)] text-secondary">
+          <span className="grid size-16 flex-none place-items-center rounded-[9px] border border-hairline bg-white/[0.03] text-tertiary">
             <Music size={25} strokeWidth={1.8} />
           </span>
         )}
@@ -474,7 +474,7 @@ function ImportDone({ result }: { result: ImportResult }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 overflow-hidden rounded-[10px] border border-white/[0.07] bg-white/[0.035]">
+      <div className="grid grid-cols-3 overflow-hidden rounded-[10px] border border-hairline bg-white/[0.025]">
         <Stat label="Total tracks" value={result.total} />
         <Stat label="Matched" value={result.matched} />
         <Stat label="Needs review" value={result.total - result.matched} warn={result.matched < result.total} />
@@ -483,7 +483,7 @@ function ImportDone({ result }: { result: ImportResult }) {
       <p className="type-callout text-secondary">{status.detail}</p>
 
       {(result.partial || result.duplicates > 0) && (
-        <ul className="flex flex-col gap-1 rounded-[10px] border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5 type-callout text-tertiary">
+        <ul className="flex flex-col gap-1 rounded-[10px] border border-hairline bg-white/[0.02] px-3.5 py-2.5 text-[12px] leading-[17px] text-tertiary">
           {result.partial && (
             <li>Spotify stopped answering before the end of the list. Everything read was kept; nothing was substituted.</li>
           )}
@@ -492,7 +492,7 @@ function ImportDone({ result }: { result: ImportResult }) {
       )}
 
       {result.unmatched.length > 0 && (
-        <details className="group rounded-[10px] border border-white/[0.07] bg-white/[0.025]">
+        <details className="group rounded-[10px] border border-hairline bg-white/[0.02]">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 type-callout-emphasized text-secondary hover:text-primary">
             <span className="flex items-center gap-1.5">
               <Radio size={14} />
