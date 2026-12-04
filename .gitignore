@@ -7,6 +7,7 @@ build/
 gradle-app.setting
 !gradle-wrapper.jar
 !gradle-wrapper.properties
+.seedcode
 
 # Local configuration file (SDK path, etc.)
 local.properties
@@ -59,5 +60,9 @@ release/
 !/release/v4/*.md
 !/release/v4/*.json
 !/release/v4/*.txt
+!/release/v4.1/
+/release/v4.1/*
+!/release/v4.1/*.md
+!/release/v4.1/*.txt
 # Build-only JDK used by the release scripts on this machine
 .jdk/

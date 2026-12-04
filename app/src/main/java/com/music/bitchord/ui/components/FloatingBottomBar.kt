@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -54,6 +55,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,13 +70,28 @@ import androidx.compose.foundation.shape.CircleShape
 import com.music.bitchord.ui.theme.accentPalette
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
+import coil3.compose.AsyncImage
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 data class BottomTab(
     val label: String,
     val icon: ImageVector,
-)
+    /**
+     * The signed-in listener's portrait, for the Profile destination.
+     *
+     * v4.1 brought the listener's own page into the bar, and the reference
+     * carries the account's face there rather than a second person glyph — so
+     * the bar ends on the person it belongs to. Drawn instead of [icon], inside
+     * a ring that takes the selection's colour.
+     */
+    val avatarUrl: String? = null,
+    /** The initial shown when there is no portrait, or it has not loaded. */
+    val avatarInitial: String? = null,
+) {
+    /** Whether this destination is the listener's face rather than a glyph. */
+    val hasAvatar: Boolean get() = avatarUrl != null || avatarInitial != null
+}
 
 /**
  * The gap between the pill's glass edge and the tabs inside it.
@@ -437,6 +454,18 @@ private fun BottomBarItem(
         label = "tabTint",
     )
 
+    // The ring around the account's face, moving with the selection like every
+    // other part of the bar. Only the ring is tinted: the portrait keeps its
+    // own colours, which is what makes it read as a person and not a glyph.
+    val avatarRing by animateColorAsState(
+        targetValue = when {
+            selected -> selectedTint ?: MaterialTheme.colorScheme.primary
+            else -> unselectedTint ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.30f)
+        },
+        animationSpec = tween(200),
+        label = "tabAvatarRing",
+    )
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -455,17 +484,53 @@ private fun BottomBarItem(
             .padding(vertical = TAB_VERTICAL_PADDING),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = tab.icon,
-                contentDescription = tab.label,
-                tint = tint,
-                modifier = Modifier
-                    .size(TAB_ICON_SIZE)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    },
-            )
+            if (tab.hasAvatar) {
+                Box(
+                    modifier = Modifier
+                        .size(TAB_ICON_SIZE)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .border(1.5.dp, avatarRing, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (tab.avatarUrl != null) {
+                        AsyncImage(
+                            model = tab.avatarUrl,
+                            contentDescription = tab.label,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                        )
+                    } else {
+                        Text(
+                            text = tab.avatarInitial ?: "M",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.W700,
+                            ),
+                            color = tint,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            } else {
+                Icon(
+                    imageVector = tab.icon,
+                    contentDescription = tab.label,
+                    tint = tint,
+                    modifier = Modifier
+                        .size(TAB_ICON_SIZE)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                )
+            }
         }
         Spacer(Modifier.height(TAB_ICON_LABEL_GAP))
         Text(

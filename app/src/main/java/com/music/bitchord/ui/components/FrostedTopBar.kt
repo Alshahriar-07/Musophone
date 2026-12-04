@@ -14,6 +14,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import com.music.bitchord.ui.icons.SfIcons
 import androidx.compose.material.icons.rounded.Person
@@ -64,6 +66,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -172,6 +175,16 @@ fun FrostedTopBar(
     /** Source sampled by floating top-bar surfaces when liquid glass is off. */
     backButtonHazeState: HazeState? = null,
     trailingTitle: String? = null,
+    /**
+     * The app's mark at the leading end, and the drawer's handle.
+     *
+     * v4.1: root tabs have no back button, so the corner held by one on a
+     * pushed page holds the app's own icon here — the same mark Home's
+     * masthead draws, and the control the reference puts at the head of its
+     * tabs. Drawn only when there is no back button and nothing else filling
+     * the bar; the Search tab's field owns that space.
+     */
+    onBrandClick: (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
     refreshing: Boolean = false,
     // A lambda, not a value: the drag changes every frame, and reading it in
@@ -321,10 +334,32 @@ fun FrostedTopBar(
             // The accessory takes everything from the leading gutter up to the
             // actions, which keep their own width at the trailing end.
             val edge = if (useFloatingChrome) BAR_GUTTER else 4.dp
+            // A root tab owns this corner: there is no page to go back to, so
+            // the app's mark and the drawer take the space. On the Search tab
+            // the field starts after the mark rather than running under it.
+            val showBrandMark = onBack == null && onBrandClick != null
+            if (showBrandMark) {
+                TopBarBrandMark(
+                    onClick = onBrandClick ?: {},
+                    hazeState = backButtonHazeState,
+                    floating = useFloatingChrome,
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = edge),
+                )
+            }
+            val accessoryStart =
+                if (showBrandMark) edge + TOP_CONTROL_SIZE + ACCESSORY_GAP else edge
             Row(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .then(if (accessory != null) Modifier.fillMaxWidth().padding(start = edge) else Modifier)
+                    .then(
+                        if (accessory != null) {
+                            Modifier.fillMaxWidth().padding(start = accessoryStart)
+                        } else {
+                            Modifier
+                        },
+                    )
                     // The page's gutter (the navbar keeps Apple's wider one);
                     // the pill's inset below is internal padding around the
                     // icons, not extra margin.
@@ -346,6 +381,63 @@ fun FrostedTopBar(
         }
         HorizontalDivider(thickness = 0.5.dp, color = dividerColor)
         RefreshPuck(refreshing = refreshing, pullFraction = pullFraction)
+    }
+}
+
+/**
+ * The app's icon at the head of a root tab, on the same surface as the back
+ * button it stands in for.
+ *
+ * It is a square mark rather than a glyph because it is the app's own face:
+ * the launcher icon, the drawer and this corner are meant to be one object. The
+ * glass disc behind it is the back button's exactly, so moving between a tab
+ * and a page does not change the corner's material.
+ */
+@OptIn(ExperimentalHazeMaterialsApi::class)
+@Composable
+private fun TopBarBrandMark(
+    onClick: () -> Unit,
+    hazeState: HazeState?,
+    floating: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.9f else 1f,
+        animationSpec = tween(90),
+        label = "topBarMarkPress",
+    )
+    val markShape = RoundedCornerShape(9.dp)
+    Box(
+        modifier = modifier
+            .size(TOP_CONTROL_SIZE)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .then(
+                if (floating) {
+                    artworkPageSurface(shape = CircleShape, hazeState = hazeState)
+                } else {
+                    Modifier
+                },
+            )
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.musophone_icon),
+            contentDescription = stringResource(R.string.drawer_open),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(TOP_CONTROL_SIZE - 9.dp)
+                .clip(markShape),
+        )
     }
 }
 

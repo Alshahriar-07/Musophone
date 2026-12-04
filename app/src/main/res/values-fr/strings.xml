@@ -1715,4 +1715,17 @@
     <string name="update_checking">Checking…</string>
     <string name="update_check_failed">Couldn’t reach GitHub</string>
     <string name="update_settings_section">Updates</string>
+    <string name="drawer_view_profile">View profile</string>
+    <string name="drawer_not_signed_in">Not signed in</string>
+    <string name="drawer_signed_in">MusoPhone</string>
+    <string name="drawer_sign_in_prompt">Tap to sign in to YouTube Music</string>
+    <string name="drawer_add_account">Add account</string>
+    <string name="drawer_listening_stats">Listening stats</string>
+    <string name="drawer_recents">Recents</string>
+    <string name="drawer_mixes">Your mixes</string>
+    <string name="drawer_listen_together">Listen together</string>
+    <string name="drawer_settings_privacy">Settings and privacy</string>
+    <string name="drawer_invite_friends">Invite friends</string>
+    <string name="drawer_invite_message">I\'m listening with MusoPhone — a hi-res player for YouTube Music. https://musophone.vercel.app</string>
+    <string name="drawer_open">Open menu</string>
 </resources>

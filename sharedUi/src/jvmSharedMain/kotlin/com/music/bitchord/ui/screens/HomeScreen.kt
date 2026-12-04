@@ -13,8 +13,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import com.music.bitchord.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import com.music.bitchord.ui.components.ShelfRow
@@ -44,6 +44,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -79,7 +82,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Storage
 import com.music.bitchord.ui.icons.BitChordIcons
 import com.music.bitchord.ui.icons.MusoIcons
-import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.CARD_ART_PX
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ROW_ART_PX
@@ -184,10 +186,14 @@ fun HomeScreen(
     topPicksLoading: Boolean = false,
     /** The signed-in account's name, for the personal station's "Name's Station". */
     listenerName: String? = null,
-    /** The signed-in account's portrait, shown in the header's profile control. */
-    profileImageUrl: String? = null,
-    /** Opens the new Profile page. Null hides the header's account control. */
-    onProfileClick: (() -> Unit)? = null,
+    /**
+     * Opens the drawer from the masthead's mark. Null leaves the mark inert.
+     *
+     * v4.1: the listener's own page left this corner. Profile is a bottom-bar
+     * destination now, so the mark is the way into the drawer — one place for
+     * the account, the stats and the app's settings.
+     */
+    onBrandClick: (() -> Unit)? = null,
     onTopPickClick: ((TopPick, String) -> Unit)? = null,
     onTopPickLongPress: ((TopPick) -> Unit)? = null,
     /** A Find Your Mood tile, and its name. The shelf is only drawn when this is set. */
@@ -247,8 +253,7 @@ fun HomeScreen(
                         title = title,
                         replayYear = replayYear,
                         listenerName = listenerName,
-                        profileImageUrl = profileImageUrl,
-                        onProfileClick = onProfileClick,
+                        onBrandClick = onBrandClick,
                     )
                 }
             }
@@ -593,18 +598,18 @@ private fun HomeAmbientDepth(modifier: Modifier = Modifier) {
  * Home's editorial masthead: mark at the left, the listener at the right, then
  * a deliberately oversized "Listen now" over a wash of coral light.
  *
- * This replaces the old centred wordmark-and-nothing-else header. The mark
- * stays a mark rather than a banner. The profile control is the app's own
- * profile glyph rather than the account's photograph, so the way into Profile
- * looks the same here as it does in the top bar on every other tab.
+ * This replaces the old centred wordmark-and-nothing-else header. v4.1 puts
+ * the app's own icon in the corner in place of the wide wordmark: there it is
+ * the drawer's handle, and the greeting beneath it carries the identity the
+ * wordmark used to. Nothing sits opposite it — the listener's face is the last
+ * destination in the bottom bar now.
  */
 @Composable
 private fun HomeTitle(
     title: String,
     replayYear: ReplayYearBadge? = null,
     listenerName: String? = null,
-    profileImageUrl: String? = null,
-    onProfileClick: (() -> Unit)? = null,
+    onBrandClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     // v2.6 masthead: one line of chrome — the lockup, the Replay door, the
@@ -614,15 +619,10 @@ private fun HomeTitle(
     // v2.7: the lockup a touch larger and a touch further left than v2.6's
     // 22 dp flush with the page gutter. Only the mark moves: the heading below
     // keeps the gutter it shares with every other page.
-    // v3.1 correction: the masthead was still reading as a chip beside the
-    // avatar. One and a half times the previous 34dp puts the wordmark at the
-    // weight of a title, without changing the avatar opposite it.
-    // [LOGO_ASPECT] fixes the width, so the mark cannot stretch.
-    //
-    // v4.0 gives the greeting the heading's weight and returns the wordmark to a
-    // mark: at 34 dp it sits beside the listener rather than over them, and the
-    // first row of listen-again tiles is on screen before anything is scrolled.
-    val logoHeight = 34.dp
+    // v4.1: the 34 dp wordmark becomes the square app icon at 34 dp. It reads
+    // as the app's mark rather than as a banner, it is the drawer's handle,
+    // and the greeting below keeps the heading weight it was given in v4.0.
+    val markSize = 34.dp
     // Read outside the draw lambda: a draw scope is not a composable scope.
     val accent = MaterialTheme.colorScheme.primary
     Column(
@@ -646,22 +646,11 @@ private fun HomeTitle(
             .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(
-                painter = painterResource(Res.drawable.musophone_logo),
-                contentDescription = "MusoPhone",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .offset(x = (-6).dp)
-                    .height(logoHeight)
-                    .aspectRatio(LOGO_ASPECT)
-                    .widthIn(max = 306.dp),
-            )
+            HomeBrandMark(markSize, onBrandClick)
             Spacer(Modifier.weight(1f))
             if (replayYear != null) {
                 ReplayYearButton(replayYear, height = 20.dp)
-                Spacer(Modifier.width(8.dp))
             }
-            if (onProfileClick != null) HomeProfileControl(listenerName, profileImageUrl, onProfileClick)
         }
 
         Spacer(Modifier.height(14.dp))
@@ -695,63 +684,50 @@ private fun HomeHeadingStyle() = MaterialTheme.typography.displaySmall.copy(
 )
 
 /**
- * The way into Profile at the top of Home: the app's profile glyph on one
- * quiet circular surface. Same shape, same tint and same size as the top
- * bar's control on every other tab.
+ * The app's mark, top-left of Home, and the drawer's handle.
+ *
+ * `icon.png` rather than the wide wordmark: the drawer needs a control at the
+ * corner that a listener already reads as "the app", and a square mark is the
+ * same object from the launcher, the drawer and the top bar of every other
+ * tab. It gives under the finger the way the nav bar's destinations do.
  */
 @Composable
-private fun HomeProfileControl(
-    name: String?,
-    imageUrl: String?,
-    onClick: () -> Unit,
+private fun HomeBrandMark(
+    size: Dp,
+    onClick: (() -> Unit)?,
 ) {
-    // The listener's own portrait when there is one, on a hairline ring; the
-    // profile glyph when there is not. Smaller than v2.5's control so the
-    // masthead is one quiet line rather than a header block.
-    val ring = RoundedCornerShape(percent = 50)
-    Box(
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.92f else 1f,
+        animationSpec = tween(if (pressed) 90 else 180),
+        label = "home-mark-press",
+    )
+    val shape = RoundedCornerShape(9.dp)
+    Image(
+        painter = painterResource(Res.drawable.musophone_icon),
+        contentDescription = "MusoPhone",
+        contentScale = ContentScale.Crop,
         modifier = Modifier
-            .size(34.dp)
-            .clip(ring)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, ring)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        val portrait = imageUrl?.takeIf { it.isNotBlank() }
-        if (portrait != null) {
-            AsyncImage(
-                model = portrait,
-                contentDescription = name?.let { "$it profile" },
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .matchParentSize()
-                    .clip(ring),
-            )
-        } else {
-            Icon(
-                imageVector = MusoIcons.Profile,
-                contentDescription = name?.let { "$it profile" },
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
+            .size(size)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(shape)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            ),
+    )
 }
-
-/**
- * The wordmark's height against the heading's font size.
- *
- * Raised from 1.05 so the lockup reads as the app's masthead rather than a
- * chip beside the avatar. It is still derived from the type scale, so the mark
- * grows with the user's font-size preference and keeps its proportion to
- * "Listen now" beneath it. [LOGO_ASPECT] fixes the width, so raising this
- * height never distorts the supplied artwork.
- */
-private const val LOGO_TO_FONT = 1.45f
-
-/** The supplied full lockup's viewport, 2172 x 724. */
-private const val LOGO_ASPECT = 3f
 
 /**
  * Shared by the home feed, Explore and Library so headings line up across tabs.

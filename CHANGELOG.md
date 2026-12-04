@@ -4,6 +4,60 @@ MusoPhone is an independent Android music player by EAGOX STUDIO TEAM.
 Version numbers are the app's `versionName`; the version code in brackets is the
 one Android compares for updates.
 
+## 4.1 (55) — 4 December 2026
+
+A navigation and shell update. MusoPhone gains a Spotify-style drawer, Profile
+becomes a bottom-bar destination carrying the listener's portrait, and the app's
+own icon replaces the wordmark as the drawer's handle. Playback, the full
+player, lyrics, the queue, downloads, accounts, sources, settings and the
+updater are unchanged.
+
+### Added — the navigation drawer
+
+- Opened from `icon.png` at the top-left of Home's masthead, and from the same
+  mark at the head of every other root tab's top bar. It slides in from the
+  left over the page and both bars, dimming what it covers, and closes on the
+  scrim, on back, or by dragging it back out.
+- Profile card: the listener's portrait and name above "View profile". Signed
+  out, the same card is the sign-in door rather than a dead identity.
+- The signed-in identity and **Add account** as circles beneath the card, both
+  opening the existing channel switcher.
+- Rows for Listening stats (Replay), Recents (History), Your mixes, Downloads,
+  Listen together, Settings and privacy, and Invite friends — an Android share
+  sheet carrying the app's address.
+- Nothing invented to fill the column: there is no messaging, social feed or
+  update inbox in MusoPhone, so the drawer links only to pages that exist.
+- Thirteen new string resources (the drawer's labels). Every locale file carries
+  them so nothing falls back mid-screen; the values are English until they are
+  translated, as `profile_open_replay` already is in `values-tr`.
+
+### Changed — bottom navigation
+
+- Five destinations: Home, Explore, Library, Search and Profile.
+- Profile is the listener's own page, drawn as a tab rather than a pushed route,
+  and its glyph is replaced by the account's portrait inside a ring that takes
+  the selection's colour. Signed out it falls back to the listener's initial.
+- The top-right account control is gone from every tab. The account is one tap
+  away in the bar for everybody now, including on release pages that used to
+  keep a second avatar in the corner.
+
+### Changed — Home
+
+- The wide wordmark at the top-left becomes the square app icon, which is the
+  drawer's handle; the greeting beneath it keeps its heading weight.
+- The masthead's profile control is removed, since that destination is the bar's
+  last tab.
+
+### Preserved
+
+- The full player — artwork, lyrics, queue, seek, controls and its motion — is
+  untouched. The mini player keeps its glass bar, transport, gestures and its
+  position above the navigation bar.
+- Playback service, YouTube Music pipeline, playlists, likes, downloads, local /
+  WebDAV / SMB libraries, sources and add-ons, Google sign-in, Spotify import,
+  Discord RPC, scrobbling, Listen Together, casting, Wear OS, Drive backup,
+  listening statistics and the GitHub updater.
+
 ## 4.0 (54) — 3 December 2026
 
 A browse-first redesign of the phone app in the direction of a modern streaming

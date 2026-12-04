@@ -147,6 +147,7 @@ import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.TrackLog
 import com.music.bitchord.data.innertube.InnertubeParser
 import com.music.bitchord.data.model.BrowseType
+import com.music.bitchord.data.model.DetailPage
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.PlaybackSourceType
@@ -281,6 +282,7 @@ import com.music.bitchord.ui.components.BottomTab
 import com.music.bitchord.ui.components.FLOATING_BAR_MAX_WIDTH
 import com.music.bitchord.ui.components.FloatingBottomBar
 import com.music.bitchord.ui.components.MusoAmbientCache
+import com.music.bitchord.ui.components.MusoDrawerHost
 import com.music.bitchord.ui.components.drawMusoAmbient
 import com.music.bitchord.ui.components.rememberAmbientPhase
 import com.music.bitchord.ui.components.GlassNavBar
@@ -303,7 +305,6 @@ import com.music.bitchord.ui.components.ListenBrainzTokenAlert
 import com.music.bitchord.ui.components.MiniPlayer
 import com.music.bitchord.ui.components.QueueActionNotice
 import com.music.bitchord.ui.components.QueueActionNoticeHost
-import com.music.bitchord.ui.components.TopBarAccountButton
 import com.music.bitchord.ui.screens.SegmentedControl
 import com.music.bitchord.ui.components.SearchField
 import com.music.bitchord.sharedui.resources.Res as SharedRes
@@ -765,6 +766,17 @@ private fun BitChordApp(
     var editingPartyServer by remember { mutableStateOf(false) }
     var editingSignatureApi by remember { mutableStateOf(false) }
     var librarySortMenuOpen by remember { mutableStateOf(false) }
+    /**
+     * Whether the navigation drawer is open.
+     *
+     * v4.1: the drawer replaced the account controls that used to live in the
+     * top-right corner and on Home's masthead. It is one surface for the
+     * listener, the identities they can act as, and the pages that are not a
+     * bottom-bar destination — opened from the app's mark at the top-left.
+     */
+    var drawerOpen by rememberSaveable { mutableStateOf(false) }
+    /** One opener for the masthead's mark and the top bar's, so they cannot drift. */
+    val openDrawer: () -> Unit = remember { { drawerOpen = true } }
     var showLyricsSources by remember { mutableStateOf(false) }
     var showAppLanguage by remember { mutableStateOf(false) }
     var showTranslationLanguage by remember { mutableStateOf(false) }
@@ -1461,16 +1473,31 @@ private fun BitChordApp(
     val queueLabel = stringResource(R.string.queue)
     val sharedLinkLabel = stringResource(R.string.shared_link)
     val openedFileLabel = stringResource(R.string.opened_file)
-    // Exactly four destinations, in the order the v2.1 navigation specifies.
-    // Radio is not one of them: its personalised mixes remain reachable from
-    // Library's top bar as [AppRoute.Mixes], and the radio queue itself is
-    // untouched — see [beginRadioQueue] and SongActionsMenu.
-    val tabs = remember(homeLabel, exploreLabel, libraryLabel, searchLabel) {
+    // v4.1: five destinations, in the order the reference navigation uses —
+    // listen, browse, keep, find, and the listener themselves. Profile is the
+    // newcomer: it took the top-right avatar's job and moved into the bar, so
+    // the account is one tap from anywhere rather than two.
+    //
+    // Radio is still not a destination. Its personalised mixes remain reachable
+    // from the drawer and from Library's top bar as [AppRoute.Mixes], and the
+    // radio queue itself is untouched — see [beginRadioQueue] and
+    // SongActionsMenu.
+    val profileInitial = account?.name?.trim()?.firstOrNull()?.uppercaseChar()?.toString()
+    val tabs = remember(
+        homeLabel, exploreLabel, libraryLabel, searchLabel, profileLabel,
+        account?.thumbnailUrl, profileInitial,
+    ) {
         listOf(
             BottomTab(homeLabel, MusoIcons.Home),
             BottomTab(exploreLabel, MusoIcons.Explore),
             BottomTab(libraryLabel, MusoIcons.Library),
             BottomTab(searchLabel, MusoIcons.Search),
+            BottomTab(
+                label = profileLabel,
+                icon = MusoIcons.Profile,
+                avatarUrl = account?.thumbnailUrl?.takeIf { it.isNotBlank() },
+                avatarInitial = profileInitial ?: "M",
+            ),
         )
     }
     // A selected index restored from before v2.1 can name the old Radio slot,
@@ -3758,8 +3785,8 @@ private fun BitChordApp(
                                 topPicks = topPicks,
                                 topPicksLoading = topPicksLoading,
                                 listenerName = account?.name,
-                                profileImageUrl = account?.thumbnailUrl?.takeIf { signedIn },
-                                onProfileClick = { navigator.push(AppRoute.Profile) },
+                                // The masthead's mark is the drawer's handle.
+                                onBrandClick = openDrawer,
                                 // Neither shelf is drawn without its callback.
                                 onTopPickClick = openTopPick.takeUnless { hideTopPicks },
                                 onMoodClick = playMood.takeUnless { hideHomeMoods },
@@ -4007,6 +4034,29 @@ private fun BitChordApp(
                                     )
                                 },
                             )
+                            // v4.1: the listener's own page, as a destination.
+                            // Same screen the avatar used to push as a route;
+                            // it is a tab now, so back from anywhere on it
+                            // returns to the page rather than popping it.
+                            TAB_PROFILE -> ProfileScreen(
+                                account = account,
+                                signedIn = signedIn,
+                                history = historyState,
+                                onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                                onLoadHistory = viewModel::loadHistory,
+                                onOpenHistory = { navigator.push(AppRoute.History) },
+                                onOpenReplay = { navigator.push(AppRoute.Replay) },
+                                onAppSettings = { navigator.push(AppRoute.Settings) },
+                                onAccountSettings = { navigator.push(AppRoute.AccountScrobbling) },
+                                onSwitchAccount = {
+                                    viewModel.loadChannels()
+                                    showAccountSelector = true
+                                },
+                                onSongClick = { song ->
+                                    playRadio(song, QueueSource(profileLabel, PlaybackSourceType.HOME))
+                                },
+                                contentPadding = listPadding,
+                            )
                             else -> LibraryScreen(
                                 signedIn = signedIn,
                                 state = libraryState,
@@ -4128,43 +4178,27 @@ private fun BitChordApp(
                 }
 
                 FrostedTopBar(
-                    title = when (route) {
-                        AppRoute.Spotify -> stringResource(R.string.spotify)
-                        AppRoute.Mixes -> radioLabel
-                        AppRoute.Downloads -> stringResource(R.string.downloads)
-                        AppRoute.Discord -> "Discord"
-                        AppRoute.History -> stringResource(R.string.history)
-                        AppRoute.Profile -> stringResource(R.string.profile_title)
-                        is AppRoute.LibraryShowAll -> route.shelf.title
-                        is AppRoute.ArtistShelf -> route.shelf.title
-                        AppRoute.Moods -> stringResource(R.string.find_your_mood)
-                        AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
-                        AppRoute.Sources -> stringResource(R.string.sources)
-                        AppRoute.ListenTogether -> stringResource(R.string.listen_together)
-                        AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
-                        AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
-                        AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
-                        AppRoute.Equalizer -> stringResource(R.string.equalizer)
-                        AppRoute.Settings -> stringResource(R.string.settings)
-                        is AppRoute.SettingsSection -> stringResource(route.category.title)
-                        is AppRoute.SettingsChoice -> stringResource(route.choice.title)
-                        AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
-                        AppRoute.Replay -> stringResource(R.string.replay)
-                        null -> when {
-                            detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
-                            detail != null -> detail.title
-                            selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
-                            else -> tabs[safeTab].let {
-                                if (it.label == "Play") stringResource(R.string.listen_now) else it.label
-                            }
-                        }
-                    },
+                    title = appBarTitle(
+                        route = route,
+                        detail = detail,
+                        detailShelfTitle = detailActiveShelf?.title,
+                        moodTitle = selectedMoodGenre?.title,
+                        tabLabel = tabs[safeTab].label,
+                    ),
                     // Every page, in either material, uses separated floating
                     // circles over the shared gradient — no full-width pane.
                     transparentBackdrop = true,
                     artworkPageChrome = true,
                     backButtonHazeState = hazeState,
                     trailingTitle = if (detail != null && detailActiveShelf != null) detail.title else null,
+                    // The app's mark at the head of every root tab: the
+                    // drawer. Home is the exception — its masthead already
+                    // draws the mark under this bar, and a second one above it
+                    // would read as two brands on one page.
+                    onBrandClick = openDrawer.takeIf {
+                        route == null && detail == null && selectedMoodGenre == null &&
+                            selectedTab != TAB_HOME
+                    },
                     // Search has no large in-list header to hand the title back to —
                     // the field takes that space — so its bar title is always up.
                     scrolled = {
@@ -4489,11 +4523,10 @@ private fun BitChordApp(
                             // does. Switching accounts and account settings live
                             // *on* that page, one tap further in, so nothing is
                             // lost by pointing this one place.
-                            if (!isReleaseDetail && !homeHeadingVisible) TopBarAccountButton(
-                                account = account,
-                                onClick = { navigator.push(AppRoute.Profile) },
-                                onSwipeProfile = { forward -> viewModel.stepProfile(forward) },
-                            )
+                            // v4.1: no profile control at the right end. The
+                            // listener is the last destination in the bottom
+                            // bar, so the corner is the app's mark and the
+                            // drawer's handle instead.
                         }
                     },
                 )
@@ -4540,6 +4573,9 @@ private fun BitChordApp(
                     // Capture overlay state at tap time, before any navigation handler clears it.
                     if (route != null || detail != null || selectedMoodGenre != null) return
                     if (selectedTab == TAB_SEARCH) return
+                    // Profile has no list of its own to lift, and its scroll is
+                    // internal: a tap on it is a tap on the page, not on a list.
+                    if (selectedTab == TAB_PROFILE) return
                     haptics.play(Haptic.Select)
                     scrollJob?.cancel()
                     scrollJob = scrollScope.launch {
@@ -4595,6 +4631,46 @@ private fun BitChordApp(
                         onActiveTabTap = onActiveTabTap,
                     )
                 }
+
+                // v4.1: the drawer. Drawn over the page and both bars — it is
+                // the account's own surface, so the mini player and the nav bar
+                // dim with everything else — but under the player sheet, which
+                // it can raise. Every row closes it before navigating, so the
+                // destination arrives with the drawer already going away.
+                MusoDrawerHost(
+                    open = drawerOpen,
+                    onDismiss = { drawerOpen = false },
+                    account = account,
+                    signedIn = signedIn,
+                    // Profile is a destination now, so this is the same path a
+                    // tap on the bar's last tab takes — including clearing
+                    // whatever was pushed over the tab.
+                    onViewProfile = { onTabSelected(TAB_PROFILE) },
+                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                    onSwitchAccount = {
+                        viewModel.loadChannels()
+                        showAccountSelector = true
+                    },
+                    onListeningStats = { navigator.push(AppRoute.Replay) },
+                    onRecents = { navigator.push(AppRoute.History) },
+                    onDownloads = { navigator.push(AppRoute.Downloads) },
+                    onMixes = { navigator.push(AppRoute.Mixes) },
+                    onListenTogether = { navigator.push(AppRoute.ListenTogether) },
+                    onSettings = { navigator.push(AppRoute.Settings) },
+                    onInviteFriends = {
+                        // The app's real invite: a share sheet with its address.
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, context.getString(R.string.drawer_invite_message))
+                        }
+                        context.startActivity(
+                            Intent.createChooser(
+                                send,
+                                context.getString(R.string.drawer_invite_friends),
+                            ),
+                        )
+                    },
+                )
             }
 
         }
@@ -6741,10 +6817,57 @@ private object PlayerSheetShape : Shape {
         Outline.Rectangle(Rect(0f, -size.height, size.width, size.height))
 }
 
+/**
+ * What the top bar says about whatever is on screen.
+ *
+ * Lifted out of [BitChordApp] because that composable is large enough to sit
+ * within a few hundred bytes of the JVM's 64 KB method limit, and v4.1's
+ * drawer and fifth destination pushed it over. This `when` is the biggest
+ * inline block that could move out without changing a thing: the same
+ * branches, in the same order, with the same fallbacks.
+ */
+@Composable
+private fun appBarTitle(
+    route: AppRoute?,
+    detail: DetailPage?,
+    detailShelfTitle: String?,
+    moodTitle: String?,
+    tabLabel: String,
+): String = when (route) {
+    AppRoute.Spotify -> stringResource(R.string.spotify)
+    AppRoute.Mixes -> stringResource(R.string.radio)
+    AppRoute.Downloads -> stringResource(R.string.downloads)
+    AppRoute.Discord -> "Discord"
+    AppRoute.History -> stringResource(R.string.history)
+    AppRoute.Profile -> stringResource(R.string.profile_title)
+    is AppRoute.LibraryShowAll -> route.shelf.title
+    is AppRoute.ArtistShelf -> route.shelf.title
+    AppRoute.Moods -> stringResource(R.string.find_your_mood)
+    AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
+    AppRoute.Sources -> stringResource(R.string.sources)
+    AppRoute.ListenTogether -> stringResource(R.string.listen_together)
+    AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
+    AppRoute.DriveBackup -> stringResource(R.string.drive_backup_title)
+    AppRoute.DriveDevices -> stringResource(R.string.drive_devices_title)
+    AppRoute.Equalizer -> stringResource(R.string.equalizer)
+    AppRoute.Settings -> stringResource(R.string.settings)
+    is AppRoute.SettingsSection -> stringResource(route.category.title)
+    is AppRoute.SettingsChoice -> stringResource(route.choice.title)
+    AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
+    AppRoute.Replay -> stringResource(R.string.replay)
+    null -> when {
+        detail != null && detailShelfTitle != null -> detailShelfTitle
+        detail != null -> detail.title
+        moodTitle != null -> moodTitle
+        else -> if (tabLabel == "Play") stringResource(R.string.listen_now) else tabLabel
+    }
+}
+
 private const val TAB_HOME = 0
 private const val TAB_EXPLORE = 1
 private const val TAB_LIBRARY = 2
 private const val TAB_SEARCH = 3
+private const val TAB_PROFILE = 4
 
 /**
  * Smoothly scroll a LazyList back to the top with eased deceleration.

@@ -1,0 +1,7 @@
+# MusoPhone 4.1 (versionCode 55) — release checksums
+# Built 2026-12-04. SHA-256 is over the exact file named below.
+
+3460801fcab2ebe7a37d57891431bf6692289c9da81951d793a6949e923398f0  MusoPhone-4.1.apk                      86093424 bytes  universal (arm64-v8a + armeabi-v7a + x86_64)
+4c48d0bd514d87cd204d17cbe80068b3d50acf5e6d87a6e2c6f8eabb9ad135d2  MusoPhone-4.1-arm64-v8a.apk            48663385 bytes  arm64-v8a
+373b0e1041f22178745d8ea2f803462f0de289ae93a7867071b18b76d2cb7f41  MusoPhone-4.1-armeabi-v7a.apk          41963051 bytes  armeabi-v7a
+ebf0c69a54cf6e2a402346ec71e913ac9d96d15143d8f45198021a5414b19db1  MusoPhone-4.1-x86_64.apk               51144266 bytes  x86_64
