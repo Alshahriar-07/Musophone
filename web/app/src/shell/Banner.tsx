@@ -16,7 +16,7 @@ interface BannerProps {
 export function Banner({ title, detail, action, onDismiss }: BannerProps) {
   return (
     <div
-      className="pointer-events-auto absolute bottom-4 left-4 z-(--z-web-chrome) flex w-[min(430px,calc(100%-2rem))] animate-rise items-center gap-3 rounded-[8px] bg-[#1a1b22]/95 border border-white/[0.08] px-4 py-2.5 shadow-xl backdrop-blur-md max-sm:bottom-3 max-sm:left-3"
+      className="pointer-events-auto absolute bottom-4 left-4 z-(--z-web-chrome) flex w-[min(430px,calc(100%-2rem))] animate-rise items-center gap-3 glass-dialog rounded-[8px] px-4 py-2.5 max-sm:bottom-3 max-sm:left-3"
       role="region"
       aria-label={title}
     >

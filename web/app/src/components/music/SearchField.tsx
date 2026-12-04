@@ -118,7 +118,7 @@ export function SearchField({
         />
         <input
           ref={input}
-          className={`w-full rounded-[6px] bg-[#242424]/90 pl-9.5 pr-8 text-white placeholder:text-[#a0a0a0] border border-white/[0.08] shadow-sm backdrop-blur-md transition-all duration-200 hover:bg-[#2a2a2a] hover:border-white/[0.15] focus:outline-none focus:bg-[#1f1f1f] focus:border-key/60 focus:ring-1 focus:ring-key/40 [&::-webkit-search-cancel-button]:hidden ${
+          className={`glass-field w-full rounded-[6px] pl-9.5 pr-8 text-primary placeholder:text-tertiary border border-white/[0.08] transition-all duration-200 hover:border-white/[0.15] focus:outline-none focus:border-key/60 focus:ring-1 focus:ring-key/40 [&::-webkit-search-cancel-button]:hidden ${
             compact ? 'h-9 text-[13.5px]' : 'h-10 text-[14px]'
           }`}
           type="search"
@@ -164,7 +164,7 @@ export function SearchField({
         {value && !suggestions.isFetching && (
           <button
             type="button"
-            className="absolute right-2.5 grid size-5 place-items-center rounded-full bg-[#383838] text-[#b3b3b3] hover:text-white hover:bg-[#4a4a4a] transition-colors"
+            className="absolute right-2.5 grid size-5 place-items-center rounded-full bg-[#383838] text-secondary hover:text-primary hover:bg-[#4a4a4a] transition-colors"
             aria-label="Clear search"
             onClick={() => {
               setValue('');
@@ -189,23 +189,23 @@ export function SearchField({
           id={listId}
           className={`absolute top-[calc(100%+8px)] left-0 z-(--z-contextual-menus) max-h-[min(500px,65vh)] ${
             compact ? 'w-[min(400px,94vw)]' : 'w-full'
-          } overflow-y-auto rounded-[8px] bg-[#181818]/95 p-1.5 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.85)] border border-white/[0.08] backdrop-blur-xl animate-in fade-in duration-150`}
+          } glass-dialog overflow-y-auto rounded-[8px] p-1.5 animate-in fade-in duration-150`}
           role="listbox"
         >
           {suggestions.isFetching && options.length === 0 && (
-            <li className="flex items-center gap-3 px-3 py-3 text-[13px] text-[#b3b3b3]">
+            <li className="flex items-center gap-3 px-3 py-3 text-[13px] text-secondary">
               <Loader2 size={16} className="animate-spin text-key" />
               <span>Searching YouTube Music…</span>
             </li>
           )}
           {suggestions.isError && options.length === 0 && (
-            <li className="px-3 py-3 text-[13px] text-[#b3b3b3]">
+            <li className="px-3 py-3 text-[13px] text-secondary">
               <p className="text-key font-semibold">Search encountered an issue.</p>
-              <p className="text-[11.5px] text-[#727272] mt-0.5">Press Enter to search anyway.</p>
+              <p className="text-[11.5px] text-tertiary mt-0.5">Press Enter to search anyway.</p>
             </li>
           )}
           {!suggestions.isFetching && !suggestions.isError && options.length === 0 && (
-            <li className="px-3 py-3 text-[13px] text-[#b3b3b3]">
+            <li className="px-3 py-3 text-[13px] text-secondary">
               No matching results for <span className="text-white font-semibold">“{value.trim()}”</span>
             </li>
           )}
@@ -232,10 +232,10 @@ export function SearchField({
               >
                 {option.kind === 'query' ? (
                   <>
-                    <Search size={14} strokeWidth={2.2} className="text-[#727272]" aria-hidden="true" />
+                    <Search size={14} strokeWidth={2.2} className="text-tertiary" aria-hidden="true" />
                     <span className="truncate text-[13.5px]">
                       <span className="font-bold text-white">{option.typed}</span>
-                      <span className="text-[#b3b3b3]">{option.rest}</span>
+                      <span className="text-secondary">{option.rest}</span>
                     </span>
                   </>
                 ) : (
@@ -249,7 +249,7 @@ export function SearchField({
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-[13.5px] font-semibold text-white">{option.item.title}</span>
-                      <span className="truncate text-[12px] text-[#b3b3b3]">
+                      <span className="truncate text-[12px] text-secondary">
                         {option.item.subtitle || kindLabel(option.item.kind)}
                       </span>
                     </div>
@@ -257,7 +257,7 @@ export function SearchField({
                       <TrackMenu
                         track={toTrack(item)}
                         onOpenChange={onMenuOpenChange}
-                        className="grid size-7 place-items-center rounded-full text-[#b3b3b3] opacity-0 transition-opacity group-hover/option:opacity-100 hover:text-white hover:bg-white/10"
+                        className="grid size-7 place-items-center rounded-full text-secondary opacity-0 transition-opacity group-hover/option:opacity-100 hover:text-primary hover:bg-white/10"
                       />
                     )}
                   </>
@@ -272,9 +272,9 @@ export function SearchField({
 }
 
 const optionRow =
-  'group/option cursor-pointer rounded-[6px] transition-colors data-active:bg-[#282828] data-active:text-white select-none';
-const hint = `${optionRow} grid grid-cols-[16px_minmax(0,1fr)] items-center gap-3 px-3 py-2 text-[#b3b3b3] hover:bg-[#282828] hover:text-white`;
-const lockup = `${optionRow} mt-0.5 grid items-center gap-x-3 p-1.5 hover:bg-[#282828]`;
+  'group/option cursor-pointer rounded-[6px] transition-colors data-active:bg-white/[0.08] data-active:text-primary select-none';
+const hint = `${optionRow} grid grid-cols-[16px_minmax(0,1fr)] items-center gap-3 px-3 py-2 text-secondary hover:bg-white/[0.07] hover:text-primary`;
+const lockup = `${optionRow} mt-0.5 grid items-center gap-x-3 p-1.5 hover:bg-white/[0.07]`;
 const lockupCols = 'grid-cols-[42px_minmax(0,1fr)]';
 const lockupMenuCols = 'grid-cols-[42px_minmax(0,1fr)_auto]';
 

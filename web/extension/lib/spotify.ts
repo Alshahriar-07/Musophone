@@ -207,6 +207,16 @@ async function accessToken(): Promise<AccessToken> {
 }
 
 /**
+ * A rate limit or a dropped connection is worth asking again; a refused
+ * token or a retired query hash is not, and those have their own retries.
+ * The page is waiting on this, so the waits stay short.
+ */
+const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
+const RETRY_DELAYS_MS = [500, 1_500, 4_000];
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/**
  * `credentials: 'include'` from the worker did not carry `sp_dc` in testing
  * (Chromium sent the request without it under every SameSite setting), so the
  * cookie goes as an explicit header, as DesktopSpotifyToken sends it: read
@@ -338,25 +348,41 @@ async function clientToken(): Promise<string | null> {
 
 type Json = Record<string, unknown>;
 
-async function gql(operation: Operation, variables: Json, retried = false): Promise<Json> {
+async function gql(operation: Operation, variables: Json, retried = false, attempt = 0): Promise<Json> {
   const bearer = await accessToken();
   const player = await webPlayer();
   const clientTok = await clientToken();
-  const response = await fetch(PATHFINDER, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${bearer.token}`,
-      Accept: 'application/json',
-      'Content-Type': 'application/json;charset=UTF-8',
-      'App-Platform': 'WebPlayer',
-      ...(clientTok && { 'Client-Token': clientTok }),
-    },
-    body: JSON.stringify({
-      variables,
-      operationName: operation,
-      extensions: { persistedQuery: { version: 1, sha256Hash: player.hashes[operation] } },
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(PATHFINDER, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${bearer.token}`,
+        Accept: 'application/json',
+        'Content-Type': 'application/json;charset=UTF-8',
+        'App-Platform': 'WebPlayer',
+        ...(clientTok && { 'Client-Token': clientTok }),
+      },
+      body: JSON.stringify({
+        variables,
+        operationName: operation,
+        extensions: { persistedQuery: { version: 1, sha256Hash: player.hashes[operation] } },
+      }),
+    });
+  } catch (error) {
+    // The network dropped: a page of a long playlist must not end the import.
+    if (attempt < RETRY_DELAYS_MS.length) {
+      await wait(RETRY_DELAYS_MS[attempt]!);
+      return gql(operation, variables, retried, attempt + 1);
+    }
+    throw error;
+  }
+  if (RETRY_STATUSES.has(response.status) && attempt < RETRY_DELAYS_MS.length) {
+    const after = Number(response.headers.get('Retry-After'));
+    const delay = Number.isFinite(after) && after > 0 ? Math.min(after * 1000, 8_000) : RETRY_DELAYS_MS[attempt]!;
+    await wait(delay);
+    return gql(operation, variables, retried, attempt + 1);
+  }
   if (response.status === 401 && !retried) {
     invalidateTokens();
     return gql(operation, variables, true);

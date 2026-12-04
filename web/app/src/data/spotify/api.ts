@@ -34,15 +34,64 @@ export function fetchSpotifyPlaylistInfo(playlistId: string) {
   return bridge().call('spotify.playlist', { playlistId }, { timeoutMs: 30_000 });
 }
 
-/** Every track of a playlist; [onPage] gets the running list after each page, so a long one fills in. */
-export async function fetchSpotifyTracks(playlistId: string, onPage: (soFar: SpotifyTrack[], total: number) => void): Promise<SpotifyTrack[]> {
+/** The most entries Spotify returns in one answer, so a shorter page is the last one. */
+const PAGE = 100;
+/** A runaway loop would be worse than a partial read. */
+const MAX_PAGES = 400;
+
+/** A read that stopped part way, keeping what it had already read. */
+export class SpotifyReadError extends Error {
+  readonly code = 'partial';
+
+  constructor(
+    message: string,
+    /** The songs read before the failure; they are still importable. */
+    readonly partial: SpotifyTrack[],
+    /** The count the playlist itself reports, or 0 while it has not said. */
+    readonly total: number,
+  ) {
+    super(message);
+    this.name = 'SpotifyReadError';
+  }
+}
+
+/**
+ * Every track of a playlist, a page at a time (SpotifyLibrary.kt's paging).
+ * [onPage] gets the running list after each page, so a long one fills in.
+ *
+ * The next request starts after the *entries* this one returned, not after the
+ * parsed songs: a page holding a podcast episode returns fewer songs than
+ * entries, and stepping by the songs would skip every row after it. The loop
+ * ends when Spotify returns nothing, a short page once the reported total is
+ * reached, or the page cap - never after the first page, unless it really is
+ * the whole playlist.
+ */
+export async function fetchSpotifyTracks(
+  playlistId: string,
+  onPage: (soFar: SpotifyTrack[], total: number) => void,
+): Promise<SpotifyTrack[]> {
   const out: SpotifyTrack[] = [];
-  for (let offset = 0; ; ) {
-    const page = await bridge().call('spotify.tracks', { playlistId, offset }, { timeoutMs: 30_000 });
-    out.push(...page.items);
-    offset += page.raw;
-    onPage([...out], page.total);
-    if (page.raw === 0 || offset >= page.total) break;
+  let total = 0;
+  try {
+    for (let pages = 0, offset = 0; pages < MAX_PAGES; pages++) {
+      const page = await bridge().call('spotify.tracks', { playlistId, offset }, { timeoutMs: 30_000 });
+      total = page.total || total;
+      out.push(...page.items);
+      onPage([...out], total);
+      if (page.raw === 0) break;
+      offset += page.raw;
+      // A full page may still have more behind it, even when the count the
+      // playlist reports has already been passed.
+      if (page.raw < PAGE && offset >= total) break;
+    }
+  } catch (error) {
+    // What was read stays: a playlist must not lose its first hundred songs
+    // because the connection failed on its second page.
+    throw new SpotifyReadError(
+      error instanceof Error ? error.message : 'Spotify stopped answering',
+      out,
+      total,
+    );
   }
   return out;
 }

@@ -1,9 +1,14 @@
 import type { SpotifyTrack } from '@musophone/shared/bridge';
 import type { YTMusic } from 'youtubei.js/web';
-import { best } from '@/data/match/trackMatcher';
-import { candidateOf, fetchSpotifyPlaylistInfo, fetchSpotifyTracks } from '@/data/spotify/api';
+import { best, queries } from '@/data/match/trackMatcher';
+import {
+  candidateOf,
+  fetchSpotifyPlaylistInfo,
+  fetchSpotifyTracks,
+  SpotifyReadError,
+} from '@/data/spotify/api';
 import { getSignedInnertube } from '@/playback/youtube/innertube';
-import { createPlaylist, fetchLibraryPlaylists, fetchPlaylist, searchSongs } from './api';
+import { addTracksToPlaylist, createPlaylist, fetchLibraryPlaylists, fetchPlaylist, searchSongs, PlaylistAddError } from './api';
 import { mapPlaylist, mapTrack } from './mappers';
 import {
   parseSpotifyPlaylistUrl,
@@ -43,11 +48,18 @@ export interface ImportResult {
   thumbnail: string | null;
   /** Source tracks considered (matched + unmatched). */
   total: number;
+  /** Distinct matched songs: the playlist's length. */
   matched: number;
+  /** Matched rows dropped because the same song was already in the list. */
+  duplicates: number;
   /** Labels of tracks with no acceptable YouTube Music match. */
   unmatched: string[];
   /** The subset of [unmatched] that the source itself says is unavailable. */
   unavailable: number;
+  /** True when the source could not be read to its end; what was read was kept. */
+  partial: boolean;
+  /** How many songs actually landed in the playlist. */
+  added: number;
   playlistId: string | null;
   duplicate: boolean;
   created: boolean;
@@ -59,8 +71,10 @@ interface SourcePlaylist {
   thumbnail: string | null;
   total: number;
   tracks: Track[];
+  duplicates: number;
   unmatched: string[];
   unavailable: number;
+  partial: boolean;
 }
 
 type Report = (progress: ImportProgress) => void;
@@ -101,13 +115,15 @@ export async function importPlaylist(
     thumbnail: list.thumbnail,
     total: list.total,
     matched: list.tracks.length,
+    duplicates: list.duplicates,
     unmatched: list.unmatched,
     unavailable: list.unavailable,
+    partial: list.partial,
   };
 
   // Nothing playable: make no empty shelf, and say why.
   if (!list.tracks.length) {
-    return { ...base, playlistId: null, duplicate: false, created: false };
+    return { ...base, added: 0, playlistId: null, duplicate: false, created: false };
   }
 
   // A second import of the same list should reopen the first one, not stack
@@ -117,20 +133,36 @@ export async function importPlaylist(
     list.tracks.map((track) => track.videoId),
   );
   if (existing) {
-    return { ...base, playlistId: existing, duplicate: true, created: false };
+    return { ...base, added: 0, playlistId: existing, duplicate: true, created: false };
   }
 
-  report({ stage: 'creating', done: 0, total: 1, text: 'Creating playlist...' });
+  const videoIds = list.tracks.map((track) => track.videoId);
   const description =
     list.description ??
     (source === 'spotify' ? 'Imported from Spotify with MusoPhone' : 'Imported from YouTube with MusoPhone');
-  const playlistId = await createPlaylist(
-    list.name,
-    list.tracks.map((track) => track.videoId),
-    description,
-  );
-  report({ stage: 'creating', done: 1, total: 1, text: 'Playlist created.' });
-  return { ...base, playlistId, duplicate: false, created: true };
+
+  // The playlist is made empty, then filled a batch at a time: a request
+  // carrying a thousand ids is refused, and one refused batch would leave a
+  // long playlist stuck at nothing. Every batch that lands stays, so a
+  // failure part way keeps the songs already added.
+  report({ stage: 'creating', done: 0, total: videoIds.length + 1, text: 'Creating playlist...' });
+  const playlistId = await createPlaylist(list.name, [], description);
+  report({ stage: 'creating', done: 1, total: videoIds.length + 1, text: 'Adding tracks...' });
+  let added = 0;
+  try {
+    added = await addTracksToPlaylist(playlistId, videoIds, (done) =>
+      report({ stage: 'creating', done: done + 1, total: videoIds.length + 1, text: 'Adding tracks...' }),
+    );
+  } catch (error) {
+    added = error instanceof PlaylistAddError ? error.added : 0;
+  }
+  report({
+    stage: 'creating',
+    done: added + 1,
+    total: videoIds.length + 1,
+    text: added < videoIds.length ? 'Playlist saved part way.' : 'Playlist saved.',
+  });
+  return { ...base, added, playlistId, duplicate: false, created: true };
 }
 
 // ---- Spotify ---------------------------------------------------------------------
@@ -139,14 +171,24 @@ async function readSpotify(id: string, report: Report): Promise<SourcePlaylist> 
   const info = await fetchSpotifyPlaylistInfo(id);
   let source: SpotifyTrack[] = [];
   let total = info.total;
+  let partial = false;
 
   report({ stage: 'reading', done: 0, total, text: 'Reading playlist...' });
-  const all = await fetchSpotifyTracks(id, (soFar, pageTotal) => {
-    source = soFar;
-    total = pageTotal || info.total;
-    report({ stage: 'reading', done: soFar.length, total, text: 'Reading playlist...' });
-  });
-  source = all;
+  try {
+    source = await fetchSpotifyTracks(id, (soFar, pageTotal) => {
+      source = soFar;
+      total = pageTotal || info.total;
+      report({ stage: 'reading', done: soFar.length, total, text: 'Reading playlist...' });
+    });
+  } catch (error) {
+    // A read that stopped part way keeps its songs: they are already read and
+    // are matched and added below, so a dropped connection costs the rest of
+    // the list rather than the whole import.
+    partial = true;
+    source = error instanceof SpotifyReadError ? error.partial : source;
+    if (!source.length) throw error;
+    total = Math.max(total, source.length);
+  }
 
   const results: (Track | null)[] = new Array(source.length).fill(null);
   const unmatched: string[] = [];
@@ -174,14 +216,37 @@ async function readSpotify(id: string, report: Report): Promise<SourcePlaylist> 
   };
 
   await Promise.all(Array.from({ length: Math.min(MATCH_PARALLELISM, source.length) }, worker));
+
+  // One song once: two rows that come back with the same video (a track and
+  // its remaster, a single and its album cut) would otherwise add it twice and
+  // count it twice. The first row keeps it, in the source's order.
+  const seen = new Set<string>();
+  const tracks: Track[] = [];
+  let duplicates = 0;
+  for (const track of results) {
+    if (!track) continue;
+    if (seen.has(track.videoId)) {
+      duplicates += 1;
+      continue;
+    }
+    seen.add(track.videoId);
+    tracks.push(track);
+  }
+
+  // Spotify's total counts entries its own API would not return (local files,
+  // removed items). They cannot be matched or named, but leaving them out of
+  // the total would make the summary claim a shorter playlist than the source.
+  const considered = Math.max(total, source.length);
   return {
     name: info.name,
     description: info.description ?? null,
     thumbnail: info.imageUrl,
-    total: source.length,
-    tracks: results.filter((track): track is Track => track !== null),
+    total: considered,
+    tracks,
+    duplicates,
     unmatched,
-    unavailable: 0,
+    unavailable: Math.max(0, considered - source.length),
+    partial,
   };
 }
 
@@ -193,18 +258,32 @@ async function readSpotify(id: string, report: Report): Promise<SourcePlaylist> 
  * credit or runtime disagree, so its answer is the only one kept.
  */
 async function matchStrict(source: SpotifyTrack): Promise<Track | null> {
-  const query = [source.title, source.artist].filter((part) => part.trim()).join(' ');
-  const candidates = await searchSongs(query);
-  const pick = best(
-    candidates.map((candidate) => ({ ...candidateOf(candidate), track: candidate })),
-    {
-      title: source.title,
-      artist: source.artist,
-      durationSec: source.durationMs > 0 ? Math.round(source.durationMs / 1000) : null,
-      album: source.album,
-    },
-  );
-  return pick ? { ...pick.track, thumbnail: pick.track.thumbnail ?? source.imageUrl } : null;
+  const target = {
+    title: source.title,
+    artist: source.artist,
+    durationSec: source.durationMs > 0 ? Math.round(source.durationMs / 1000) : null,
+    album: source.album,
+  };
+  // The title with the credit's first artist, then the title alone, then the
+  // title in another script (queries()): a Spotify credit lists featured
+  // artists that YouTube's title doesn't repeat, and searching the whole
+  // credit then finds nothing at all. Only a candidate [best] accepts is ever
+  // returned, so a wider search can lose a match but never add a wrong song.
+  for (const query of queries(target)) {
+    let candidates: Track[];
+    try {
+      candidates = await searchSongs(query);
+    } catch {
+      continue;
+    }
+    if (!candidates.length) continue;
+    const pick = best(
+      candidates.map((candidate) => ({ ...candidateOf(candidate), track: candidate })),
+      target,
+    );
+    if (pick) return { ...pick.track, thumbnail: pick.track.thumbnail ?? source.imageUrl };
+  }
+  return null;
 }
 
 function labelOf(track: SpotifyTrack): string {
@@ -255,8 +334,10 @@ async function readYouTube(listId: string, report: Report): Promise<SourcePlayli
     thumbnail: header.thumbnail,
     total: read,
     tracks,
+    duplicates: 0,
     unmatched,
     unavailable,
+    partial: false,
   };
 }
 

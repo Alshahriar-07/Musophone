@@ -25,7 +25,7 @@ interface DetailHeaderProps {
 export const detailButton = {
   pill: 'inline-flex h-10 min-w-[140px] items-center justify-center gap-2 rounded-[6px] bg-key px-5 text-[13.5px] font-bold text-white shadow-sm transition-transform hover:scale-102 active:scale-98 disabled:opacity-40',
   circle:
-    'grid size-10 place-items-center rounded-[6px] bg-[#282828] border border-white/[0.08] text-white hover:bg-[#333333] transition-colors disabled:opacity-40',
+    'glass-field grid size-10 place-items-center rounded-[6px] text-primary hover:bg-white/[0.08] transition-colors disabled:opacity-40',
 };
 
 /**

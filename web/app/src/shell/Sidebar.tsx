@@ -66,8 +66,8 @@ function NavItemRow({
         end={item.end}
         className={
           collapsed
-            ? 'relative flex size-11 mx-auto items-center justify-center rounded-[8px] text-[#b3b3b3] transition-colors hover:text-white aria-[current=page]:bg-[#282828] aria-[current=page]:text-white'
-            : 'relative flex h-10 w-full items-center gap-4 rounded-[8px] px-3 text-[14px] font-semibold text-[#b3b3b3] transition-colors hover:text-white hover:bg-[#1a1a1a] aria-[current=page]:text-white aria-[current=page]:bg-[#242424]'
+            ? 'relative flex size-11 mx-auto items-center justify-center rounded-[8px] text-secondary transition-colors hover:text-primary aria-[current=page]:bg-[#282828] aria-[current=page]:text-primary'
+            : 'relative flex h-10 w-full items-center gap-4 rounded-[8px] px-3 text-[14px] font-semibold text-secondary transition-colors hover:text-primary hover:bg-white/[0.06] aria-[current=page]:text-primary aria-[current=page]:bg-white/[0.1]'
         }
         onClick={onNavigate}
         title={collapsed ? item.label : undefined}
@@ -81,7 +81,7 @@ function NavItemRow({
 
       {/* Spotify tooltip in collapsed mode */}
       {collapsed && (
-        <div className="pointer-events-none absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-[100] hidden whitespace-nowrap rounded-[6px] bg-[#282828] px-3 py-1.5 text-[12.5px] font-medium text-white shadow-xl group-hover/nav-item:block max-sm:hidden">
+        <div className="pointer-events-none absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-[100] hidden whitespace-nowrap glass-dialog rounded-[6px] px-3 py-1.5 text-[12.5px] font-medium text-primary group-hover/nav-item:block max-sm:hidden">
           {item.label}
         </div>
       )}
@@ -116,7 +116,7 @@ export function Sidebar() {
         style={{ width: collapsed ? 'var(--web-navigation-collapsed)' : 'var(--web-navigation-width)' }}
       >
         {/* Top Box: Logo & Primary Navigation */}
-        <div className="flex shrink-0 flex-col rounded-[8px] bg-[#121212] border border-white/[0.04] p-3">
+        <div className="glass-card flex shrink-0 flex-col rounded-[8px] p-3">
           {collapsed ? (
             /* Collapsed Header: Whole area is clickable to expand sidebar */
             <div className="relative group/logo-expand mb-3 flex items-center justify-center">
@@ -128,7 +128,7 @@ export function Sidebar() {
                 onClick={toggleCollapsed}
               >
                 <LogoMark size={24} />
-                <span className="absolute inset-0 grid place-items-center rounded-[8px] bg-black/60 opacity-0 group-hover/logo-expand:opacity-100 transition-opacity">
+                <span className="absolute inset-0 grid place-items-center rounded-[8px] bg-black/35 opacity-0 group-hover/logo-expand:opacity-100 transition-opacity">
                   <PanelLeftOpen size={18} className="text-white" />
                 </span>
               </button>
@@ -150,7 +150,7 @@ export function Sidebar() {
               </PrefetchLink>
               <button
                 type="button"
-                className="grid size-8 flex-none place-items-center rounded-full text-[#b3b3b3] transition-colors hover:text-white hover:bg-[#282828] active:scale-90 max-sm:hidden"
+                className="grid size-8 flex-none place-items-center rounded-full text-secondary transition-colors hover:text-primary hover:bg-white/[0.07] active:scale-90 max-sm:hidden"
                 aria-label="Collapse sidebar"
                 aria-expanded={true}
                 title="Collapse sidebar"
@@ -169,9 +169,9 @@ export function Sidebar() {
         </div>
 
         {/* Bottom Box: Your Library, Sections, Playlists */}
-        <div className="flex min-h-0 flex-1 flex-col rounded-[8px] bg-[#121212] border border-white/[0.04] p-2 overflow-hidden">
+        <div className="glass-card flex min-h-0 flex-1 flex-col rounded-[8px] p-2 overflow-hidden">
           {/* Library Header */}
-          <div className="flex items-center justify-between px-2 py-2 text-[#b3b3b3] hover:text-white transition-colors">
+          <div className="flex items-center justify-between px-2 py-2 text-secondary hover:text-primary transition-colors">
             <PrefetchLink
               to="/library/playlists"
               className="flex items-center gap-3 text-[14px] font-bold tracking-tight"
@@ -192,7 +192,7 @@ export function Sidebar() {
 
             {/* Custom Playlists Divider */}
             {!collapsed && (
-              <div className="my-2.5 mx-2 h-px bg-[#282828]" aria-hidden="true" />
+              <div className="my-2.5 mx-2 h-px bg-white/[0.08]" aria-hidden="true" />
             )}
 
             {/* User YouTube Music Playlists */}
@@ -217,7 +217,7 @@ export function Sidebar() {
             {spotifySignedIn && spotifyPlaylists.data && spotifyPlaylists.data.length > 0 && (
               <>
                 {!collapsed && (
-                  <div className="mt-3 mb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-[#727272]">
+                  <div className="mt-3 mb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-tertiary">
                     Spotify Playlists
                   </div>
                 )}
@@ -266,11 +266,11 @@ export function Sidebar() {
               <AccountButton compact={collapsed} />
             </div>
 
-            <div className="flex items-center justify-between px-2 pt-1 text-[#b3b3b3]">
+            <div className="flex items-center justify-between px-2 pt-1 text-secondary">
               {!collapsed && (
                 <div className="flex items-center gap-2">
                   <a
-                    className="inline-flex items-center gap-1 text-[11px] text-[#727272] hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1 text-[11px] text-tertiary hover:text-primary transition-colors"
                     href={config.androidAppUrl}
                     target="_blank"
                     rel="noreferrer"
@@ -283,7 +283,7 @@ export function Sidebar() {
               )}
               <PrefetchNavLink
                 to="/settings"
-                className="grid size-8 place-items-center rounded-full text-[#b3b3b3] hover:text-white hover:bg-[#282828] aria-[current=page]:text-white transition-colors ml-auto"
+                className="grid size-8 place-items-center rounded-full text-secondary hover:text-primary hover:bg-white/[0.07] aria-[current=page]:text-primary transition-colors ml-auto"
                 aria-label="Settings"
                 title="Settings"
                 onClick={close}
@@ -297,7 +297,7 @@ export function Sidebar() {
 
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-[calc(var(--z-modal)-1)] hidden bg-black/70 backdrop-blur-xs max-sm:block"
+          className="fixed inset-0 z-[calc(var(--z-modal)-1)] hidden bg-black/50 backdrop-blur-xs max-sm:block"
           onClick={close}
           aria-hidden="true"
         />

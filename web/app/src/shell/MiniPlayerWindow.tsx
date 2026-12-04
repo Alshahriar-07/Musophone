@@ -72,22 +72,22 @@ export function MiniPlayerWindow() {
       tabIndex={-1}
       role="dialog"
       aria-label="MusoPhone Mini Player"
-      className="fixed z-[10000] select-none flex w-[330px] flex-col overflow-hidden rounded-[14px] bg-[#14151a]/85 p-3 text-white backdrop-blur-2xl shadow-[0_20px_50px_-10px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.2),inset_0_0_0_1px_rgba(255,255,255,0.08)] transition-shadow duration-200"
+      className="glass-material fixed z-[10000] select-none flex w-[330px] flex-col overflow-hidden rounded-[14px] p-3 text-primary transition-shadow duration-200"
       style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
     >
       {/* Top Header Row: Drag indicator, Restore App, Close Mini Player */}
-      <div className="flex items-center justify-between pb-1 text-[#727272]">
+      <div className="flex items-center justify-between pb-1 text-tertiary">
         <div className="flex items-center gap-1.5 cursor-grab active:cursor-grabbing">
           <span className="size-2 rounded-full bg-key" />
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#a4a4a4]">Mini Player</span>
+          <span className="text-[10.5px] font-bold uppercase tracking-wider text-secondary">Mini Player</span>
         </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="grid size-6 place-items-center rounded-full hover:bg-white/10 hover:text-white transition-colors"
+            className="grid size-6 place-items-center rounded-full hover:bg-white/10 hover:text-primary transition-colors"
             title="Restore MusoPhone"
             aria-label="Restore MusoPhone"
             onClick={() => setActive(false)}
@@ -96,7 +96,7 @@ export function MiniPlayerWindow() {
           </button>
           <button
             type="button"
-            className="grid size-6 place-items-center rounded-full hover:bg-white/10 hover:text-white transition-colors"
+            className="grid size-6 place-items-center rounded-full hover:bg-white/10 hover:text-primary transition-colors"
             title="Hide Mini Player (Music keeps playing)"
             aria-label="Hide Mini Player"
             onClick={() => setActive(false)}
@@ -114,14 +114,14 @@ export function MiniPlayerWindow() {
 
         <div className="flex min-w-0 flex-1 flex-col justify-center">
           <span className="truncate text-[13.5px] font-bold text-white">{nowPlaying.title}</span>
-          <span className="truncate text-[11.5px] text-[#b3b3b3]">{nowPlaying.artist}</span>
+          <span className="truncate text-[11.5px] text-secondary">{nowPlaying.artist}</span>
         </div>
 
         {/* Transport buttons */}
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
-            className="grid size-7 place-items-center rounded-full text-[#b3b3b3] hover:text-white hover:bg-white/10 transition-colors"
+            className="grid size-7 place-items-center rounded-full text-secondary hover:text-primary hover:bg-white/10 transition-colors"
             aria-label="Previous track"
             onClick={previous}
           >
@@ -137,7 +137,7 @@ export function MiniPlayerWindow() {
           </button>
           <button
             type="button"
-            className="grid size-7 place-items-center rounded-full text-[#b3b3b3] hover:text-white hover:bg-white/10 transition-colors"
+            className="grid size-7 place-items-center rounded-full text-secondary hover:text-primary hover:bg-white/10 transition-colors"
             aria-label="Next track"
             onClick={next}
           >
@@ -148,7 +148,7 @@ export function MiniPlayerWindow() {
 
       {/* Seek Progress Bar */}
       <div className="flex items-center gap-2 pt-2.5">
-        <span ref={elapsed} className="w-7 text-right text-[10px] tabular-nums text-[#727272]">
+        <span ref={elapsed} className="w-7 text-right text-[10px] tabular-nums text-tertiary">
           0:00
         </span>
         <div
@@ -163,7 +163,7 @@ export function MiniPlayerWindow() {
             />
           </div>
         </div>
-        <span ref={remaining} className="w-7 text-left text-[10px] tabular-nums text-[#727272]">
+        <span ref={remaining} className="w-7 text-left text-[10px] tabular-nums text-tertiary">
           0:00
         </span>
       </div>

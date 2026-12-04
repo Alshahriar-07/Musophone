@@ -26,6 +26,7 @@ import {
   fetchPlaylistOptions,
   fetchSearch,
   fetchSuggestions,
+  removeFromPlaylist,
   setListSaved,
   setTrackLiked,
   type LikeStatus,
@@ -265,6 +266,60 @@ export function useAddToPlaylist() {
     onSettled: (_data, _error, { playlistId }) => {
       void queryClient.invalidateQueries({ queryKey: ['music', 'playlist', playlistId] });
       void queryClient.invalidateQueries({ queryKey: ['music', 'playlist', `VL${playlistId.replace(/^VL/, '')}`] });
+    },
+  });
+}
+
+/** Both spellings of a playlist's cache key, since the page and a menu may name it differently. */
+function playlistKeys(playlistId: string): string[] {
+  const bare = playlistId.replace(/^VL/, '');
+  return [bare, `VL${bare}`];
+}
+
+type PlaylistCache = [string, InfiniteData<PlaylistChunk> | undefined];
+
+/**
+ * Removes rows from a playlist: out of the open page at once, and back if
+ * YouTube refuses. What was removed is written to YouTube Music, so the change
+ * is still there after a refresh, on another device and on the phone.
+ */
+export function useRemoveFromPlaylist(playlistId: string) {
+  return useMutation({
+    mutationFn: (videoIds: string[]) => removeFromPlaylist(playlistId, videoIds),
+    onMutate: (videoIds) => {
+      // One copy per id named: a playlist may hold the same song twice.
+      const left = new Map<string, number>();
+      videoIds.forEach((id) => left.set(id, (left.get(id) ?? 0) + 1));
+      const previous: PlaylistCache[] = playlistKeys(playlistId).map((id) => [
+        id,
+        queryClient.getQueryData<InfiniteData<PlaylistChunk>>(['music', 'playlist', id]),
+      ]);
+      for (const [id, data] of previous) {
+        if (!data) continue;
+        const pages = data.pages.map((chunk) => ({
+          ...chunk,
+          tracks: chunk.tracks.filter((track) => {
+            const n = left.get(track.videoId) ?? 0;
+            if (n === 0) return true;
+            left.set(track.videoId, n - 1);
+            return false;
+          }),
+        }));
+        queryClient.setQueryData<InfiniteData<PlaylistChunk>>(['music', 'playlist', id], { ...data, pages });
+      }
+      return { previous };
+    },
+    onError: (_error, _videoIds, context) => {
+      for (const [id, data] of context?.previous ?? []) {
+        if (data) queryClient.setQueryData<InfiniteData<PlaylistChunk>>(['music', 'playlist', id], data);
+      }
+    },
+    onSettled: () => {
+      for (const id of playlistKeys(playlistId)) {
+        void queryClient.invalidateQueries({ queryKey: ['music', 'playlist', id] });
+      }
+      // The library's rows carry each playlist's track count.
+      void queryClient.invalidateQueries({ queryKey: ['music', 'library'] });
     },
   });
 }

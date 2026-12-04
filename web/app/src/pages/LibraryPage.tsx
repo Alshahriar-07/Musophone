@@ -53,7 +53,16 @@ export default function LibraryPage() {
       </>
     );
   }
-  if (library.isError && !library.data) return <LoadError error={library.error} onRetry={() => void library.refetch()} />;
+  if (library.isError && !library.data)
+    return (
+      <>
+        <PageHeader
+          title={title}
+          trailing={signedIn && section === 'playlists' ? <PlaylistActions /> : undefined}
+        />
+        <LoadError error={library.error} onRetry={() => void library.refetch()} />
+      </>
+    );
   if (!library.data) return <PlainSkeleton />;
 
   const grid = library.data.pages.flatMap((page) => page.data.grid);

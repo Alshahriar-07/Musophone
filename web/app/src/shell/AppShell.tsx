@@ -161,7 +161,7 @@ export function AppShell() {
   }
 
   return (
-    <div className="relative isolate flex h-full h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-[#000000]">
+    <div className="relative isolate flex h-full h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-page">
       {/* Spotify Desktop dark stage backdrop */}
       <div className="app-ambient" aria-hidden="true">
         <span className="app-ambient__light app-ambient__light--one" />
@@ -174,7 +174,7 @@ export function AppShell() {
       {/* Main Desktop Grid: Sidebar + Scrollable View + Persistent Bottom Player Bar */}
       <div className="flex h-[calc(100%-84px)] min-h-0 w-full flex-1 overflow-hidden p-2 gap-2 max-sm:p-0 max-sm:gap-0 max-sm:h-[calc(100%-72px)]">
         <Sidebar />
-        <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[8px] bg-[#121212] shadow-sm max-sm:rounded-none">
+        <div className="glass-sheet relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[8px] max-sm:rounded-none">
           <TopBar />
           <div className="relative min-h-0 flex-1 overflow-hidden">
             <main
@@ -195,7 +195,7 @@ export function AppShell() {
       </div>
 
       {/* Spotify-style persistent bottom playback bar */}
-      <div className="relative z-(--z-web-chrome) h-[84px] w-full shrink-0 bg-[#000000] px-4 max-sm:h-[72px] max-sm:px-2">
+      <div className="relative z-(--z-web-chrome) h-[84px] w-full shrink-0 px-4 max-sm:h-[72px] max-sm:px-2">
         <PlayerBar />
       </div>
       <MiniPlayerWindow />

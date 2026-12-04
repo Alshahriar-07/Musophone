@@ -27,7 +27,7 @@ function SectionCard({ title, children }: { title: string; children: ReactNode }
   return (
     <section className="mb-6">
       <h2 className="mb-3 text-[18px] font-bold text-white tracking-tight">{title}</h2>
-      <div className="rounded-[8px] bg-[#181818] border border-white/[0.04] p-4 text-[#b3b3b3] divide-y divide-white/[0.05]">
+      <div className="glass-card rounded-[8px] p-4 text-secondary divide-y divide-white/[0.05]">
         {children}
       </div>
     </section>
@@ -38,7 +38,7 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0 text-[14px]">
       <span className="font-medium text-white">{label}</span>
-      <div className="text-right text-[#b3b3b3]">{children}</div>
+      <div className="text-right text-secondary">{children}</div>
     </div>
   );
 }
@@ -47,7 +47,7 @@ function CreditItem({ name, description }: { name: string; description: ReactNod
   return (
     <div className="py-3.5 first:pt-0 last:pb-0">
       <span className="block text-[14.5px] font-bold text-white">{name}</span>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#b3b3b3]">{description}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-secondary">{description}</p>
     </div>
   );
 }
@@ -69,7 +69,7 @@ export default function AboutPage() {
             height={1024}
           />
           <p className="mt-4 text-[20px] font-bold text-white tracking-tight">Play. Listen. Enjoy.</p>
-          <p className="mt-2 text-[14px] leading-relaxed text-[#b3b3b3]">
+          <p className="mt-2 text-[14px] leading-relaxed text-secondary">
             An independent, desktop-grade music experience for the web, Android and your browser — designed and
             developed by <strong className="text-white">Al Shahriar Sowan</strong> at <strong className="text-white">Eagox Studio</strong>.
           </p>
@@ -188,7 +188,7 @@ export default function AboutPage() {
         </InfoRow>
       </SectionCard>
 
-      <footer className="mt-8 border-t border-white/[0.06] pt-5 text-[12px] text-[#727272]">
+      <footer className="mt-8 border-t border-white/[0.06] pt-5 text-[12px] text-tertiary">
         <p>© 2026 Eagox Studio · MusoPhone</p>
         <p className="mt-1">
           Designed & developed by Al Shahriar Sowan ·{' '}

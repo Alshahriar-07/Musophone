@@ -45,7 +45,7 @@ export function applyAppearance(_appearance: Appearance = 'dark', accent: Accent
   root.dataset.accent = accent;
   root.style.colorScheme = 'dark';
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = '#0e0f12';
+  if (themeColor) themeColor.content = '#16181d';
 }
 
 interface AppearanceState {

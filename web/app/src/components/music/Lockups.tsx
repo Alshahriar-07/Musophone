@@ -31,17 +31,17 @@ function SpotifyPlayButton({ item, size = 44 }: { item: MusicItem; size?: number
 function Byline({ item }: { item: MusicItem }) {
   const linked = item.artists.some((a) => a.id);
   if (!linked || item.kind === 'album' || item.kind === 'playlist') {
-    return <span className="line-clamp-2 text-[12px] text-[#b3b3b3]">{item.subtitle}</span>;
+    return <span className="line-clamp-2 text-[12px] text-secondary">{item.subtitle}</span>;
   }
   return (
-    <span className="line-clamp-2 text-[12px] text-[#b3b3b3]">
+    <span className="line-clamp-2 text-[12px] text-secondary">
       {item.artists.map((artist, i) => {
         const href = artistHref(artist.id);
         return (
           <span key={`${artist.name}-${i}`}>
             {i > 0 && ', '}
             {href ? (
-              <PrefetchLink to={href} className="hover:underline hover:text-white transition-colors">
+              <PrefetchLink to={href} className="hover:underline hover:text-primary transition-colors">
                 {artist.name}
               </PrefetchLink>
             ) : (
@@ -66,7 +66,7 @@ export function SquareLockup({ item }: { item: MusicItem }) {
     <div
       tabIndex={0}
       role="button"
-      className="group/card relative flex min-w-0 cursor-pointer flex-col rounded-[8px] bg-[#181818] p-3 transition-colors duration-200 hover:bg-[#282828] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key"
+      className="glass-card group/card relative flex min-w-0 cursor-pointer flex-col rounded-[8px] p-3 transition-colors duration-200 hover:bg-white/[0.05] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key"
       onClick={() => {
         if (playable) playTrack(item);
       }}
@@ -114,7 +114,7 @@ export function CircleLockup({ item }: { item: MusicItem }) {
   const href = hrefFor(item);
   return (
     <div
-      className="group/card relative flex min-w-0 cursor-pointer flex-col rounded-[8px] bg-[#181818] p-3 transition-colors duration-200 hover:bg-[#282828]"
+      className="glass-card group/card relative flex min-w-0 cursor-pointer flex-col rounded-[8px] p-3 transition-colors duration-200 hover:bg-white/[0.05]"
       onClick={() => playTrack(item)}
     >
       <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-full shadow-lg bg-[#282828]">
@@ -129,7 +129,7 @@ export function CircleLockup({ item }: { item: MusicItem }) {
         ) : (
           <span className="truncate text-[14px] font-bold text-white">{item.title}</span>
         )}
-        <span className="text-[12px] text-[#b3b3b3]">Artist</span>
+        <span className="text-[12px] text-secondary">Artist</span>
       </div>
     </div>
   );
@@ -151,7 +151,7 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
     <div
       tabIndex={0}
       role="button"
-      className="group/track group/row flex cursor-pointer select-none items-center gap-3 rounded-[6px] p-2 transition-colors hover:bg-[#282828]"
+      className="group/track group/row flex cursor-pointer select-none items-center gap-3 rounded-[6px] p-2 transition-colors hover:bg-white/[0.07]"
       onClick={handlePlay}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -167,12 +167,12 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
         <div className="type-[600_12.5px/16px] truncate text-white group-hover/track:text-key transition-colors">
           <span>{item.title}</span>
         </div>
-        <span className="truncate text-[12px] text-[#b3b3b3]">{item.subtitle}</span>
+        <span className="truncate text-[12px] text-secondary">{item.subtitle}</span>
       </div>
       <button
         type="button"
         data-track-menu
-        className="opacity-0 group-hover/track:opacity-100 text-[#b3b3b3] hover:text-white p-1"
+        className="opacity-0 group-hover/track:opacity-100 text-secondary hover:text-primary p-1"
         onClick={(e) => {
           e.stopPropagation();
         }}
@@ -190,7 +190,7 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
 export function VideoLockup({ item }: { item: MusicItem }) {
   return (
     <div
-      className="group/card relative flex min-w-0 cursor-pointer flex-col rounded-[8px] bg-[#181818] p-3 transition-colors duration-200 hover:bg-[#282828]"
+      className="glass-card group/card relative flex min-w-0 cursor-pointer flex-col rounded-[8px] p-3 transition-colors duration-200 hover:bg-white/[0.05]"
       onClick={() => playTrack(item)}
     >
       <div className="relative mb-3 aspect-video w-full overflow-hidden rounded-[6px] shadow-lg bg-[#282828]">

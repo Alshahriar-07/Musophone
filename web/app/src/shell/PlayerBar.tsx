@@ -22,7 +22,7 @@ import { useScrubber } from './useScrubber';
 import { fadeForVolume, VolumeControl } from './VolumeControl';
 
 const buttonBase =
-  'grid place-items-center rounded-full text-[#b3b3b3] transition-colors hover:text-white active:scale-95 disabled:opacity-30 disabled:hover:text-[#b3b3b3]';
+  'grid place-items-center rounded-full text-secondary transition-colors hover:text-primary active:scale-95 disabled:opacity-30 disabled:hover:text-secondary';
 const toggleButton = `${buttonBase} size-8 aria-pressed:text-key`;
 const transportButton = `${buttonBase} size-8`;
 
@@ -33,7 +33,7 @@ function SpotifySeekBar() {
   const { bar, elapsed, remaining, dragging, handlers } = useScrubber();
   return (
     <div className="group/scrub flex w-full max-w-[500px] items-center gap-2 max-sm:hidden">
-      <span ref={elapsed} className="w-9 text-right text-[11px] tabular-nums text-[#b3b3b3]">
+      <span ref={elapsed} className="w-9 text-right text-[11px] tabular-nums text-secondary">
         0:00
       </span>
       <div
@@ -42,15 +42,15 @@ function SpotifySeekBar() {
         data-dragging={dragging || undefined}
         {...handlers}
       >
-        <div className="relative h-1 w-full overflow-hidden rounded-full bg-[#4d4d4d] transition-all group-hover/scrub:h-1.5">
+        <div className="relative h-1 w-full overflow-hidden rounded-full bg-quaternary transition-all group-hover/scrub:h-1.5">
           <MixWindowHighlight />
           <div
             ref={bar}
-            className="relative size-full origin-left scale-x-(--progress) rounded-full bg-white group-hover/scrub:bg-key transition-colors [--progress:0]"
+            className="relative size-full origin-left scale-x-(--progress) rounded-full bg-primary group-hover/scrub:bg-key transition-colors [--progress:0]"
           />
         </div>
       </div>
-      <span ref={remaining} className="w-9 text-left text-[11px] tabular-nums text-[#b3b3b3]">
+      <span ref={remaining} className="w-9 text-left text-[11px] tabular-nums text-secondary">
         0:00
       </span>
     </div>
@@ -90,8 +90,8 @@ export function PlayerBar() {
         <Lcd />
         {hasTrack && (
           <div className="flex items-center gap-2 max-md:hidden">
-            <FavoriteButton videoId={videoId} className="grid size-8 place-items-center text-[#b3b3b3] hover:text-white transition-colors" />
-            {track && <TrackMenu track={track} className="grid size-8 place-items-center text-[#b3b3b3] hover:text-white transition-colors" placement="above-start" />}
+            <FavoriteButton videoId={videoId} className="grid size-8 place-items-center text-secondary hover:text-primary transition-colors" />
+            {track && <TrackMenu track={track} className="grid size-8 place-items-center text-secondary hover:text-primary transition-colors" placement="above-start" />}
           </div>
         )}
       </div>
@@ -150,9 +150,9 @@ export function PlayerBar() {
       </div>
 
       {/* Right: Lyrics, Queue, Volume, Fullscreen with comfortable spacing */}
-      <div className="flex min-w-[190px] max-w-[30%] items-center justify-end gap-2.5 text-[#b3b3b3]">
+      <div className="flex min-w-[190px] max-w-[30%] items-center justify-end gap-2.5 text-secondary">
         <button
-          className="grid size-8 place-items-center rounded-full hover:text-white aria-pressed:text-key transition-colors active:scale-95"
+          className="grid size-8 place-items-center rounded-full hover:text-primary aria-pressed:text-key transition-colors active:scale-95"
           aria-label="Lyrics"
           title="Lyrics"
           aria-pressed={sidePanel === 'lyrics'}
@@ -161,7 +161,7 @@ export function PlayerBar() {
           {sidePanel === 'lyrics' ? <LyricsActiveIcon size={18} /> : <LyricsIcon size={18} />}
         </button>
         <button
-          className="grid size-8 place-items-center rounded-full hover:text-white aria-pressed:text-key transition-colors active:scale-95"
+          className="grid size-8 place-items-center rounded-full hover:text-primary aria-pressed:text-key transition-colors active:scale-95"
           aria-label="Up Next"
           title="Up Next"
           aria-pressed={sidePanel === 'up-next'}
@@ -169,9 +169,9 @@ export function PlayerBar() {
         >
           <UpNextIcon size={18} />
         </button>
-        <VolumeControl className="hover:text-white max-sm:hidden" />
+        <VolumeControl className="hover:text-primary max-sm:hidden" />
         <button
-          className="grid size-8 place-items-center rounded-full hover:text-white transition-colors active:scale-95 max-sm:hidden"
+          className="grid size-8 place-items-center rounded-full hover:text-primary transition-colors active:scale-95 max-sm:hidden"
           aria-label="Open full screen player"
           title="Full screen player"
           onClick={() => openFullScreen(true)}

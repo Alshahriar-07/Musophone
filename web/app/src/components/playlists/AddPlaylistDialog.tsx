@@ -26,7 +26,13 @@ import {
   type PlaylistSource,
 } from '@/data/music/playlistLinks';
 import { useSignedIn } from '@/data/music/queries';
-import { openSpotifySignIn, useSpotifyAuth } from '@/extension/useSpotifyAuth';
+import {
+  openSpotifySignIn,
+  useRefreshSpotifyAuth,
+  useSetSpotifyConnected,
+  useSpotifyAuth,
+  type SpotifyAuthStatus,
+} from '@/extension/useSpotifyAuth';
 import { PlaylistDialogShell } from './PlaylistDialogShell';
 
 interface AddPlaylistDialogProps {
@@ -151,7 +157,6 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
     void run(phase.source, url);
   }
 
-  const source = phase.kind === 'link' ? phase.source : phase.kind === 'importing' || phase.kind === 'failed' ? phase.source : null;
   const locked = phase.kind === 'importing';
 
   return (
@@ -303,9 +308,7 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
             </p>
           )}
 
-          {phase.source === 'spotify' && !spotifySignedIn && (
-            <SpotifyGate state={spotify.state} browserSignedIn={spotifyReady && spotify.auth.browserSignedIn} />
-          )}
+          {phase.source === 'spotify' && !spotifySignedIn && <SpotifyGate status={spotify} />}
           {phase.source === 'youtube' && !signedIn && (
             <p className="rounded-[8px] border border-white/[0.08] bg-white/[0.035] px-3 py-2.5 type-callout text-secondary">
               Sign in to YouTube Music in this browser first, then come back.
@@ -336,38 +339,50 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
   );
 }
 
-function SpotifyGate({
-  state,
-  browserSignedIn,
-}: {
-  state: ReturnType<typeof useSpotifyAuth>['state'];
-  browserSignedIn: boolean;
-}) {
-  if (state === 'checking') {
+/** The extension's Spotify states as the dialog's one action (IntegrationSettings' flow). */
+function SpotifyGate({ status }: { status: SpotifyAuthStatus }) {
+  const connect = useSetSpotifyConnected();
+  const retry = useRefreshSpotifyAuth();
+
+  if (status.state === 'checking') {
     return <p className="type-callout text-secondary">Checking your Spotify session…</p>;
   }
-  if (state === 'unavailable') {
+  if (status.state === 'unavailable') {
     return (
       <p className="rounded-[8px] border border-white/[0.08] bg-white/[0.035] px-3 py-2.5 type-callout text-secondary">
         Spotify imports need the MusoPhone browser extension. Install it from the Extension page, then try again.
       </p>
     );
   }
+
+  const { browserSignedIn, connected, signedIn, problem } = status.auth;
+  const action = !browserSignedIn
+    ? { label: 'Sign In', run: openSpotifySignIn }
+    : !connected
+      ? { label: 'Connect', run: () => connect.mutate(true) }
+      : !signedIn
+        ? { label: 'Retry', run: () => retry.mutate() }
+        : null;
   return (
     <div className="flex items-center gap-3 rounded-[8px] border border-[#1ed760]/25 bg-[#1ed760]/10 px-3 py-2.5">
       <UserRound size={16} className="flex-none text-[#1ed760]" />
-      <p className="min-w-0 flex-1 type-callout text-secondary">
-        {browserSignedIn
-          ? 'Connect this page to your Spotify account to read the playlist.'
-          : 'Sign in to Spotify in this browser, then connect it here.'}
+      <p className="min-w-0 flex-1 type-callout text-secondary" title={problem ?? undefined}>
+        {!browserSignedIn
+          ? 'Sign in to Spotify in this browser, then connect it here.'
+          : !connected
+            ? 'Connect this page to your Spotify account to read the playlist.'
+            : 'Couldn’t read your Spotify account yet. Retry once you’re signed in.'}
       </p>
-      <button
-        type="button"
-        className="press flex-none rounded-[6px] bg-[#1ed760] px-3 py-1.5 type-callout-emphasized text-[#04120a]"
-        onClick={openSpotifySignIn}
-      >
-        Connect
-      </button>
+      {action && (
+        <button
+          type="button"
+          className="press flex-none rounded-[6px] bg-[#1ed760] px-3 py-1.5 type-callout-emphasized text-[#04120a] disabled:opacity-50"
+          disabled={connect.isPending || retry.isPending}
+          onClick={action.run}
+        >
+          {action.label}
+        </button>
+      )}
     </div>
   );
 }
@@ -418,11 +433,19 @@ function Importing({ progress, source }: { progress: ImportProgress; source: Pla
 }
 
 function ImportDone({ result }: { result: ImportResult }) {
+  // Saved, but not every matched song made it into the list.
+  const short = !!result.playlistId && result.added < result.matched;
   const status = !result.playlistId
     ? { label: 'No playable tracks found', tone: 'warn' as const, detail: 'Nothing was created, so no unrelated music was substituted.' }
     : result.duplicate
       ? { label: 'Already in your library', tone: 'quiet' as const, detail: 'A playlist with the same tracks already exists, so the existing one was kept.' }
-      : { label: 'Imported to your library', tone: 'good' as const, detail: 'Matched tracks were added in their original order.' };
+      : short
+        ? {
+            label: 'Saved part way',
+            tone: 'warn' as const,
+            detail: `${result.added} of ${result.matched} matched songs were saved. The playlist keeps what landed; open it to add the rest from a song’s menu.`,
+          }
+        : { label: 'Imported to your library', tone: 'good' as const, detail: 'Matched tracks were added in their original order.' };
 
   return (
     <div className="flex flex-col gap-4">
@@ -454,17 +477,26 @@ function ImportDone({ result }: { result: ImportResult }) {
       <div className="grid grid-cols-3 overflow-hidden rounded-[10px] border border-white/[0.07] bg-white/[0.035]">
         <Stat label="Total tracks" value={result.total} />
         <Stat label="Matched" value={result.matched} />
-        <Stat label="Unmatched" value={result.total - result.matched} warn={result.matched < result.total} />
+        <Stat label="Needs review" value={result.total - result.matched} warn={result.matched < result.total} />
       </div>
 
       <p className="type-callout text-secondary">{status.detail}</p>
+
+      {(result.partial || result.duplicates > 0) && (
+        <ul className="flex flex-col gap-1 rounded-[10px] border border-white/[0.07] bg-white/[0.025] px-3.5 py-2.5 type-callout text-tertiary">
+          {result.partial && (
+            <li>Spotify stopped answering before the end of the list. Everything read was kept; nothing was substituted.</li>
+          )}
+          {result.duplicates > 0 && <li>{result.duplicates} duplicate track{result.duplicates === 1 ? '' : 's'} dropped: each song is added once.</li>}
+        </ul>
+      )}
 
       {result.unmatched.length > 0 && (
         <details className="group rounded-[10px] border border-white/[0.07] bg-white/[0.025]">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 type-callout-emphasized text-secondary hover:text-primary">
             <span className="flex items-center gap-1.5">
               <Radio size={14} />
-              Left out ({result.unmatched.length})
+              Needs review ({result.unmatched.length})
             </span>
             <ChevronLeft size={14} className="-rotate-90 transition-transform group-open:rotate-90" />
           </summary>
@@ -477,7 +509,7 @@ function ImportDone({ result }: { result: ImportResult }) {
           </ul>
           <p className="border-t-[0.5px] border-t-divider px-3.5 py-2 type-caption-2 text-tertiary">
             {result.unavailable > 0 && `${result.unavailable} marked unavailable by the source. `}
-            No substitute was added for these.
+            No substitute was added for these. Search for the right song and add it from its menu if you want it.
           </p>
         </details>
       )}

@@ -108,7 +108,7 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
   };
 
   return (
-    <aside className="rounded-[8px] bg-[#181818] border border-white/[0.06] p-5 lg:sticky lg:top-4" aria-live="polite">
+    <aside className="glass-card rounded-[8px] border border-white/[0.06] p-5 lg:sticky lg:top-4" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[14px] font-bold text-white tracking-tight">Connection Status</h2>
         <span
@@ -117,7 +117,7 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
               ? 'bg-[#1ed760]/10 text-[#1ed760] border-[#1ed760]/20'
               : status.state === 'checking'
                 ? 'bg-[#e5a00d]/10 text-[#e5a00d] border-[#e5a00d]/20 animate-pulse'
-                : 'bg-white/[0.04] text-[#a4a4a4] border-white/[0.06]'
+                : 'bg-white/[0.04] text-secondary border-white/[0.06]'
           }`}
         >
           <span
@@ -132,32 +132,32 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
 
       <dl className="mt-4 flex flex-col gap-2 divide-y divide-white/[0.04]">
         <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="text-[12px] text-[#727272]">Website Host</dt>
-          <dd className="min-w-0 truncate text-right text-[12px] text-[#b3b3b3] font-mono" title={diagnostics.origin || undefined}>
+          <dt className="text-[12px] text-tertiary">Website Host</dt>
+          <dd className="min-w-0 truncate text-right text-[12px] text-secondary font-mono" title={diagnostics.origin || undefined}>
             {diagnostics.origin || 'unknown'}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="text-[12px] text-[#727272]">Browser Family</dt>
-          <dd className="text-[12px] text-[#b3b3b3]">
+          <dt className="text-[12px] text-tertiary">Browser Family</dt>
+          <dd className="text-[12px] text-secondary">
             {diagnostics.browser === 'chromium' ? 'Chromium (Chrome, Edge, Brave)' : diagnostics.browser === 'firefox' ? 'Firefox' : 'Other'}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="text-[12px] text-[#727272]">Extension Runtime</dt>
-          <dd className="text-[12px] text-[#b3b3b3]">
+          <dt className="text-[12px] text-tertiary">Extension Runtime</dt>
+          <dd className="text-[12px] text-secondary">
             {diagnostics.runtimeExposed ? 'Available' : 'Content script relay only'}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="text-[12px] text-[#727272]">Handshake Probes</dt>
-          <dd className="text-[12px] text-[#b3b3b3]">
+          <dt className="text-[12px] text-tertiary">Handshake Probes</dt>
+          <dd className="text-[12px] text-secondary">
             {diagnostics.attempts} probe{diagnostics.attempts === 1 ? '' : 's'} · {diagnostics.elapsedMs} ms
           </dd>
         </div>
         {connected && (
           <div className="flex items-baseline justify-between gap-3 pt-2">
-            <dt className="text-[12px] text-[#727272]">Active Transport</dt>
+            <dt className="text-[12px] text-tertiary">Active Transport</dt>
             <dd className="text-[12px] text-[#1ed760] font-medium">
               {status.extension.bridge.transport === 'external' ? 'Direct (externally_connectable)' : 'Relay (content_script)'}
             </dd>
@@ -165,9 +165,9 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
         )}
         {diagnostics.ids.length > 0 && (
           <div className="pt-2 flex flex-col gap-1.5">
-            <dt className="text-[12px] text-[#727272]">Probed IDs</dt>
+            <dt className="text-[12px] text-tertiary">Probed IDs</dt>
             {diagnostics.ids.map((id) => (
-              <dd key={id} className="break-all rounded-[4px] bg-[#222222] px-2 py-1 font-mono text-[11px] text-[#a4a4a4]">
+              <dd key={id} className="break-all rounded-[4px] bg-white/[0.05] px-2 py-1 font-mono text-[11px] text-secondary">
                 {id}
               </dd>
             ))}
@@ -175,7 +175,7 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
         )}
       </dl>
 
-      <p className="mt-4 text-[12px] text-[#a4a4a4] leading-relaxed">{diagnostics.hint}</p>
+      <p className="mt-4 text-[12px] text-secondary leading-relaxed">{diagnostics.hint}</p>
 
       <button
         className="mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-[6px] bg-white px-4 text-[13px] font-semibold text-black transition-all hover:bg-white/90 active:scale-[0.98] disabled:opacity-50"
@@ -186,7 +186,7 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
         {checking ? 'Checking…' : 'Check again'}
       </button>
 
-      <p className="mt-3 text-[11px] text-[#727272] leading-normal">
+      <p className="mt-3 text-[11px] text-tertiary leading-normal">
         Requires an active handshake challenge response. The extension service worker wakes up automatically upon probing.
       </p>
     </aside>
@@ -237,11 +237,11 @@ export default function ExtensionPage() {
             )}
 
             {/* Hero Card */}
-            <section className="rounded-[8px] bg-[#181818] border border-white/[0.06] flex items-center gap-4 px-5 py-4 shadow-sm">
+            <section className="glass-card rounded-[8px] flex items-center gap-4 px-5 py-4">
               <LogoMark size={44} />
               <div className="min-w-0">
                 <p className="text-[15px] font-bold text-white tracking-tight">MusoPhone Companion Extension</p>
-                <p className="mt-0.5 text-[13px] text-[#a4a4a4] leading-normal">
+                <p className="mt-0.5 text-[13px] text-secondary leading-normal">
                   Connects the web player to YouTube Music, Spotify and Discord across Chrome, Edge, Brave and Firefox.
                 </p>
               </div>
@@ -302,7 +302,7 @@ export default function ExtensionPage() {
                   <ChevronRight size={16} strokeWidth={2.4} className={settingsUi.chevron} />
                 </a>
                 {updating && (
-                  <ol className="mt-3 space-y-2 rounded-[8px] bg-[#181818] border border-white/[0.06] p-4 text-[13px] text-[#a4a4a4]">
+                  <ol className="mt-3 space-y-2 glass-card rounded-[8px] p-4 text-[13px] text-secondary">
                     {forUpdate.updateSteps.map((step, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
                         <span className="grid size-5 flex-none place-items-center rounded-[4px] bg-white/[0.08] text-[11px] font-bold text-white">
@@ -326,7 +326,7 @@ export default function ExtensionPage() {
               {downloads.map(({ browser, title, detail, href, Icon }) => (
                 <div
                   key={browser}
-                  className="rounded-[8px] bg-[#181818] border border-white/[0.06] p-4 transition-all hover:border-white/[0.12]"
+                  className="glass-card rounded-[8px] border border-white/[0.06] p-4 transition-all hover:border-white/[0.12]"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
@@ -342,7 +342,7 @@ export default function ExtensionPage() {
                             </span>
                           )}
                         </div>
-                        <p className="text-[12px] text-[#a4a4a4] truncate mt-0.5">{detail}</p>
+                        <p className="text-[12px] text-secondary truncate mt-0.5">{detail}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-none">
@@ -368,7 +368,7 @@ export default function ExtensionPage() {
                       <h4 className="text-[12px] font-semibold text-white uppercase tracking-wider mb-2.5">
                         Installation Steps
                       </h4>
-                      <ol className="space-y-2 text-[12.5px] text-[#b3b3b3]">
+                      <ol className="space-y-2 text-[12.5px] text-secondary">
                         {selectedDownload.steps.map((step, idx) => (
                           <li key={idx} className="flex items-start gap-2.5">
                             <span className="grid size-5 flex-none place-items-center rounded-[4px] bg-white/[0.08] text-[11px] font-bold text-white">

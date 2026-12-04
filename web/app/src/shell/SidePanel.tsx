@@ -17,7 +17,7 @@ export function SidePanel() {
 
   return (
     <aside
-      className="absolute inset-y-2 right-2 z-(--z-web-chrome) flex w-(--side-panel-width) animate-slide-in flex-col overflow-hidden rounded-[8px] border border-white/[0.08] bg-[#121212]/95 backdrop-blur-2xl shadow-2xl max-sm:inset-x-1 max-sm:inset-y-1 max-sm:w-auto"
+      className="absolute inset-y-2 right-2 z-(--z-web-chrome) flex w-(--side-panel-width) animate-slide-in flex-col overflow-hidden glass-material rounded-[8px] max-sm:inset-x-1 max-sm:inset-y-1 max-sm:w-auto"
       aria-label={panel === 'up-next' ? 'Up Next' : 'Lyrics'}
     >
       {panel === 'up-next' ? (

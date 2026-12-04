@@ -100,7 +100,7 @@ export function VolumeControl({ className = '', iconSize = 20 }: VolumeControlPr
     >
       {/* Floating Popover Slider: Anchored above the volume icon, does NOT shift player bar */}
       <div
-        className={`absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2.5 rounded-[8px] bg-[#1a1b22]/95 px-3 py-2 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.18)] border border-white/[0.08] transition-all duration-200 ease-out origin-bottom ${
+        className={`absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2.5 glass-dialog rounded-[8px] px-3 py-2 transition-all duration-200 ease-out origin-bottom ${
           isOpen
             ? 'pointer-events-auto opacity-100 scale-100 translate-y-0'
             : 'pointer-events-none opacity-0 scale-95 translate-y-1'
@@ -108,7 +108,7 @@ export function VolumeControl({ className = '', iconSize = 20 }: VolumeControlPr
         role="region"
         aria-label="Volume level slider"
       >
-        <span className="w-6 text-right text-[11px] font-semibold tabular-nums text-[#b3b3b3]">
+        <span className="w-6 text-right text-[11px] font-semibold tabular-nums text-secondary">
           {Math.round(level * 100)}%
         </span>
         <input
@@ -131,7 +131,7 @@ export function VolumeControl({ className = '', iconSize = 20 }: VolumeControlPr
       {/* Standalone Volume Speaker Button */}
       <button
         type="button"
-        className={`grid size-8 place-items-center rounded-full text-[#b3b3b3] transition-colors hover:text-white active:scale-95 ${className}`}
+        className={`grid size-8 place-items-center rounded-full text-secondary transition-colors hover:text-primary active:scale-95 ${className}`}
         aria-label={muted ? 'Unmute' : 'Mute'}
         aria-pressed={muted}
         title={muted ? 'Unmute' : 'Volume'}

@@ -37,7 +37,7 @@ function SpotifyHeroGrid({ tracks }: { tracks: Track[] }) {
         <h2 className="text-[22px] font-bold text-white tracking-tight">Jump Back In</h2>
         <PrefetchLink
           to="/library/recent"
-          className="text-[13px] font-bold text-[#b3b3b3] hover:text-white transition-colors"
+          className="text-[13px] font-bold text-secondary hover:text-primary transition-colors"
         >
           Show all
         </PrefetchLink>
@@ -51,7 +51,7 @@ function SpotifyHeroGrid({ tracks }: { tracks: Track[] }) {
               key={track.videoId}
               tabIndex={0}
               role="button"
-              className="group relative flex cursor-pointer select-none items-center gap-3 overflow-hidden rounded-[6px] bg-[#2a2a2a]/60 pr-3 transition-colors hover:bg-[#383838] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key"
+              className="glass-card group relative flex cursor-pointer select-none items-center gap-3 overflow-hidden rounded-[6px] pr-3 transition-colors hover:bg-white/[0.07] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key"
               onClick={() => playList(tracks, idx, { source: RECENT_SOURCE })}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -66,7 +66,7 @@ function SpotifyHeroGrid({ tracks }: { tracks: Track[] }) {
 
               <div className="flex min-w-0 flex-1 flex-col justify-center">
                 <span className="truncate text-[14px] font-bold text-white">{track.title}</span>
-                <span className="truncate text-[12px] text-[#b3b3b3]">{artistName}</span>
+                <span className="truncate text-[12px] text-secondary">{artistName}</span>
               </div>
 
               {/* Spotify hover play button */}
@@ -101,7 +101,7 @@ function ListenTogetherBanner() {
         </span>
         <div className="flex flex-col">
           <span className="text-[16px] font-bold text-white">Listen Together</span>
-          <span className="text-[13px] text-[#b3b3b3]">
+          <span className="text-[13px] text-secondary">
             Sync playback in real-time with friends in a shared listening room.
           </span>
         </div>

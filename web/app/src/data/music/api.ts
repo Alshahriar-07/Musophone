@@ -275,6 +275,75 @@ export async function addToPlaylist(playlistId: string, videoId: string): Promis
   });
 }
 
+/** One edit request carries a batch: a thousand ids in one body are refused. */
+const ADD_BATCH = 50;
+
+/** A fill that stopped part way, keeping the count that did land. */
+export class PlaylistAddError extends Error {
+  readonly code = 'partial';
+
+  constructor(
+    message: string,
+    /** How many songs had been added when the request failed. */
+    readonly added: number,
+  ) {
+    super(message);
+    this.name = 'PlaylistAddError';
+  }
+}
+
+/**
+ * Adds [videoIds] to an empty playlist, a batch at a time, reporting each
+ * batch (YtMusicRepository.addToPlaylist). Returns how many landed; a failed
+ * batch throws [PlaylistAddError] carrying the count already in the list, so a
+ * long import keeps its first hundreds rather than none.
+ */
+export async function addTracksToPlaylist(
+  playlistId: string,
+  videoIds: string[],
+  onProgress?: (added: number, total: number) => void,
+): Promise<number> {
+  let added = 0;
+  try {
+    for (let at = 0; at < videoIds.length; at += ADD_BATCH) {
+      const batch = videoIds.slice(at, at + ADD_BATCH);
+      const yt = await getSignedInnertube();
+      await yt.actions.execute('/browse/edit_playlist', {
+        playlistId: playlistId.replace(/^VL/, ''),
+        actions: batch.map((videoId) => ({
+          action: 'ACTION_ADD_VIDEO',
+          addedVideoId: videoId,
+          dedupeOption: 'DEDUPE_OPTION_SKIP',
+        })),
+        client: 'YTMUSIC',
+      });
+      added += batch.length;
+      onProgress?.(added, videoIds.length);
+    }
+  } catch (error) {
+    throw new PlaylistAddError(
+      error instanceof Error ? error.message : 'YouTube Music refused the batch',
+      added,
+    );
+  }
+  return added;
+}
+
+/**
+ * Takes [videoIds] out of a playlist (YtMusicRepository.removeFromPlaylist). One
+ * request carries them all, as YouTube's own "Remove" does; a video that is in
+ * the list twice loses one copy per entry named here.
+ */
+export async function removeFromPlaylist(playlistId: string, videoIds: string[]): Promise<void> {
+  if (!videoIds.length) return;
+  const yt = await getSignedInnertube();
+  await yt.actions.execute('/browse/edit_playlist', {
+    playlistId: playlistId.replace(/^VL/, ''),
+    actions: videoIds.map((videoId) => ({ action: 'ACTION_REMOVE_VIDEO_BY_VIDEO_ID', removedVideoId: videoId })),
+    client: 'YTMUSIC',
+  });
+}
+
 /**
  * A new private playlist holding [videoIds], as YtMusicRepository.createPlaylist
  * makes one (InnerTube `playlist/create`). Returns its id, without the VL.

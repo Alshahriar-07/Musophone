@@ -1,10 +1,11 @@
-import { ChevronLeft, ChevronRight, ListEnd, ListPlus, ListStart, MoreHorizontal, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ListEnd, ListPlus, ListStart, MoreHorizontal, Star, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Menu, MenuHeader, MenuItem, MenuSeparator, type MenuPlacement } from '@/components/Menu';
 import {
   useAddToPlaylist,
   useLikeStatus,
   usePlaylistOptions,
+  useRemoveFromPlaylist,
   useSetLiked,
   useSignedIn,
 } from '@/data/music/queries';
@@ -76,7 +77,39 @@ function AccountItems({ track, onClose, onPlaylists }: { track: Track; onClose: 
   );
 }
 
-function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void }) {
+/**
+ * "Remove from this playlist": a row taken out of the playlist it is listed
+ * in. The row leaves the page at once, and the removal is written to YouTube
+ * Music, so it is still gone after a refresh.
+ */
+function PlaylistMembership({ videoId, playlistId, onClose }: { videoId: string; playlistId: string; onClose: () => void }) {
+  const remove = useRemoveFromPlaylist(playlistId);
+  return (
+    <>
+      <MenuSeparator />
+      <MenuItem
+        icon={<Trash2 size={15} />}
+        disabled={remove.isPending}
+        onSelect={() => {
+          remove.mutate([videoId]);
+          onClose();
+        }}
+      >
+        Remove from this playlist
+      </MenuItem>
+    </>
+  );
+}
+
+function TrackMenuItems({
+  track,
+  playlistId,
+  onClose,
+}: {
+  track: Track;
+  playlistId?: string;
+  onClose: () => void;
+}) {
   const [view, setView] = useState<'main' | 'playlists'>('main');
   const signedIn = useSignedIn();
   if (view === 'playlists') {
@@ -92,6 +125,9 @@ function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void 
         Add to Queue
       </MenuItem>
       {signedIn && <AccountItems track={track} onClose={onClose} onPlaylists={() => setView('playlists')} />}
+      {signedIn && playlistId && (
+        <PlaylistMembership videoId={track.videoId} playlistId={playlistId} onClose={onClose} />
+      )}
     </>
   );
 }
@@ -104,10 +140,13 @@ export function TrackMenu({
   track,
   className,
   placement,
+  playlistId,
   onOpenChange,
 }: {
   track: Track;
   className?: string;
+  /** The playlist whose page lists this row: it gains "Remove from this playlist". */
+  playlistId?: string;
   /** Where the menu opens from the button; the player's sit at the bottom of the window. */
   placement?: MenuPlacement;
   /** Told when the menu opens and closes; most mounts don't need to know. */
@@ -137,7 +176,7 @@ export function TrackMenu({
       </button>
       {anchor && (
         <Menu anchor={anchor} placement={placement} onClose={close} label={track.title}>
-          <TrackMenuItems track={track} onClose={close} />
+          <TrackMenuItems track={track} playlistId={playlistId} onClose={close} />
         </Menu>
       )}
     </>

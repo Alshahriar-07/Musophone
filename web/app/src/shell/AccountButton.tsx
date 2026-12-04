@@ -21,9 +21,9 @@ const desktopSignIn =
 // The signed-out button: clean Spotify-style rectangular with subtle rounding
 const pill =
   'self-start rounded-[6px] bg-key px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:brightness-110 disabled:opacity-60 transition-transform active:scale-95';
-const avatar = 'inline-grid flex-none place-items-center rounded-[6px] bg-[#242424] object-cover text-[11px] font-bold text-white';
+const avatar = 'glass-field inline-grid flex-none place-items-center rounded-[6px] object-cover text-[11px] font-bold text-primary';
 const compactAccountButton =
-  'grid size-8 place-items-center rounded-[6px] bg-[#242424] text-[#b3b3b3] hover:text-white transition-colors';
+  'glass-field grid size-8 place-items-center rounded-[6px] text-secondary hover:text-primary transition-colors';
 
 function Avatar({ src, name, size }: { src: string | null; name: string; size: number }) {
   return src ? (

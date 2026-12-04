@@ -12,7 +12,11 @@ const mocks = vi.hoisted(() => ({
   spotifyTracks: vi.fn(),
   searchSongs: vi.fn(),
   best: vi.fn((candidates: { track: unknown }[]) => candidates[0] ?? null),
+  queries: vi.fn((target: { title: string; artist?: string }) =>
+    [target.artist ? `${target.title} ${target.artist}` : target.title, target.title].filter(Boolean),
+  ),
   createPlaylist: vi.fn(),
+  addTracks: vi.fn(),
   libraryPlaylists: vi.fn(),
   fetchPlaylist: vi.fn(),
   getPlaylist: vi.fn(),
@@ -34,9 +38,18 @@ vi.mock('@/data/spotify/api', () => ({
   }),
   fetchSpotifyPlaylistInfo: mocks.info,
   fetchSpotifyTracks: mocks.spotifyTracks,
+  SpotifyReadError: class SpotifyReadError extends Error {
+    constructor(
+      message: string,
+      readonly partial: unknown[],
+      readonly total: number,
+    ) {
+      super(message);
+    }
+  },
 }));
 
-vi.mock('@/data/match/trackMatcher', () => ({ best: mocks.best }));
+vi.mock('@/data/match/trackMatcher', () => ({ best: mocks.best, queries: mocks.queries }));
 
 vi.mock('@/playback/youtube/innertube', () => ({
   getSignedInnertube: async () => ({ music: { getPlaylist: mocks.getPlaylist } }),
@@ -44,9 +57,18 @@ vi.mock('@/playback/youtube/innertube', () => ({
 
 vi.mock('./api', () => ({
   createPlaylist: mocks.createPlaylist,
+  addTracksToPlaylist: mocks.addTracks,
   fetchLibraryPlaylists: mocks.libraryPlaylists,
   fetchPlaylist: mocks.fetchPlaylist,
   searchSongs: mocks.searchSongs,
+  PlaylistAddError: class PlaylistAddError extends Error {
+    constructor(
+      message: string,
+      readonly added: number,
+    ) {
+      super(message);
+    }
+  },
 }));
 
 vi.mock('./mappers', () => ({
@@ -60,7 +82,9 @@ vi.mock('./mappers', () => ({
   mapTrack: (item: { track: unknown } | null) => item?.track ?? null,
 }));
 
+import { SpotifyReadError } from '@/data/spotify/api';
 import { importPlaylist } from './playlistImport';
+import { PlaylistAddError } from './api';
 
 const SPOTIFY_ID = '37i9dQZF1DXcBWIGoYBM5M';
 const SPOTIFY_URL = `https://open.spotify.com/playlist/${SPOTIFY_ID}`;
@@ -108,6 +132,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.best.mockImplementation((candidates: { track: unknown }[]) => candidates[0] ?? null);
   mocks.createPlaylist.mockResolvedValue('PLnew');
+  mocks.addTracks.mockImplementation(async (_id: string, ids: string[], report?: (done: number, total: number) => void) => {
+    report?.(ids.length, ids.length);
+    return ids.length;
+  });
   mocks.libraryPlaylists.mockResolvedValue([]);
   mocks.fetchPlaylist.mockResolvedValue({ page: { tracks: [] }, more: null });
   mocks.info.mockResolvedValue({
@@ -142,7 +170,9 @@ describe('importPlaylist', () => {
     const result = await importPlaylist('spotify', SPOTIFY_URL, (progress) => reports.push(progress));
 
     expect(mocks.createPlaylist).toHaveBeenCalledTimes(1);
-    expect(mocks.createPlaylist).toHaveBeenCalledWith('Chill', ['yt-a', 'yt-c'], 'Slow songs');
+    // Made empty, then filled: a long list is refused if it arrives in one request.
+    expect(mocks.createPlaylist).toHaveBeenCalledWith('Chill', [], 'Slow songs');
+    expect(mocks.addTracks).toHaveBeenCalledWith('PLnew', ['yt-a', 'yt-c'], expect.any(Function));
     expect(result).toMatchObject({
       source: 'spotify',
       name: 'Chill',
@@ -150,14 +180,17 @@ describe('importPlaylist', () => {
       thumbnail: 'https://example.com/spotify.jpg',
       total: 3,
       matched: 2,
+      duplicates: 0,
       unmatched: ['Missing — Artist'],
       unavailable: 0,
+      partial: false,
+      added: 2,
       playlistId: 'PLnew',
       duplicate: false,
       created: true,
     });
     expect(reports.some((r) => r.stage === 'matching')).toBe(true);
-    expect(reports.at(-1)).toMatchObject({ stage: 'creating', done: 1, total: 1 });
+    expect(reports.at(-1)).toMatchObject({ stage: 'creating', done: 3, total: 3 });
   });
 
   it('does not create a second playlist when one with the same name exists', async () => {
@@ -194,11 +227,39 @@ describe('importPlaylist', () => {
   });
 
   it('creates nothing when the source has no playable tracks', async () => {
+    mocks.info.mockResolvedValue({
+      name: 'Chill',
+      description: 'Slow songs',
+      owner: 'Someone',
+      imageUrl: null,
+      total: 0,
+    });
     mocks.spotifyTracks.mockResolvedValue([]);
     const result = await importPlaylist('spotify', SPOTIFY_URL, () => {});
 
     expect(mocks.createPlaylist).not.toHaveBeenCalled();
     expect(result).toMatchObject({ playlistId: null, created: false, duplicate: false, total: 0, matched: 0 });
+  });
+
+  it('counts Spotify entries the extension cannot return as unavailable', async () => {
+    const source = [spotifyTrack('a', 'Keep A')];
+    mocks.info.mockResolvedValue({
+      name: 'Chill',
+      description: null,
+      owner: null,
+      imageUrl: null,
+      total: 3,
+    });
+    mocks.spotifyTracks.mockImplementation(async (_id: string, onPage: (all: unknown[], total: number) => void) => {
+      onPage(source, 3);
+      return source;
+    });
+    mocks.searchSongs.mockResolvedValue([ytTrack('yt-a', 'Keep A')]);
+
+    const result = await importPlaylist('spotify', SPOTIFY_URL, () => {});
+
+    expect(result).toMatchObject({ total: 3, matched: 1, unmatched: [], unavailable: 2 });
+    expect(mocks.createPlaylist).toHaveBeenCalledTimes(1);
   });
 
   it('reads a YouTube playlist in order, keeps its description and skips unavailable entries', async () => {
@@ -210,7 +271,8 @@ describe('importPlaylist', () => {
     const result = await importPlaylist('youtube', YOUTUBE_URL, () => {});
 
     expect(mocks.getPlaylist).toHaveBeenCalledWith('VLPLBCF2DAC6FFB574DE');
-    expect(mocks.createPlaylist).toHaveBeenCalledWith('Road Trip', ['yt-1', 'yt-2'], 'Long drives');
+    expect(mocks.createPlaylist).toHaveBeenCalledWith('Road Trip', [], 'Long drives');
+    expect(mocks.addTracks).toHaveBeenCalledWith('PLnew', ['yt-1', 'yt-2'], expect.any(Function));
     expect(result).toMatchObject({
       source: 'youtube',
       name: 'Road Trip',
@@ -241,8 +303,90 @@ describe('importPlaylist', () => {
 
     const result = await importPlaylist('youtube', YOUTUBE_URL, () => {});
 
-    expect(mocks.createPlaylist).toHaveBeenCalledWith('Road Trip', ['yt-1', 'yt-3'], 'Long drives');
+    expect(mocks.addTracks).toHaveBeenCalledWith('PLnew', ['yt-1', 'yt-3'], expect.any(Function));
     expect(result.total).toBe(2);
+  });
+
+  it('adds a song once when two source rows resolve to it', async () => {
+    const source = [spotifyTrack('a', 'Song'), spotifyTrack('b', 'Song (Remastered)')];
+    mocks.spotifyTracks.mockImplementation(async (_id: string, onPage: (all: unknown[], total: number) => void) => {
+      onPage(source, 2);
+      return source;
+    });
+    // The search answers with the same recording for both rows.
+    mocks.searchSongs.mockResolvedValue([ytTrack('yt-same', 'Song')]);
+
+    const result = await importPlaylist('spotify', SPOTIFY_URL, () => {});
+
+    expect(mocks.addTracks).toHaveBeenCalledWith('PLnew', ['yt-same'], expect.any(Function));
+    expect(result).toMatchObject({ matched: 1, duplicates: 1, added: 1, total: 2 });
+  });
+
+  it('searches the title alone when the credited search finds nothing', async () => {
+    const source = [spotifyTrack('a', 'Keep A')];
+    mocks.spotifyTracks.mockImplementation(async (_id: string, onPage: (all: unknown[], total: number) => void) => {
+      onPage(source, 1);
+      return source;
+    });
+    // Spotify's credit lists an artist YouTube's title doesn't repeat.
+    mocks.searchSongs.mockImplementation(async (query: string) =>
+      query === 'Keep A' ? [ytTrack('yt-a', 'Keep A')] : [],
+    );
+
+    const result = await importPlaylist('spotify', SPOTIFY_URL, () => {});
+
+    expect(mocks.searchSongs).toHaveBeenCalledWith('Keep A Artist');
+    expect(mocks.searchSongs).toHaveBeenCalledWith('Keep A');
+    expect(result).toMatchObject({ matched: 1, added: 1 });
+  });
+
+  it('keeps the songs it read when Spotify stops part way', async () => {
+    const read = [spotifyTrack('a', 'Keep A')];
+    mocks.info.mockResolvedValue({
+      name: 'Long',
+      description: null,
+      owner: null,
+      imageUrl: null,
+      total: 120,
+    });
+    mocks.spotifyTracks.mockImplementation(async (_id: string, onPage: (all: unknown[], total: number) => void) => {
+      onPage(read, 120);
+      throw new SpotifyReadError('Spotify fetchPlaylist failed (429)', read, 120);
+    });
+    mocks.searchSongs.mockResolvedValue([ytTrack('yt-a', 'Keep A')]);
+
+    const result = await importPlaylist('spotify', SPOTIFY_URL, () => {});
+
+    expect(mocks.addTracks).toHaveBeenCalledWith('PLnew', ['yt-a'], expect.any(Function));
+    expect(result).toMatchObject({
+      partial: true,
+      total: 120,
+      matched: 1,
+      added: 1,
+      playlistId: 'PLnew',
+      created: true,
+    });
+  });
+
+  it('keeps the songs that landed when a batch is refused', async () => {
+    const source = [spotifyTrack('a', 'Keep A'), spotifyTrack('b', 'Keep B')];
+    mocks.info.mockResolvedValue({
+      name: 'Long',
+      description: null,
+      owner: null,
+      imageUrl: null,
+      total: 2,
+    });
+    mocks.spotifyTracks.mockImplementation(async (_id: string, onPage: (all: unknown[], total: number) => void) => {
+      onPage(source, 2);
+      return source;
+    });
+    mocks.searchSongs.mockImplementation(async (query: string) => [ytTrack(query.startsWith('Keep A') ? 'yt-a' : 'yt-b', 'Song')]);
+    mocks.addTracks.mockRejectedValue(new PlaylistAddError('YouTube Music refused the batch', 1));
+
+    const result = await importPlaylist('spotify', SPOTIFY_URL, () => {});
+
+    expect(result).toMatchObject({ playlistId: 'PLnew', created: true, matched: 2, added: 1 });
   });
 
   it('still reports progress while a YouTube playlist is read', async () => {
@@ -253,6 +397,6 @@ describe('importPlaylist', () => {
 
     expect(reports[0]).toMatchObject({ stage: 'reading', done: 0, total: 3 });
     expect(reports.some((r) => r.stage === 'reading' && r.done === 1)).toBe(true);
-    expect(reports.at(-1)).toMatchObject({ stage: 'creating', done: 1 });
+    expect(reports.at(-1)).toMatchObject({ stage: 'creating', done: 2 });
   });
 });

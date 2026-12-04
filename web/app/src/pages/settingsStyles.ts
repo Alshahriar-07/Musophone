@@ -17,11 +17,11 @@ export const settingsUi = {
   /** Two columns of groups on a desktop, one on anything narrower. */
   split: 'grid gap-x-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start',
   column: 'flex min-w-0 flex-col',
-  // Clean Spotify Desktop group: dark card with subtle border and divider
-  group: 'overflow-hidden rounded-[8px] bg-[#181818] border border-white/[0.04]',
+  // A frosted group: the glass card, so the field behind shows through
+  group: 'glass-card overflow-hidden rounded-[8px]',
   sectionHeader:
-    'mx-1 mt-7 mb-2 flex items-center gap-2 text-[14px] font-bold text-white tracking-tight',
-  footer: 'mx-1 mt-2 text-[12px] text-[#727272]',
+    'mx-1 mt-7 mb-2 flex items-center gap-2 text-[14px] font-bold text-primary tracking-tight',
+  footer: 'mx-1 mt-2 text-[12px] text-tertiary',
 
   row,
   /** A row holding a switch, a select or a field: the whole row is its label. */
@@ -45,16 +45,18 @@ export const settingsUi = {
   steps: 'mx-4 mt-2.5 list-decimal ps-[18px] type-body-tall text-secondary [&>li+li]:mt-1',
 
   /** Integration rows: a coloured app-icon square, the name, the state. */
-  integration: `${integration} grid-cols-[24px_minmax(0,1fr)_auto] max-sm:grid-cols-[24px_minmax(0,1fr)] max-sm:gap-y-1`,
+  // On a phone the state moves under the name, as integrationValue expects:
+  // left in the grid's first column it would wrap inside the 24px icon column.
+  integration: `${integration} grid-cols-[24px_minmax(0,1fr)_auto] max-sm:grid-cols-[24px_minmax(0,1fr)] max-sm:gap-y-1 max-sm:[&>*:last-child]:col-start-2 max-sm:[&>*:last-child]:row-start-2 max-sm:[&>*:last-child]:justify-self-start`,
   /** An integration row without the icon square. */
-  integrationPlain: `${integration} grid-cols-[minmax(0,1fr)_auto]`,
+  integrationPlain: `${integration} grid-cols-[minmax(0,1fr)_auto] max-sm:gap-y-1 max-sm:[&>*:last-child]:col-start-2 max-sm:[&>*:last-child]:row-start-2 max-sm:[&>*:last-child]:justify-self-start`,
   integrationIcon: 'grid size-6 place-items-center rounded-[6px] text-white',
   integrationName: 'min-w-0',
   /** Settings: an integration row that opens a page of its own. */
   linkRow: 'w-full cursor-pointer text-start hover:bg-quaternary',
   /** A row's own action, after its status (Connect, Disconnect). */
   inlineButton:
-    'press ml-2 rounded-[6px] bg-[#242424] px-3 py-1 text-[12px] font-medium text-primary hover:bg-[#2e2e2e] border border-white/[0.08] disabled:opacity-50',
+    'press ml-2 rounded-[6px] bg-white/[0.06] px-3 py-1 text-[12px] font-medium text-primary hover:bg-white/[0.1] border border-white/[0.08] disabled:opacity-50',
   inlineLink: 'text-key',
 
   switch: [

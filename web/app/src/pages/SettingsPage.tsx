@@ -104,7 +104,7 @@ export default function SettingsPage() {
           <div className="relative px-4 py-[13px]">
             <div className="flex items-center justify-between gap-4">
               <span className="type-title-3 font-semibold text-white">Accent colour</span>
-              <span className="type-body-reduced text-[#b3b3b3]">{activeAccent.name}</span>
+              <span className="type-body-reduced text-secondary">{activeAccent.name}</span>
             </div>
             <div className="mt-3 grid grid-cols-5 gap-2.5 sm:grid-cols-9" role="radiogroup" aria-label="Accent colour">
               {ACCENTS.map((option) => {
