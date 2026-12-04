@@ -19,15 +19,15 @@
       (function () {
         var root = document.documentElement;
         var appearance = 'system';
-        var accent = 'crimson';
-        var accents = ['crimson', 'rose', 'ember', 'amber', 'lime', 'teal', 'blue', 'violet', 'graphite'];
+        var accent = 'violet';
+        var accents = ['violet', 'graphite', 'crimson', 'rose', 'ember', 'amber', 'lime', 'teal', 'blue'];
         try {
           appearance = localStorage.getItem('musophone:appearance') || 'system';
         } catch (error) {}
         try {
-          accent = localStorage.getItem('musophone:accent') || 'crimson';
+          accent = localStorage.getItem('musophone:accent') || 'violet';
         } catch (error) {}
-        if (accents.indexOf(accent) === -1) accent = 'crimson';
+        if (accents.indexOf(accent) === -1) accent = 'violet';
         var dark = appearance === 'dark' || (appearance !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         root.dataset.appearance = dark ? 'dark' : 'light';
         root.dataset.accent = accent;

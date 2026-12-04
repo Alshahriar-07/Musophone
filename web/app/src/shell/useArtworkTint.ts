@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
 
 /**
- * The tint a sleeve gives a surface: the Android v4.2 mini player asks each
- * cover for one colour and paints the bar in a darkened cut of it.
+ * The colours a sleeve gives a surface: a darkened cut for a tinted pane and a
+ * brighter, more saturated cut for the player's ambient glow.
  *
  * Read once per URL and kept, so flipping through a queue does not re-decode
  * artwork that has already been seen and a cover is never sampled twice. The
- * cache holds the answer *including* "no tint", so a sleeve the browser will
- * not let us read does not get retried on every render.
+ * cache holds the answer *including* "no palette", so a sleeve the browser
+ * will not let us read does not get retried on every render.
  */
-const cache = new Map<string, string | null>();
+export interface ArtworkPalette {
+  /** A low-lightness cut that white text clears contrast on. */
+  tint: string;
+  /** A mid-lightness, saturated cut for a soft light behind glass. */
+  glow: string;
+}
+
+const cache = new Map<string, ArtworkPalette | null>();
 const CACHE_ENTRIES = 96;
 
 /** A 24×24 read is enough to find a dominant colour and cheap to decode. */
@@ -33,15 +40,16 @@ function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: n
 }
 
 /**
- * The sleeve's dominant colour, darkened to a surface.
+ * The sleeve's dominant colour, cut two ways.
  *
  * Pixels are weighted towards colour rather than towards whatever is most
  * common: a sleeve that is four-fifths black sky would otherwise tint the bar
- * black. Near-black and blown-out pixels are dropped outright. The result is
- * held at a fixed low lightness so white text clears contrast on every cover,
- * and its saturation is capped so the bar never becomes a neon slab.
+ * black. Near-black and blown-out pixels are dropped outright. The tint is
+ * held at a fixed low lightness so white text clears contrast on every cover;
+ * the glow is kept brighter and its saturation capped so the bar never becomes
+ * a neon slab.
  */
-function sampleTint(image: HTMLImageElement): string | null {
+function samplePalette(image: HTMLImageElement): ArtworkPalette | null {
   const canvas = document.createElement('canvas');
   canvas.width = SAMPLE;
   canvas.height = SAMPLE;
@@ -83,21 +91,26 @@ function sampleTint(image: HTMLImageElement): string | null {
   if (total === 0) return null;
 
   const hsl = rgbToHsl(red / total, green / total, blue / total);
-  const saturation = Math.round(Math.min(Math.max(hsl.s, 18), 52));
-  return `hsl(${Math.round(hsl.h)} ${saturation}% 17%)`;
+  const hue = Math.round(hsl.h);
+  const tintSaturation = Math.round(Math.min(Math.max(hsl.s, 18), 52));
+  const glowSaturation = Math.round(Math.min(Math.max(hsl.s, 52), 82));
+  return {
+    tint: `hsl(${hue} ${tintSaturation}% 17%)`,
+    glow: `hsl(${hue} ${glowSaturation}% 58%)`,
+  };
 }
 
-/** The darkened tint for `url`, or null while it is unknown / unavailable. */
-export function useArtworkTint(url: string | null | undefined): string | null {
-  const [tint, setTint] = useState<string | null>(() => (url ? (cache.get(url) ?? null) : null));
+/** The palette for `url`, or null while it is unknown / unavailable. */
+export function useArtworkPalette(url: string | null | undefined): ArtworkPalette | null {
+  const [palette, setPalette] = useState<ArtworkPalette | null>(() => (url ? (cache.get(url) ?? null) : null));
 
   useEffect(() => {
     if (!url) {
-      setTint(null);
+      setPalette(null);
       return;
     }
     if (cache.has(url)) {
-      setTint(cache.get(url) ?? null);
+      setPalette(cache.get(url) ?? null);
       return;
     }
 
@@ -106,17 +119,17 @@ export function useArtworkTint(url: string | null | undefined): string | null {
     image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.onload = () => {
-      const next = sampleTint(image);
+      const next = samplePalette(image);
       cache.set(url, next);
       if (cache.size > CACHE_ENTRIES) {
         const oldest = cache.keys().next().value;
         if (oldest) cache.delete(oldest);
       }
-      if (!cancelled) setTint(next);
+      if (!cancelled) setPalette(next);
     };
     image.onerror = () => {
       cache.set(url, null);
-      if (!cancelled) setTint(null);
+      if (!cancelled) setPalette(null);
     };
     image.src = url;
 
@@ -125,5 +138,10 @@ export function useArtworkTint(url: string | null | undefined): string | null {
     };
   }, [url]);
 
-  return tint;
+  return palette;
+}
+
+/** The darkened tint for `url`, or null while it is unknown / unavailable. */
+export function useArtworkTint(url: string | null | undefined): string | null {
+  return useArtworkPalette(url)?.tint ?? null;
 }

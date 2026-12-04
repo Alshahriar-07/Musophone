@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  ChevronDown,
   Compass,
   Disc3,
   History,
@@ -16,7 +17,7 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { PrefetchLink, PrefetchNavLink } from '@/components/PrefetchLink';
 import { Artwork } from '@/components/music/Artwork';
 import { LogoMark } from '@/components/icons/LogoMark';
@@ -74,8 +75,8 @@ function NavRow({ item, collapsed, onNavigate, small = false }: { item: NavItem;
         aria-label={item.label}
         className={
           collapsed
-            ? 'relative mx-auto flex size-8 items-center justify-center rounded-[6px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-hover aria-[current=page]:text-primary max-sm:size-10'
-            : `group/row relative flex w-full items-center gap-2.5 rounded-[6px] px-2 text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-hover aria-[current=page]:text-primary ${
+            ? 'relative mx-auto flex size-8 items-center justify-center rounded-[6px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-key-soft aria-[current=page]:text-key max-sm:size-10'
+            : `group/row relative flex w-full items-center gap-2.5 rounded-[6px] px-2 text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-key-soft aria-[current=page]:text-key ${
                 small ? 'h-8 text-[12px] max-sm:h-10' : 'h-8 text-[12.5px] font-medium max-sm:h-10'
               }`
         }
@@ -139,8 +140,8 @@ function PlaylistRow({
         aria-label={label}
         className={
           collapsed
-            ? 'mx-auto flex size-8 items-center justify-center rounded-[6px] transition-colors hover:bg-hover aria-[current=page]:bg-hover max-sm:size-10'
-            : 'group/row flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2 text-[12px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-hover aria-[current=page]:text-primary max-sm:h-10'
+            ? 'mx-auto flex size-8 items-center justify-center rounded-[6px] transition-colors hover:bg-hover aria-[current=page]:bg-key-soft aria-[current=page]:text-key max-sm:size-10'
+            : 'group/row flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2 text-[12px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-key-soft aria-[current=page]:text-key max-sm:h-10'
         }
       >
         <PlaylistArtwork src={art} collapsed={collapsed} />
@@ -170,6 +171,9 @@ export function Sidebar() {
   const spotifySignedIn = useSpotifySignedIn();
   const playlists = useLibraryPlaylists();
   const spotifyPlaylists = useSpotifyPlaylists();
+  // The playlist list is long on real accounts; let it fold away without
+  // taking the library sections with it.
+  const [playlistsOpen, setPlaylistsOpen] = useState(true);
   const close = () => setDrawerOpen(false);
 
   return (

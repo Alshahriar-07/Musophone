@@ -182,20 +182,19 @@ export function AppShell() {
               id="scrollable-page"
               className="absolute inset-0 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]"
             >
-              <div key={pathname} className="animate-page min-h-full pb-10">
+              <div key={pathname} className="animate-page min-h-full pb-[152px]">
                 <Outlet />
               </div>
             </main>
             <SidePanel />
             {banner}
+            {/* The floating player holds its own place over the page foot, so
+                the rail and sheet run the full height of the window behind it. */}
+            <PlayerBar />
           </div>
         </div>
       </div>
 
-      {/* The persistent dock: its own row at the foot, never scrolling. */}
-      <div className="relative z-(--z-web-chrome) h-(--player-bar-height) w-full shrink-0 max-sm:h-16">
-        <PlayerBar />
-      </div>
       <MobileNav />
       <MiniPlayerWindow />
       {desktopBridge ? <DesktopLyricsBridge /> : null}

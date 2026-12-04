@@ -41,13 +41,10 @@
   --app-frame-gap: 0px;
   --web-navigation-width: 236px;
   --web-navigation-collapsed: 64px;
-  --player-bar-height: 72px;
   --appBackgroundImage: none;
   /* The app is edge-to-edge; the shell keeps a small inset. */
   --shell-inset: 8px;
   --body-gutter: clamp(20px, 2.2vw, 36px);
-  --player-pill-height: 80px;
-  --player-bottom-offset: 8px;
   --side-panel-width: clamp(300px, 24vw, 352px);
   --mobile-top-bar-height: 52px;
   --mini-player-height: 56px;
@@ -113,8 +110,8 @@
   --hairline-soft: rgb(255 255 255 / 0.04);
 
   --systemPrimary: rgb(245 245 247 / 0.94);
-  --systemSecondary: rgb(245 245 247 / 0.56);
-  --systemTertiary: rgb(245 245 247 / 0.36);
+  --systemSecondary: rgb(245 245 247 / 0.68);
+  --systemTertiary: rgb(245 245 247 / 0.48);
   --systemQuaternary: rgb(255 255 255 / 0.1);
   --systemQuinary: rgb(255 255 255 / 0.05);
 
@@ -122,13 +119,19 @@
   --systemSecondary-onDark: #f5f5f7a3;
   --systemTertiary-onDark: #f5f5f766;
 
-  /* Accent. Confined to state: selection, focus, progress, the needle. */
-  --accent-light: #c2173a;
-  --accent-dark: #b8b8c4;
+  /* Accent. One violet, confined to state: active navigation, buttons,
+   * focus, progress and the player's glow fallback. */
+  --accent-light: #6d28d9;
+  --accent-dark: #b38cff;
   --keyColor: var(--accent-dark);
   --keyColor-rollover: color-mix(in srgb, var(--keyColor) 84%, #ffffff);
   --keyColor-pressed: color-mix(in srgb, var(--keyColor) 88%, #000000);
   --keyColorBG: var(--keyColor);
+  --accent-soft: color-mix(in srgb, var(--keyColor) 15%, transparent);
+  --accent-softer: color-mix(in srgb, var(--keyColor) 8%, transparent);
+  --accent-line: color-mix(in srgb, var(--keyColor) 38%, transparent);
+  --accent-glow: color-mix(in srgb, var(--keyColor) 62%, transparent);
+  --accent-ink: #160b2b;
   --selectionColor: color-mix(in srgb, var(--keyColor) 32%, transparent);
   --keyColor-focus-color: color-mix(in srgb, var(--keyColor) 62%, transparent);
 
@@ -256,8 +259,8 @@
   --hairline-strong: rgb(0 0 0 / 0.13);
   --hairline-soft: rgb(0 0 0 / 0.04);
   --systemPrimary: rgb(18 18 22 / 0.94);
-  --systemSecondary: rgb(18 18 22 / 0.6);
-  --systemTertiary: rgb(18 18 22 / 0.4);
+  --systemSecondary: rgb(18 18 22 / 0.7);
+  --systemTertiary: rgb(18 18 22 / 0.6);
   --systemQuaternary: rgb(0 0 0 / 0.1);
   --systemQuinary: rgb(0 0 0 / 0.05);
   --systemPrimary-onDark: #f5f5f7ef;
@@ -267,6 +270,11 @@
   --keyColor: var(--accent-light);
   --keyColor-rollover: color-mix(in srgb, var(--keyColor) 86%, #000000);
   --keyColor-pressed: color-mix(in srgb, var(--keyColor) 88%, #000000);
+  --accent-soft: color-mix(in srgb, var(--keyColor) 11%, transparent);
+  --accent-softer: color-mix(in srgb, var(--keyColor) 6%, transparent);
+  --accent-line: color-mix(in srgb, var(--keyColor) 34%, transparent);
+  --accent-glow: color-mix(in srgb, var(--keyColor) 46%, transparent);
+  --accent-ink: #ffffff;
   --action-bg: #131316;
   --action-ink: #f7f7f9;
   --action-bg-hover: #26262b;
@@ -356,7 +364,7 @@
 }
 
 :root[data-accent='violet'] {
-  --accent-light: #6425b5;
+  --accent-light: #6d28d9;
   --accent-dark: #b38cff;
 }
 

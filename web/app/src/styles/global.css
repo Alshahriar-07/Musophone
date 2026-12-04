@@ -234,6 +234,10 @@
   --color-key-pressed: var(--keyColor-pressed);
   --color-key-bg: var(--keyColorBG);
   --color-key-glass: var(--keyGlass);
+  --color-key-soft: var(--accent-soft);
+  --color-key-softer: var(--accent-softer);
+  --color-key-line: var(--accent-line);
+  --color-on-accent: var(--accent-ink);
 
   --color-red: var(--systemRed);
   --color-green: var(--systemGreen);

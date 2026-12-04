@@ -88,7 +88,7 @@ export function Credits({
 }
 
 // As wide as the name, so only the name opens the album.
-const titleClass = 'min-w-0 max-w-full self-start truncate type-[600_13px/17px] tracking-[-0.005em]';
+const titleClass = 'min-w-0 max-w-full self-start truncate type-[600_14px/18px] tracking-[-0.006em]';
 
 /**
  * The now-playing block in the dock: the artwork as the full-screen player's
@@ -109,13 +109,13 @@ export function Lcd() {
 
   if (!nowPlaying) {
     return (
-      <div className="flex min-w-0 items-center gap-2.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-[6px] bg-raised text-tertiary">
-          <LogoMark size={18} />
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="grid size-14 shrink-0 place-items-center rounded-[8px] border border-hairline bg-raised text-tertiary">
+          <LogoMark size={20} />
         </span>
-        <div className="flex min-w-0 flex-col gap-px">
-          <span className="truncate type-[600_12.5px/17px] text-primary">Nothing playing</span>
-          <span className="truncate text-[11.5px]/4 text-tertiary">Pick a song and it appears here.</span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="truncate type-[600_14px/18px] text-primary">Nothing playing</span>
+          <span className="truncate text-[12px]/[16px] text-tertiary">Pick a song and it appears here.</span>
         </div>
       </div>
     );
@@ -124,12 +124,12 @@ export function Lcd() {
   const { videoId, title, artist } = nowPlaying;
   const album = track?.album ?? null;
   return (
-    <div className="group/lcd flex min-w-0 items-center gap-2.5">
+    <div className="group/lcd flex min-w-0 items-center gap-3">
       {/* The artwork opens the full-screen player, with an expand glyph on hover. */}
       <button
         // A music video plays here in small, at 16:9.
-        className={`group/art relative block shrink-0 overflow-hidden rounded-[6px] bg-joe transition-[transform,border-color] duration-200 ${
-          video ? 'h-11 w-[78px] bg-black' : 'size-11'
+        className={`group/art relative block shrink-0 overflow-hidden rounded-[8px] bg-joe transition-[transform,border-color] duration-200 ${
+          video ? 'h-14 w-[100px] bg-black' : 'size-14'
         }`}
         aria-label="Open full screen player"
         onClick={() => openFullScreen(true)}
@@ -137,7 +137,7 @@ export function Lcd() {
         {nowPlaying.artworkUrl && (
           <img
             key={nowPlaying.artworkUrl}
-            src={sizedArtwork(nowPlaying.artworkUrl, 88)}
+            src={sizedArtwork(nowPlaying.artworkUrl, 128)}
             alt=""
             referrerPolicy="no-referrer"
             decoding="async"
@@ -151,7 +151,7 @@ export function Lcd() {
         </span>
       </button>
 
-      <div className="flex min-w-0 flex-col gap-px">
+      <div className="flex min-w-0 flex-col gap-0.5">
         {title ? (
           <div className="flex min-w-0 items-center gap-1.5">
             <PageLink
@@ -176,7 +176,7 @@ export function Lcd() {
         {status === 'error' ? (
           <span className="truncate text-[11.5px]/4 text-key">{error}</span>
         ) : (
-          <span className="truncate text-[11.5px]/4 text-secondary">
+          <span className="truncate text-[12px]/[16px] text-secondary">
             {artist ? (
               <Credits videoId={videoId} line={artist} artists={track?.artists ?? []} />
             ) : status === 'loading' ? (

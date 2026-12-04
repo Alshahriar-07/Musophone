@@ -5,9 +5,10 @@ export type ResolvedAppearance = 'light' | 'dark';
 
 /**
  * The accent palettes Settings offers.
- * Graphite is the default accent color for new installations.
+ * Violet is the default accent color for new installations.
  */
 export const ACCENTS = [
+  { id: 'violet', name: 'Violet', light: '#6d28d9', dark: '#b38cff' },
   { id: 'graphite', name: 'Graphite', light: '#4b4b55', dark: '#b8b8c4' },
   { id: 'crimson', name: 'Crimson', light: '#c2173a', dark: '#ff4d67' },
   { id: 'rose', name: 'Rose', light: '#a81248', dark: '#ff5c8a' },
@@ -16,7 +17,6 @@ export const ACCENTS = [
   { id: 'lime', name: 'Lime', light: '#456b00', dark: '#a8e05f' },
   { id: 'teal', name: 'Teal', light: '#00665f', dark: '#3fd6c4' },
   { id: 'blue', name: 'Blue', light: '#0057b8', dark: '#5aa9ff' },
-  { id: 'violet', name: 'Violet', light: '#6425b5', dark: '#b38cff' },
 ] as const;
 
 export type Accent = (typeof ACCENTS)[number]['id'];
@@ -40,7 +40,7 @@ function readAccent(): Accent {
   } catch {
     /* Storage can be unavailable in private modes; default still works. */
   }
-  return 'graphite';
+  return 'violet';
 }
 
 export function systemAppearance(): ResolvedAppearance {

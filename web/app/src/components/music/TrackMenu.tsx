@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ListEnd, ListPlus, ListStart, MoreHorizontal, Star, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ListEnd, ListPlus, ListStart, Maximize2, MoreHorizontal, Star, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Menu, MenuHeader, MenuItem, MenuSeparator, type MenuPlacement } from '@/components/Menu';
 import {
@@ -105,10 +105,12 @@ function TrackMenuItems({
   track,
   playlistId,
   onClose,
+  onFullScreen,
 }: {
   track: Track;
   playlistId?: string;
   onClose: () => void;
+  onFullScreen?: () => void;
 }) {
   const [view, setView] = useState<'main' | 'playlists'>('main');
   const signedIn = useSignedIn();
@@ -124,6 +126,20 @@ function TrackMenuItems({
       <MenuItem icon={<ListEnd size={15} />} onSelect={() => (onClose(), addToQueue([track]))}>
         Add to Queue
       </MenuItem>
+      {onFullScreen && (
+        <>
+          <MenuSeparator />
+          <MenuItem
+            icon={<Maximize2 size={15} />}
+            onSelect={() => {
+              onClose();
+              onFullScreen();
+            }}
+          >
+            Full screen
+          </MenuItem>
+        </>
+      )}
       {signedIn && <AccountItems track={track} onClose={onClose} onPlaylists={() => setView('playlists')} />}
       {signedIn && playlistId && (
         <PlaylistMembership videoId={track.videoId} playlistId={playlistId} onClose={onClose} />
@@ -142,6 +158,7 @@ export function TrackMenu({
   placement,
   playlistId,
   onOpenChange,
+  onFullScreen,
 }: {
   track: Track;
   className?: string;
@@ -151,6 +168,8 @@ export function TrackMenu({
   placement?: MenuPlacement;
   /** Told when the menu opens and closes; most mounts don't need to know. */
   onOpenChange?: (open: boolean) => void;
+  /** Adds the player's full-screen view to this menu. */
+  onFullScreen?: () => void;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const close = useCallback(() => setAnchor(null), []);
