@@ -164,7 +164,7 @@ export function SearchField({
         {value && !suggestions.isFetching && (
           <button
             type="button"
-            className="absolute right-2 grid size-4.5 place-items-center rounded-[3px] bg-white/[0.09] text-secondary transition-colors hover:bg-white/[0.16] hover:text-primary"
+            className="absolute right-2 grid size-4.5 place-items-center rounded-[3px] bg-raised text-secondary transition-colors hover:bg-hover hover:text-primary"
             aria-label="Clear search"
             onClick={() => {
               setValue('');
@@ -257,7 +257,7 @@ export function SearchField({
                       <TrackMenu
                         track={toTrack(item)}
                         onOpenChange={onMenuOpenChange}
-                        className="grid size-7 place-items-center rounded-full text-secondary opacity-0 transition-opacity group-hover/option:opacity-100 hover:text-primary hover:bg-white/10"
+                        className="grid size-7 place-items-center rounded-full text-secondary opacity-0 transition-opacity group-hover/option:opacity-100 hover:text-primary hover:bg-hover"
                       />
                     )}
                   </>
@@ -272,9 +272,9 @@ export function SearchField({
 }
 
 const optionRow =
-  'group/option cursor-pointer rounded-[7px] transition-colors data-active:bg-white/[0.07] data-active:text-primary select-none';
-const hint = `${optionRow} grid grid-cols-[16px_minmax(0,1fr)] items-center gap-3 px-3 py-2 text-secondary hover:bg-white/[0.06] hover:text-primary`;
-const lockup = `${optionRow} mt-0.5 grid items-center gap-x-3 p-1.5 hover:bg-white/[0.06]`;
+  'group/option cursor-pointer rounded-[7px] transition-colors data-active:bg-hover data-active:text-primary select-none';
+const hint = `${optionRow} grid grid-cols-[16px_minmax(0,1fr)] items-center gap-3 px-3 py-2 text-secondary hover:bg-hover hover:text-primary`;
+const lockup = `${optionRow} mt-0.5 grid items-center gap-x-3 p-1.5 hover:bg-hover`;
 const lockupCols = 'grid-cols-[36px_minmax(0,1fr)]';
 const lockupMenuCols = 'grid-cols-[36px_minmax(0,1fr)_auto]';
 

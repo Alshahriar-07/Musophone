@@ -48,7 +48,7 @@ const link = 'text-inherit hover:underline group-data-current/row:text-primary';
  * a fill on hover, a stronger one for the playing row.
  */
 const row = [
-  'group/row relative grid items-center bg-transparent transition-colors duration-150 hover:bg-white/[0.045] data-unavailable:cursor-default',
+  'group/row relative grid items-center bg-transparent transition-colors duration-150 hover:bg-hover data-unavailable:cursor-default',
   'data-current:bg-[color-mix(in_srgb,var(--keyColor)_10%,transparent)]',
   'before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t-[0.5px] before:border-t-hairline',
   'hover:before:border-t-transparent data-current:before:border-t-transparent [&:hover+&]:before:border-t-transparent [&[data-current]+&]:before:border-t-transparent',
@@ -204,7 +204,7 @@ function Row({ track, variant, position, fallbackArtwork, playlistId, onPlayRow 
           <TrackMenu
             track={track}
             playlistId={playlistId}
-            className="absolute end-2.5 hidden size-7 place-items-center rounded-full text-secondary group-focus-within/row:grid group-hover/row:grid hover:bg-white/[0.08] hover:text-primary data-open:grid"
+            className="absolute end-2.5 hidden size-7 place-items-center rounded-full text-secondary group-focus-within/row:grid group-hover/row:grid hover:bg-hover hover:text-primary data-open:grid"
           />
         )}
       </div>

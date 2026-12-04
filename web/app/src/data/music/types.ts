@@ -103,6 +103,8 @@ export interface AlbumPage extends HeaderInfo {
 export interface PlaylistPage extends HeaderInfo {
   id: string;
   tracks: Track[];
+  /** YouTube says this account owns the list and may edit or delete it. */
+  editable: boolean;
 }
 
 export interface ArtistPage {

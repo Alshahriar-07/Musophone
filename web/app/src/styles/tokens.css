@@ -14,7 +14,7 @@
 :root {
   /* ---- Type ------------------------------------------------------------ */
   --font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'MusoPhone SF Pro Display', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --header-emphasized: 700 32px / 38px var(--font-display);
   --large-title: 400 22px / 28px var(--font-display);
@@ -41,7 +41,7 @@
   --app-frame-gap: 0px;
   --web-navigation-width: 236px;
   --web-navigation-collapsed: 64px;
-  --player-bar-height: 84px;
+  --player-bar-height: 72px;
   --appBackgroundImage: none;
   /* The app is edge-to-edge; the shell keeps a small inset. */
   --shell-inset: 8px;
@@ -237,38 +237,84 @@
   --focus-ring: 0 0 0 2px var(--pageBG), 0 0 0 4px color-mix(in srgb, var(--keyColor) 70%, transparent);
 }
 
-/* Light appearance is retained for completeness; the app ships dark. */
+/*
+ * Light appearance: porcelain, not an inversion. White panes sit on an
+ * off-white stage, the type is near-black, and the primary action flips to
+ * ink so the interface keeps one confident dark object per screen.
+ */
 :root[data-appearance='light'] {
   color-scheme: light;
   --pageBG: #f4f4f6;
   --pageBG-rgb: 244, 244, 246;
   --surface-stage: #f4f4f6;
   --surface-panel: #ffffff;
-  --surface-raised: #fbfbfc;
+  --surface-raised: #fafafc;
   --surface-overlay: #ffffff;
-  --surface-hover: #f0f0f3;
-  --surface-inset: #eaeaee;
-  --hairline: rgb(0 0 0 / 0.07);
-  --hairline-strong: rgb(0 0 0 / 0.12);
+  --surface-hover: #eeeef2;
+  --surface-inset: #e9e9ee;
+  --hairline: rgb(0 0 0 / 0.075);
+  --hairline-strong: rgb(0 0 0 / 0.13);
   --hairline-soft: rgb(0 0 0 / 0.04);
-  --systemPrimary: rgb(18 18 22 / 0.92);
-  --systemSecondary: rgb(18 18 22 / 0.58);
-  --systemTertiary: rgb(18 18 22 / 0.38);
-  --systemQuaternary: rgb(0 0 0 / 0.09);
+  --systemPrimary: rgb(18 18 22 / 0.94);
+  --systemSecondary: rgb(18 18 22 / 0.6);
+  --systemTertiary: rgb(18 18 22 / 0.4);
+  --systemQuaternary: rgb(0 0 0 / 0.1);
   --systemQuinary: rgb(0 0 0 / 0.05);
+  --systemPrimary-onDark: #f5f5f7ef;
+  --systemSecondary-onDark: #f5f5f7a3;
+  --systemTertiary-onDark: #f5f5f766;
   --accent-dark: #6b6b74;
-  --keyColor: #52525b;
+  --keyColor: var(--accent-light);
+  --keyColor-rollover: color-mix(in srgb, var(--keyColor) 86%, #000000);
+  --keyColor-pressed: color-mix(in srgb, var(--keyColor) 88%, #000000);
   --action-bg: #131316;
   --action-ink: #f7f7f9;
   --action-bg-hover: #26262b;
+  --systemRed: #d70015;
+  --systemGreen: #1d8a4e;
+  --systemBlue: #0066cc;
+  --systemGray: #6b6b73;
+  --systemGray2: #8a8a92;
+  --systemGray3: #a6a6ae;
+  --systemGray4: #c4c4cb;
+  --systemGray5: #dedee3;
+  --systemGray6: #efeff2;
   --labelDivider: rgb(0 0 0 / 0.08);
+  --vibrantDivider: rgb(0 0 0 / 0.12);
   --genericJoeColor: #e7e7eb;
-  --modalScrimColor: #00000066;
-  --skeleton-fill: #0000000d;
-  --skeleton-shimmer: #ffffff88;
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.04), 0 20px 40px -36px rgb(0 0 0 / 0.2);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --modalScrimColor: #0000004d;
+  --skeleton-fill: #0000000f;
+  --skeleton-shimmer: #ffffffcc;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.035), 0 22px 44px -38px rgb(0 0 0 / 0.2);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.035);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.04), 0 24px 48px -30px rgb(0 0 0 / 0.18);
   --shadow-dialog: 0 30px 80px -24px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.05);
+  --shadow-dock: 0 12px 34px -26px rgb(0 0 0 / 0.22), 0 1px 0 rgb(255 255 255 / 0.9) inset;
+  --navSidebarSelectedState: #00000009;
+  --tracklistHoverColor: #0000000a;
+  --shelfBG: #00000005;
+  --opaqueShelfBG: #ffffff;
+  --footerBg: #f7f7f9;
+  --lockupHoverBGColor: #00000014;
+  --searchBarBorderColor: #0000001f;
+  --segmentedControlBG: #0000000a;
+  --segmentedControlSelectedBG: #ffffff;
+  --button-pill-color: #ffffff;
+  --button-pill-background-color: #131316;
+  --contextMenuOverrideTextColor: #d70015;
+  --skeleton-shimmer: #ffffffcc;
+  --focus-ring: 0 0 0 2px var(--pageBG), 0 0 0 4px color-mix(in srgb, var(--keyColor) 55%, transparent);
+  --stage-gradient:
+    radial-gradient(120% 80% at 50% -18%, #ffffff 0%, rgb(255 255 255 / 0) 64%),
+    linear-gradient(180deg, #f7f7f9 0%, #f2f2f5 100%);
+}
+
+:root[data-appearance='light'] .app-ambient::after {
+  background: radial-gradient(130% 100% at 50% 35%, transparent 52%, rgb(0 0 0 / 0.045) 100%);
+}
+
+:root[data-appearance='light'] .app-ambient__vignette {
+  background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.6) 0%, transparent 60%);
 }
 
 /* The stage gradient: one soft light from above, no aurora, no colour wash. */
@@ -366,6 +412,36 @@
  */
 [data-full-screen] {
   color-scheme: dark;
+  /* Theme changes stop here: the player keeps its own dark surfaces. */
+  --surface-stage: #0a0b0d;
+  --surface-panel: #121418;
+  --surface-raised: #17191e;
+  --surface-overlay: #1c1f25;
+  --surface-hover: #202329;
+  --surface-inset: #0e1013;
+  --hairline: rgb(255 255 255 / 0.065);
+  --hairline-strong: rgb(255 255 255 / 0.11);
+  --hairline-soft: rgb(255 255 255 / 0.04);
+  --keyColor: var(--accent-dark);
+  --action-bg: #f5f5f7;
+  --action-ink: #0b0c0f;
+  --action-bg-hover: #ffffff;
+  --systemRed: #ff6b6b;
+  --systemGreen: #3ddc97;
+  --systemBlue: #4fb3ff;
+  --systemGray: #8e8e93;
+  --systemGray2: #6c6c74;
+  --systemGray3: #4b4b52;
+  --systemGray4: #35353b;
+  --systemGray5: #232327;
+  --systemGray6: #151519;
+  --vibrantDivider: rgb(255 255 255 / 0.12);
+  --tracklistHoverColor: #ffffff09;
+  --contextMenuOverrideTextColor: #ff6b6b;
+  --genericJoeColor: #1b1e24;
+  --modalScrimColor: #000000a6;
+  --skeleton-fill: #ffffff0f;
+  --skeleton-shimmer: #ffffff14;
   /* The previous type scale, so inherited and type-token text is unchanged. */
   font: var(--body);
   --body: 400 13px / 16px var(--font-family);

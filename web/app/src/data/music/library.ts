@@ -21,4 +21,20 @@ export function isLibrarySection(value: string): value is LibrarySection {
 }
 
 /** YouTube's "Liked Music" auto-playlist. */
+/**
+ * Lists the account cannot delete: Liked Music, the generated radio and mix
+ * lists, and the history-derived lists YouTube owns. The delete API refuses
+ * them too; this keeps the action off their menus in the first place.
+ */
+export function isProtectedPlaylist(playlistId: string): boolean {
+  const bare = playlistId.replace(/^VL/, '');
+  return (
+    bare === LIKED_MUSIC_PLAYLIST ||
+    bare === 'LM' ||
+    bare.startsWith('RD') ||
+    bare.startsWith('SE') ||
+    bare === 'history'
+  );
+}
+
 export const LIKED_MUSIC_PLAYLIST = 'LM';

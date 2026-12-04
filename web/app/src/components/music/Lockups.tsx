@@ -64,22 +64,11 @@ function Byline({ item }: { item: MusicItem }) {
 export function SquareLockup({ item }: { item: MusicItem }) {
   const href = hrefFor(item);
   const playable = isPlayable(item);
+  const cardClass =
+    'ui-card group/card flex min-w-0 cursor-pointer flex-col p-2.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key/60';
 
-  return (
-    <div
-      tabIndex={0}
-      role="button"
-      className="ui-card group/card flex min-w-0 cursor-pointer flex-col p-2.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key/60"
-      onClick={() => {
-        if (playable) playTrack(item);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (playable) playTrack(item);
-        }
-      }}
-    >
+  const body = (
+    <>
       <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-[7px] bg-inset">
         <Artwork
           src={item.thumbnail}
@@ -91,23 +80,49 @@ export function SquareLockup({ item }: { item: MusicItem }) {
 
       <div className="flex min-w-0 flex-col gap-0.5 px-0.5 pb-0.5">
         <div className="flex min-w-0 items-center gap-1.5">
-          {href ? (
-            <PrefetchLink
-              to={href}
-              className="truncate text-[13px] font-semibold tracking-[-0.005em] text-primary hover:underline"
-              onClick={(e) => {
-                if (playable) e.stopPropagation();
-              }}
-            >
-              {item.title}
-            </PrefetchLink>
-          ) : (
-            <span className="truncate text-[13px] font-semibold tracking-[-0.005em] text-primary">{item.title}</span>
-          )}
+          <span className="truncate text-[13px] font-semibold tracking-[-0.005em] text-primary">{item.title}</span>
           {item.explicit && <ExplicitBadge size={10} />}
         </div>
         <Byline item={item} />
       </div>
+    </>
+  );
+
+  // Albums and playlists navigate as one card: cover, title and empty space are
+  // all part of the same link. Songs and videos keep the play surface instead.
+  if (href && !playable) {
+    return (
+      <PrefetchLink
+        to={href}
+        className={cardClass}
+        onKeyDown={(e) => {
+          if (e.key === ' ') {
+            e.preventDefault();
+            e.currentTarget.click();
+          }
+        }}
+      >
+        {body}
+      </PrefetchLink>
+    );
+  }
+
+  return (
+    <div
+      tabIndex={0}
+      role="button"
+      className={cardClass}
+      onClick={() => {
+        if (playable) playTrack(item);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (playable) playTrack(item);
+        }
+      }}
+    >
+      {body}
     </div>
   );
 }
@@ -153,7 +168,7 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
     <div
       tabIndex={0}
       role="button"
-      className="group/row flex cursor-pointer select-none items-center gap-2.5 rounded-[8px] px-2 py-1.5 transition-colors hover:bg-white/[0.045]"
+      className="group/row flex cursor-pointer select-none items-center gap-2.5 rounded-[8px] px-2 py-1.5 transition-colors hover:bg-hover"
       onClick={handlePlay}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {

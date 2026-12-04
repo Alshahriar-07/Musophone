@@ -94,7 +94,7 @@ export default function DebugPage() {
           {TEST_TRACKS.map((t) => (
             <li key={t.id}>
               <button
-                className="flex w-full justify-between gap-3 rounded-[8px] px-2.5 py-[7px] text-left text-[12.5px] transition-colors hover:bg-white/[0.045] data-[current=true]:text-primary"
+                className="flex w-full justify-between gap-3 rounded-[8px] px-2.5 py-[7px] text-left text-[12.5px] transition-colors hover:bg-hover data-[current=true]:text-primary"
                 data-current={nowPlaying?.videoId === t.id}
                 onClick={() => void playVideo(t.id)}
               >

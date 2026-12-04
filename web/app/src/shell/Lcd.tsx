@@ -109,13 +109,13 @@ export function Lcd() {
 
   if (!nowPlaying) {
     return (
-      <div className="flex min-w-0 items-center gap-3 pl-0.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-[8px] border border-hairline bg-white/[0.03] text-tertiary">
-          <LogoMark size={20} />
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[6px] bg-raised text-tertiary">
+          <LogoMark size={18} />
         </span>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="type-[600_12.5px/17px] text-primary">Nothing playing</span>
-          <span className="truncate type-callout text-tertiary">Pick a song and it appears here.</span>
+        <div className="flex min-w-0 flex-col gap-px">
+          <span className="truncate type-[600_12.5px/17px] text-primary">Nothing playing</span>
+          <span className="truncate text-[11.5px]/4 text-tertiary">Pick a song and it appears here.</span>
         </div>
       </div>
     );
@@ -124,11 +124,11 @@ export function Lcd() {
   const { videoId, title, artist } = nowPlaying;
   const album = track?.album ?? null;
   return (
-    <div className="group/lcd flex min-w-0 items-center gap-3 pl-0.5">
+    <div className="group/lcd flex min-w-0 items-center gap-2.5">
       {/* The artwork opens the full-screen player, with an expand glyph on hover. */}
       <button
         // A music video plays here in small, at 16:9.
-        className={`group/art relative block shrink-0 overflow-hidden rounded-[8px] border border-hairline bg-joe ${
+        className={`group/art relative block shrink-0 overflow-hidden rounded-[6px] bg-joe transition-[transform,border-color] duration-200 ${
           video ? 'h-11 w-[78px] bg-black' : 'size-11'
         }`}
         aria-label="Open full screen player"
@@ -137,21 +137,21 @@ export function Lcd() {
         {nowPlaying.artworkUrl && (
           <img
             key={nowPlaying.artworkUrl}
-            src={sizedArtwork(nowPlaying.artworkUrl, 76)}
+            src={sizedArtwork(nowPlaying.artworkUrl, 88)}
             alt=""
             referrerPolicy="no-referrer"
             decoding="async"
-            className="size-full object-cover opacity-0 transition-opacity duration-300 ease-in data-loaded:opacity-100"
+            className="size-full object-cover opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover/art:scale-[1.04] data-loaded:opacity-100"
             onLoad={(e) => e.currentTarget.setAttribute('data-loaded', '')}
           />
         )}
         <VideoSurface className={`absolute inset-0 transition-opacity duration-300 ${video ? 'opacity-100' : 'opacity-0'}`} />
-                  <span className="absolute inset-0 grid place-items-center bg-black/50 text-white opacity-0 transition-opacity duration-200 group-hover/art:opacity-100 group-focus-visible/art:opacity-100" aria-hidden="true">
-          <Maximize2 size={15} strokeWidth={2.2} />
+        <span className="absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 transition-opacity duration-150 group-hover/art:opacity-100 group-focus-visible/art:opacity-100" aria-hidden="true">
+          <Maximize2 size={14} strokeWidth={2.2} />
         </span>
       </button>
 
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-col gap-px">
         {title ? (
           <div className="flex min-w-0 items-center gap-1.5">
             <PageLink
@@ -174,9 +174,9 @@ export function Lcd() {
           <span className={titleClass}>{status === 'loading' ? 'Loading…' : ''}</span>
         )}
         {status === 'error' ? (
-          <span className="truncate type-callout text-key">{error}</span>
+          <span className="truncate text-[11.5px]/4 text-key">{error}</span>
         ) : (
-          <span className="truncate type-callout text-secondary">
+          <span className="truncate text-[11.5px]/4 text-secondary">
             {artist ? (
               <Credits videoId={videoId} line={artist} artists={track?.artists ?? []} />
             ) : status === 'loading' ? (

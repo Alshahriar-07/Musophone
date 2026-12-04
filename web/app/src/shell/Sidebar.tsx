@@ -3,6 +3,7 @@ import {
   Compass,
   Disc3,
   History,
+  House,
   Info,
   Library,
   ListMusic,
@@ -36,9 +37,9 @@ interface NavItem {
 }
 
 const PRIMARY_NAV: NavItem[] = [
-  { to: '/home', label: 'Home', icon: <Compass size={17} strokeWidth={1.7} /> },
+  { to: '/home', label: 'Home', icon: <House size={17} strokeWidth={1.7} /> },
   { to: '/search', label: 'Search', icon: <Search size={17} strokeWidth={1.7} /> },
-  { to: '/new', label: 'Explore', icon: <Music2 size={17} strokeWidth={1.7} /> },
+  { to: '/new', label: 'Explore', icon: <Compass size={17} strokeWidth={1.7} /> },
 ];
 
 /** The library's collections, in the app's order. */
@@ -73,8 +74,8 @@ function NavRow({ item, collapsed, onNavigate, small = false }: { item: NavItem;
         aria-label={item.label}
         className={
           collapsed
-            ? 'relative mx-auto flex size-8 items-center justify-center rounded-[6px] text-secondary transition-colors hover:bg-white/[0.05] hover:text-primary aria-[current=page]:bg-white/[0.075] aria-[current=page]:text-primary max-sm:size-10'
-            : `group/row relative flex w-full items-center gap-2.5 rounded-[6px] px-2 text-secondary transition-colors hover:bg-white/[0.04] hover:text-primary aria-[current=page]:bg-white/[0.07] aria-[current=page]:text-primary ${
+            ? 'relative mx-auto flex size-8 items-center justify-center rounded-[6px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-hover aria-[current=page]:text-primary max-sm:size-10'
+            : `group/row relative flex w-full items-center gap-2.5 rounded-[6px] px-2 text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-hover aria-[current=page]:text-primary ${
                 small ? 'h-8 text-[12px] max-sm:h-10' : 'h-8 text-[12.5px] font-medium max-sm:h-10'
               }`
         }
@@ -107,7 +108,7 @@ function PlaylistArtwork({ src, collapsed }: { src: string | null; collapsed: bo
   }
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-[4px] border border-hairline bg-white/[0.035] text-tertiary"
+      className="grid shrink-0 place-items-center rounded-[4px] border border-hairline bg-raised text-tertiary"
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
@@ -138,8 +139,8 @@ function PlaylistRow({
         aria-label={label}
         className={
           collapsed
-            ? 'mx-auto flex size-8 items-center justify-center rounded-[6px] transition-colors hover:bg-white/[0.05] aria-[current=page]:bg-white/[0.075] max-sm:size-10'
-            : 'group/row flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2 text-[12px] text-secondary transition-colors hover:bg-white/[0.04] hover:text-primary aria-[current=page]:bg-white/[0.07] aria-[current=page]:text-primary max-sm:h-10'
+            ? 'mx-auto flex size-8 items-center justify-center rounded-[6px] transition-colors hover:bg-hover aria-[current=page]:bg-hover max-sm:size-10'
+            : 'group/row flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2 text-[12px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-hover aria-[current=page]:text-primary max-sm:h-10'
         }
       >
         <PlaylistArtwork src={art} collapsed={collapsed} />
@@ -180,13 +181,13 @@ export function Sidebar() {
         aria-label="Main"
         style={{ width: collapsed ? 'var(--web-navigation-collapsed)' : 'var(--web-navigation-width)' }}
       >
-        <div className="ui-panel flex h-full min-h-0 flex-col overflow-hidden rounded-[12px] p-1.5">
+        <div className="ui-panel flex h-full min-h-0 flex-col overflow-hidden rounded-none border-0 p-1.5 max-sm:rounded-[12px] max-sm:border">
           {/* Brand */}
           <div className={collapsed ? 'flex justify-center py-1' : 'flex items-center justify-between gap-2 px-1.5 py-1'}>
             {collapsed ? (
               <button
                 type="button"
-                className="relative grid size-8 place-items-center rounded-[6px] text-primary transition-colors hover:bg-white/[0.05] active:scale-95"
+                className="relative grid size-8 place-items-center rounded-[6px] text-primary transition-colors hover:bg-hover active:scale-95"
                 aria-label="Expand sidebar"
                 title="Expand sidebar"
                 onClick={toggleCollapsed}
@@ -237,7 +238,7 @@ export function Sidebar() {
               onClick={close}
               className={
                 collapsed
-                  ? 'grid size-8 place-items-center rounded-[6px] text-secondary transition-colors hover:bg-white/[0.05] hover:text-primary max-sm:size-10'
+                  ? 'grid size-8 place-items-center rounded-[6px] text-secondary transition-colors hover:bg-hover hover:text-primary max-sm:size-10'
                   : 'flex min-w-0 items-center gap-2 text-[10.5px] font-semibold tracking-[0.12em] text-tertiary uppercase transition-colors hover:text-secondary'
               }
               aria-label="Your Library"
@@ -249,8 +250,7 @@ export function Sidebar() {
           </div>
 
           <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-0.5 [scrollbar-width:thin] [scrollbar-color:rgb(255_255_255/0.12)_transparent]">
-            {!collapsed && <GroupLabel>Collections</GroupLabel>}
-            <ul className="flex flex-col gap-px">
+            <ul className="mt-1 flex flex-col gap-px">
               {LIBRARY_NAV.map((item) => (
                 <NavRow key={item.to} item={item} collapsed={collapsed} onNavigate={close} small />
               ))}
@@ -332,7 +332,7 @@ export function Sidebar() {
               )}
               <PrefetchNavLink
                 to="/settings"
-                className="ui-icon-btn ml-auto size-6 aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-primary"
+                className="ui-icon-btn ml-auto size-6 aria-[current=page]:bg-hover aria-[current=page]:text-primary"
                 aria-label="Settings"
                 title="Settings"
                 onClick={close}

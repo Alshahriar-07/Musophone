@@ -653,6 +653,33 @@
   }
 }
 
+/*
+ * The rail's active item: one quiet surface plus a short accent rule at the
+ * leading edge. It is the same in both widths, so expanding the rail moves
+ * the label, never the state.
+ */
+.rail a[aria-current='page'] {
+  position: relative;
+}
+
+.rail a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background-color: var(--keyColor);
+  transform: translateY(-50%);
+  transition: opacity 160ms var(--ease-standard);
+}
+
+.rail[data-collapsed='true'] a[aria-current='page']::before {
+  left: -1px;
+  height: 12px;
+}
+
 /* ---- The stage --------------------------------------------------------------- */
 
 /*
@@ -771,6 +798,9 @@
     font: var(--body);
     color: var(--systemPrimary);
     background-color: var(--pageBG);
+    transition:
+      background-color 200ms var(--ease-standard),
+      color 200ms var(--ease-standard);
     font-feature-settings: 'ss01' 1, 'cv11' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

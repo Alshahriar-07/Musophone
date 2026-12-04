@@ -21,9 +21,9 @@ const desktopSignIn =
 // The signed-out button: the app's one primary pill.
 const pill = 'ui-btn ui-btn-primary ui-btn-sm self-start';
 const avatar =
-  'inline-grid flex-none place-items-center overflow-hidden rounded-full border border-hairline bg-white/[0.05] object-cover text-[11px] font-bold text-primary';
+  'inline-grid flex-none place-items-center overflow-hidden rounded-full border border-hairline bg-raised object-cover text-[11px] font-bold text-primary';
 const compactAccountButton =
-  'ui-icon-btn size-8 border border-hairline bg-white/[0.03]';
+  'ui-icon-btn size-8 border border-hairline bg-raised';
 
 function Avatar({ src, name, size }: { src: string | null; name: string; size: number }) {
   return src ? (
@@ -121,8 +121,8 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
         // Signed in: a 24px avatar and the name, opening the account menu.
         className={
           compact
-            ? 'grid size-8 place-items-center rounded-full transition-colors hover:bg-white/[0.06] aria-expanded:bg-white/[0.06]'
-            : 'flex w-full min-w-0 items-center gap-2 rounded-[8px] px-1.5 py-1.5 text-start text-[12.5px] font-medium text-primary transition-colors hover:bg-white/[0.05] aria-expanded:bg-white/[0.05]'
+            ? 'grid size-8 place-items-center rounded-full transition-colors hover:bg-hover aria-expanded:bg-hover'
+            : 'flex w-full min-w-0 items-center gap-2 rounded-[8px] px-1.5 py-1.5 text-start text-[12.5px] font-medium text-primary transition-colors hover:bg-hover aria-expanded:bg-hover'
         }
         aria-haspopup="menu"
         aria-expanded={anchor !== null}

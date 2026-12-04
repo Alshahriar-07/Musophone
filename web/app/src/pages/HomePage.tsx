@@ -3,6 +3,7 @@ import { Play, Radio } from 'lucide-react';
 import { CategoryRail, type HomeCategory } from '@/components/music/CategoryRail';
 import { PageHeader } from '@/components/PageHeader';
 import { PrefetchLink } from '@/components/PrefetchLink';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Artwork } from '@/components/music/Artwork';
 import { Shelves } from '@/components/music/ShelfView';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
@@ -35,17 +36,14 @@ function QuickAccessRail({ tracks }: { tracks: Track[] }) {
 
   return (
     <section className="mt-2 mb-7" aria-label="Jump Back In">
-      <div className="ui-page mb-2.5 flex min-h-7 items-center justify-between gap-3">
+      <div className="ui-page mb-1.5 flex min-h-7 items-center justify-between gap-3">
         <h2 className="ui-section-title">Jump Back In</h2>
-        <PrefetchLink
-          to="/library/recent"
-          className="text-[12px] font-medium text-secondary transition-colors hover:text-primary"
-        >
+        <PrefetchLink to="/library/recent" className="ui-link-quiet">
           Show all
         </PrefetchLink>
       </div>
 
-      <ul className="ui-page grid grid-cols-2 gap-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <ul className="ui-page grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((track, idx) => {
           const artistName = track.artists.map((a) => a.name).join(', ') || 'Unknown Artist';
           return (
@@ -53,7 +51,7 @@ function QuickAccessRail({ tracks }: { tracks: Track[] }) {
               <div
                 tabIndex={0}
                 role="button"
-                className="ui-card group flex cursor-pointer items-center gap-3 p-2 pr-2.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key/60"
+                className="group flex h-14 cursor-pointer items-center gap-3 rounded-[6px] px-1.5 transition-colors hover:bg-hover focus-visible:bg-hover focus-visible:outline-hidden"
                 onClick={() => playList(tracks, idx, { source: RECENT_SOURCE })}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -62,25 +60,29 @@ function QuickAccessRail({ tracks }: { tracks: Track[] }) {
                   }
                 }}
               >
-                <div className="relative size-11 shrink-0 overflow-hidden rounded-[6px] bg-inset">
-                  <Artwork src={track.thumbnail} displayWidth={48} className="size-full object-cover" />
+                <div className="relative size-11 shrink-0 overflow-hidden rounded-[5px] bg-inset">
+                  <Artwork
+                    src={track.thumbnail}
+                    displayWidth={48}
+                    className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-[12.5px] font-semibold leading-[16px] text-primary">{track.title}</span>
-                  <span className="truncate text-[11.5px] leading-[15px] text-secondary">{artistName}</span>
+                <div className="flex min-w-0 flex-1 flex-col gap-px">
+                  <span className="truncate text-[12.5px] font-medium leading-[16px] text-primary">{track.title}</span>
+                  <span className="truncate text-[11px] leading-[15px] text-tertiary">{artistName}</span>
                 </div>
 
                 <button
                   type="button"
-                  className="grid size-8 shrink-0 place-items-center rounded-full bg-action text-action-ink opacity-0 transition-[opacity,transform] duration-150 group-hover:opacity-100 focus-visible:opacity-100 active:scale-95"
+                  className="grid size-7 shrink-0 place-items-center rounded-full text-secondary opacity-0 transition-[opacity,color] duration-150 hover:text-primary group-hover:opacity-100 focus-visible:opacity-100"
                   aria-label={`Play ${track.title}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     playTrack(track, undefined, RECENT_SOURCE);
                   }}
                 >
-                  <Play size={14} fill="currentColor" />
+                  <Play size={13} fill="currentColor" />
                 </button>
               </div>
             </li>
@@ -94,21 +96,17 @@ function QuickAccessRail({ tracks }: { tracks: Track[] }) {
 /** A quiet invitation to a shared listening room. */
 function ListenTogetherBanner() {
   return (
-    <div className="ui-page mb-8">
-      <div className="ui-card ui-card--static flex flex-wrap items-center justify-between gap-4 rounded-[12px] p-3.5">
+    <div className="ui-page mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-y border-hairline py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-[9px] border border-hairline bg-white/[0.04] text-secondary">
-            <Radio size={18} strokeWidth={1.8} />
-          </span>
-          <div className="flex min-w-0 flex-col">
-            <span className="text-[13px] font-semibold text-primary">Listen Together</span>
-            <span className="text-[12px] text-secondary">
-              Sync playback in real-time with friends in a shared listening room.
-            </span>
+          <Radio size={15} strokeWidth={1.7} className="shrink-0 text-tertiary" aria-hidden="true" />
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <span className="text-[12.5px] font-medium text-primary">Listen Together</span>
+            <span className="text-[11.5px] text-tertiary">Sync playback with friends in a shared room.</span>
           </div>
         </div>
-        <PrefetchLink to="/settings/listen-together" className="ui-btn ui-btn-secondary ui-btn-sm">
-          Open Room
+        <PrefetchLink to="/settings/listen-together" className="ui-link-quiet">
+          Open room
         </PrefetchLink>
       </div>
     </div>
@@ -157,7 +155,7 @@ export default function HomePage() {
     return (
       <>
         <CategoryRail selected={category} onSelect={setCategory} />
-        <PageHeader title="Home" />
+        <PageHeader title="Home" trailing={<ThemeToggle />} />
         <NeedsExtension />
       </>
     );
@@ -167,7 +165,7 @@ export default function HomePage() {
     return (
       <>
         <CategoryRail selected={category} onSelect={setCategory} />
-        <PageHeader title="Home" />
+        <PageHeader title="Home" trailing={<ThemeToggle />} />
         <LoadError error={home.error} onRetry={() => void home.refetch()} />
       </>
     );
@@ -206,7 +204,7 @@ export default function HomePage() {
   return (
     <>
       <CategoryRail selected={category} onSelect={setCategory} />
-      <PageHeader title="Home" />
+      <PageHeader title="Home" trailing={<ThemeToggle />} />
       {category === 'all' && recent.length > 0 && <QuickAccessRail tracks={recent} />}
       {category === 'all' && <ListenTogetherBanner />}
       {category !== 'all' && visible.length === 0 ? (

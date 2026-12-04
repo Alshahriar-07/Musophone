@@ -13,6 +13,7 @@ import { useYtAuth, ytAuthSnapshot } from '@/extension/useYtAuth';
 import { queryClient } from '@/lib/queryClient';
 import {
   addToPlaylist,
+  deletePlaylist,
   fetchAlbum,
   fetchArtist,
   fetchBrowse,
@@ -33,7 +34,7 @@ import {
   type Paged,
 } from './api';
 import { isLibrarySection, LIKED_MUSIC_PLAYLIST, type LibrarySection } from './library';
-import type { AlbumPage, BrowseLink, BrowsePage, HeaderInfo, PlaylistPage, Shelf, Track } from './types';
+import type { AlbumPage, BrowseLink, BrowsePage, HeaderInfo, MusicItem, PlaylistPage, Shelf, Track } from './types';
 
 // TanStack Query for every browse request (prompt §1: caching, dedupe,
 // retries). YouTube requests need the extension, so every query waits for it;
@@ -274,6 +275,36 @@ export function useAddToPlaylist() {
 function playlistKeys(playlistId: string): string[] {
   const bare = playlistId.replace(/^VL/, '');
   return [bare, `VL${bare}`];
+}
+
+/**
+ * Deletes a playlist the account owns. The sidebar loses it at once, its page
+ * cache is dropped, and the library is refetched so every surface agrees.
+ */
+export function useDeletePlaylist() {
+  return useMutation({
+    mutationFn: (playlistId: string) => deletePlaylist(playlistId),
+    onMutate: async (playlistId) => {
+      const bare = playlistId.replace(/^VL/, '');
+      const key = ['music', 'library', 'sidebar-playlists'];
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<MusicItem[]>(key);
+      queryClient.setQueryData<MusicItem[]>(key, (items) =>
+        items?.filter((item) => item.id.replace(/^VL/, '') !== bare),
+      );
+      return { previous };
+    },
+    onError: (_error, _id, context) => {
+      if (context?.previous) queryClient.setQueryData(['music', 'library', 'sidebar-playlists'], context.previous);
+    },
+    onSuccess: (_data, playlistId) => {
+      for (const id of playlistKeys(playlistId)) {
+        queryClient.removeQueries({ queryKey: ['music', 'playlist', id] });
+      }
+      void queryClient.invalidateQueries({ queryKey: ['music', 'library'] });
+      void queryClient.invalidateQueries({ queryKey: ['music', 'home'] });
+    },
+  });
 }
 
 type PlaylistCache = [string, InfiniteData<PlaylistChunk> | undefined];

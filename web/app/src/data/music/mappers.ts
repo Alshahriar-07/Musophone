@@ -258,12 +258,25 @@ export function mapAlbum(id: string, album: Pick<YTMusic.Album, 'header' | 'cont
   };
 }
 
-export function mapPlaylist(id: string, playlist: { header?: unknown; items: readonly unknown[] }): PlaylistPage {
-  const header = playlist.header as YTNodes.MusicResponsiveHeader | undefined;
+export function mapPlaylist(
+  id: string,
+  playlist: { header?: unknown; items: readonly unknown[]; info?: { is_editable?: boolean } },
+): PlaylistPage {
+  const raw = playlist.header as unknown as
+    | (YTNodes.MusicResponsiveHeader & { type?: string })
+    | { type?: string; header?: YTNodes.MusicResponsiveHeader }
+    | undefined;
+  const header =
+    raw?.type === 'MusicResponsiveHeader'
+      ? (raw as YTNodes.MusicResponsiveHeader)
+      : raw?.type === 'MusicEditablePlaylistDetailHeader'
+        ? (raw as { header?: YTNodes.MusicResponsiveHeader }).header
+        : undefined;
   return {
     id,
-    ...headerInfo(header?.type === 'MusicResponsiveHeader' ? header : undefined),
+    ...headerInfo(header),
     tracks: playlist.items.map(mapTrack).filter((t): t is Track => !!t),
+    editable: playlist.info?.is_editable === true,
   };
 }
 

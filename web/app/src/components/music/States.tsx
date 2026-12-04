@@ -5,7 +5,7 @@ import { recheckExtension, useExtension } from '@/extension/useExtension';
 /** A page-sized message: an inset panel, a mark, one sentence, one action. */
 export const stateStyles = {
   state: 'ui-panel mx-auto my-12 flex w-[min(520px,100%)] flex-col items-center gap-3 rounded-[16px] px-8 py-11 text-center',
-  mark: 'grid size-12 place-items-center rounded-[11px] border border-hairline bg-white/[0.04] text-primary',
+  mark: 'grid size-12 place-items-center rounded-[11px] border border-hairline bg-raised text-primary',
   title: 'text-[17px] font-semibold tracking-[-0.015em] text-primary',
   detail: 'max-w-[400px] text-[13px] leading-[19px] text-secondary',
   footnote: 'mt-0.5 max-w-[390px] text-[11.5px] leading-[16px] text-tertiary',

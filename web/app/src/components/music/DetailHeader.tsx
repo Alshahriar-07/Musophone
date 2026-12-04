@@ -21,50 +21,52 @@ interface DetailHeaderProps {
   motion?: AppleMotion | null;
 }
 
-/** Shuffle (circle) · Play (pill); also the Spotify playlist's Import button. */
+/** Play (rectangular primary) and the circular secondary actions beside it. */
 export const detailButton = {
-  pill: 'ui-btn ui-btn-primary min-w-[128px] h-10',
+  pill: 'ui-btn ui-btn-primary h-8 gap-2 px-4',
   circle:
-    'grid size-10 place-items-center rounded-full border border-hairline-strong text-primary transition-colors hover:bg-white/[0.07] disabled:opacity-40',
+    'grid size-8 place-items-center rounded-full text-secondary transition-colors hover:bg-hover hover:text-primary disabled:opacity-40',
 };
 
 /**
- * Album and playlist header (report §3, §14): artwork with its glow, title,
- * artist, metadata, a three-line description, then Shuffle · Play.
+ * Album and playlist header: the cover at a fixed 220px, then the title, the
+ * credit and the actions on one baseline. No panel around the artwork, no
+ * glow behind it — a cover casts its own shadow.
  */
 export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion }: DetailHeaderProps) {
   const [expanded, setExpanded] = useState(false);
   const signedIn = useSignedIn();
   const setSaved = useSetListSaved();
   const library = signedIn ? info.library : null;
+
   return (
-    // Artwork beside the headings, description and actions; stacked and centred below 768px.
-    <div className="ui-page mb-9 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-x-8 pt-7 [grid-template-areas:'artwork_headings'_'artwork_description'_'artwork_actions'] max-md:grid-cols-[1fr] max-md:grid-rows-[auto] max-md:justify-items-center max-md:pt-2 max-md:text-center max-md:[grid-template-areas:'artwork'_'headings'_'actions'_'description']">
-      <div className="relative w-[252px] self-start overflow-hidden rounded-[10px] shadow-[0_24px_55px_-24px_rgb(0_0_0/0.85)] [grid-area:artwork] max-lg:w-[216px] max-md:w-[min(252px,68vw)]">
-        <Artwork src={info.thumbnail} displayWidth={252} radius="10px" eager />
-        {/* Apple's motion artwork, over the cover once it's playing. */}
+    <header className="ui-page grid grid-cols-[220px_minmax(0,1fr)] items-end gap-x-7 gap-y-6 pt-7 pb-2 max-md:grid-cols-1 max-md:justify-items-center max-md:pt-4">
+      <div className="relative w-[220px] self-start overflow-hidden rounded-[8px] shadow-[0_22px_50px_-24px_rgb(0_0_0/0.9)] max-md:w-[min(220px,58vw)] max-md:self-center">
+        <Artwork src={info.thumbnail} displayWidth={220} radius="8px" eager />
         {motion && (
           <MotionArtwork
             key={motion.url}
             motion={motion}
-            className="absolute inset-0 rounded-[10px] object-cover opacity-0 transition-opacity duration-600 ease-in data-ready:opacity-100"
+            className="absolute inset-0 rounded-[8px] object-cover opacity-0 transition-opacity duration-600 ease-in data-ready:opacity-100"
           />
         )}
       </div>
-      <div className="flex flex-col pt-2 [grid-area:headings] max-md:items-center max-md:pt-5">
-        <h1 className="flex items-center gap-2 text-[clamp(28px,2.8vw,38px)] leading-[1.06] font-bold tracking-[-0.038em] max-md:justify-center">
-          {info.title}
-          {info.explicit && <ExplicitBadge size={15} />}
+
+      <div className="flex min-w-0 flex-col max-md:w-full max-md:items-center max-md:text-center">
+        <h1 className="flex items-center gap-2 text-[clamp(26px,2.7vw,36px)] leading-[1.06] font-bold tracking-[-0.035em] text-primary [font-family:var(--font-display)]">
+          <span className="min-w-0">{info.title}</span>
+          {info.explicit && <ExplicitBadge size={14} />}
         </h1>
+
         {info.artists.length > 0 && (
-          <div className="mt-1.5 text-[clamp(15px,1.3vw,18px)] leading-[1.3] font-normal tracking-[-0.01em] text-secondary">
+          <div className="mt-1.5 text-[clamp(13px,1.2vw,15px)] leading-[1.35] text-secondary">
             {info.artists.map((artist, i) => {
               const href = artistHref(artist.id);
               return (
                 <span key={`${artist.name}-${i}`}>
                   {i > 0 && ', '}
                   {href ? (
-                    <PrefetchLink to={href} className="hover:underline">
+                    <PrefetchLink to={href} className="transition-colors hover:text-primary hover:underline">
                       {artist.name}
                     </PrefetchLink>
                   ) : (
@@ -75,42 +77,48 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion }
             })}
           </div>
         )}
-        <div className="mt-2 text-[11.5px] font-medium tracking-[0.01em] text-tertiary">{[info.subtitle, info.meta].filter(Boolean).join(' · ')}</div>
-      </div>
-      {info.description && (
-        <div className="mt-7 flex max-w-[480px] items-end text-[13px] leading-[20px] text-secondary [grid-area:description] max-md:mt-5">
-          <p className={expanded ? 'min-w-0' : 'min-w-0 line-clamp-3'}>
-            {info.description}
-          </p>
-          {!expanded && info.description.length > 180 && (
-            <button className="shrink-0 ps-1.5 text-[10.5px] font-semibold tracking-[0.08em] text-primary" onClick={() => setExpanded(true)}>
-              MORE
+
+        <div className="mt-1 text-[11px] font-medium tracking-[0.01em] text-tertiary">
+          {[info.subtitle, info.meta].filter(Boolean).join(' · ')}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 max-md:justify-center">
+          <button className={detailButton.pill} onClick={onPlay} disabled={!canPlay}>
+            <PlayIcon size={15} />
+            <span>Play</span>
+          </button>
+          <button className={detailButton.circle} aria-label="Shuffle" title="Shuffle" onClick={onShuffle} disabled={!canPlay}>
+            <Shuffle size={15} strokeWidth={2} />
+          </button>
+          {library && (
+            <button
+              className={detailButton.circle}
+              aria-label={library.saved ? 'Remove from Library' : 'Add to Library'}
+              aria-pressed={library.saved}
+              title={library.saved ? 'In your library' : 'Add to Library'}
+              disabled={setSaved.isPending}
+              onClick={() => setSaved.mutate({ playlistId: library.playlistId, saved: !library.saved })}
+            >
+              {library.saved ? <Check size={15} strokeWidth={2.2} /> : <Plus size={15} strokeWidth={2.2} />}
             </button>
           )}
+          {extra}
         </div>
-      )}
-      <div className="mt-5 flex items-center gap-2.5 self-end [grid-area:actions]">
-        <button className={detailButton.circle} aria-label="Shuffle" onClick={onShuffle} disabled={!canPlay}>
-          <Shuffle size={18} strokeWidth={2.2} />
-        </button>
-        <button className={detailButton.pill} onClick={onPlay} disabled={!canPlay}>
-          <PlayIcon size={18} />
-          <span>Play</span>
-        </button>
-        {library && (
-          <button
-            className={detailButton.circle}
-            aria-label={library.saved ? 'Remove from Library' : 'Add to Library'}
-            aria-pressed={library.saved}
-            title={library.saved ? 'In your library' : 'Add to Library'}
-            disabled={setSaved.isPending}
-            onClick={() => setSaved.mutate({ playlistId: library.playlistId, saved: !library.saved })}
-          >
-            {library.saved ? <Check size={18} strokeWidth={2.4} /> : <Plus size={18} strokeWidth={2.4} />}
-          </button>
+
+        {info.description && (
+          <div className="mt-3.5 flex max-w-[560px] items-end text-[12px] leading-[18px] text-tertiary max-md:justify-center">
+            <p className={expanded ? 'min-w-0' : 'min-w-0 line-clamp-3'}>{info.description}</p>
+            {!expanded && info.description.length > 180 && (
+              <button
+                className="shrink-0 ps-1.5 text-[10px] font-semibold tracking-[0.08em] text-secondary hover:text-primary"
+                onClick={() => setExpanded(true)}
+              >
+                MORE
+              </button>
+            )}
+          </div>
         )}
-        {extra}
       </div>
-    </div>
+    </header>
   );
 }

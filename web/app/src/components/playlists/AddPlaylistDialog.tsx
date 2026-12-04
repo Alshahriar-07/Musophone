@@ -225,7 +225,7 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
               <button
                 key={id}
                 type="button"
-                className="group flex items-center gap-4 rounded-[10px] border border-hairline bg-white/[0.025] p-3.5 text-left transition-colors hover:border-hairline-strong hover:bg-white/[0.05] focus-visible:border-key/50 focus-visible:outline-none"
+                className="group flex items-center gap-4 rounded-[10px] border border-hairline bg-raised p-3.5 text-left transition-colors hover:border-hairline-strong hover:bg-hover focus-visible:border-key/50 focus-visible:outline-none"
                 onClick={() => choose(id)}
               >
                 <span
@@ -261,7 +261,7 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
             Change source
           </button>
 
-          <div className="flex items-center gap-3 rounded-[10px] border border-hairline bg-white/[0.025] px-3.5 py-3">
+          <div className="flex items-center gap-3 rounded-[10px] border border-hairline bg-raised px-3.5 py-3">
             <span
               className="grid size-9 flex-none place-items-center rounded-[8px]"
               style={{ backgroundColor: SOURCES[phase.source].tint, color: SOURCES[phase.source].text }}
@@ -310,7 +310,7 @@ export function AddPlaylistDialog({ onClose, onOpen }: AddPlaylistDialogProps) {
 
           {phase.source === 'spotify' && !spotifySignedIn && <SpotifyGate status={spotify} />}
           {phase.source === 'youtube' && !signedIn && (
-            <p className="rounded-[9px] border border-hairline bg-white/[0.025] px-3 py-2.5 text-[12px] leading-[17px] text-secondary">
+            <p className="rounded-[9px] border border-hairline bg-raised px-3 py-2.5 text-[12px] leading-[17px] text-secondary">
               Sign in to YouTube Music in this browser first, then come back.
             </p>
           )}
@@ -349,7 +349,7 @@ function SpotifyGate({ status }: { status: SpotifyAuthStatus }) {
   }
   if (status.state === 'unavailable') {
     return (
-      <p className="rounded-[9px] border border-hairline bg-white/[0.025] px-3 py-2.5 text-[12px] leading-[17px] text-secondary">
+      <p className="rounded-[9px] border border-hairline bg-raised px-3 py-2.5 text-[12px] leading-[17px] text-secondary">
         Spotify imports need the MusoPhone browser extension. Install it from the Extension page, then try again.
       </p>
     );
@@ -376,7 +376,7 @@ function SpotifyGate({ status }: { status: SpotifyAuthStatus }) {
       {action && (
         <button
           type="button"
-          className="flex-none rounded-full bg-white px-3 py-1.5 text-[11.5px] font-semibold text-black disabled:opacity-50"
+          className="flex-none rounded-full bg-action px-3 py-1.5 text-[11.5px] font-semibold text-action-ink disabled:opacity-50"
           disabled={connect.isPending || retry.isPending}
           onClick={action.run}
         >
@@ -393,7 +393,7 @@ function Importing({ progress, source }: { progress: ImportProgress; source: Pla
   return (
     <div className="flex flex-col items-center py-5 text-center">
       <span className="relative grid size-14 place-items-center">
-        <span className="absolute inset-0 rounded-full border-2 border-white/[0.08]" aria-hidden="true" />
+        <span className="absolute inset-0 rounded-full border-2 border-hairline" aria-hidden="true" />
         <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-key" aria-hidden="true" />
         {source === 'spotify' ? (
           <SiSpotify size={22} className="text-[#1ed760]" />
@@ -406,7 +406,7 @@ function Importing({ progress, source }: { progress: ImportProgress; source: Pla
 
       <div className="mt-5 w-full max-w-[340px]">
         <div
-          className="h-1 overflow-hidden rounded-pill bg-white/[0.09]"
+          className="h-1 overflow-hidden rounded-pill bg-raised"
           role="progressbar"
           aria-label={stage.title}
           aria-valuemin={0}
@@ -455,7 +455,7 @@ function ImportDone({ result }: { result: ImportResult }) {
             <Artwork src={result.thumbnail} displayWidth={64} radius="10px" />
           </div>
         ) : (
-          <span className="grid size-16 flex-none place-items-center rounded-[9px] border border-hairline bg-white/[0.03] text-tertiary">
+          <span className="grid size-16 flex-none place-items-center rounded-[9px] border border-hairline bg-raised text-tertiary">
             <Music size={25} strokeWidth={1.8} />
           </span>
         )}
@@ -474,7 +474,7 @@ function ImportDone({ result }: { result: ImportResult }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 overflow-hidden rounded-[10px] border border-hairline bg-white/[0.025]">
+      <div className="grid grid-cols-3 overflow-hidden rounded-[10px] border border-hairline bg-raised">
         <Stat label="Total tracks" value={result.total} />
         <Stat label="Matched" value={result.matched} />
         <Stat label="Needs review" value={result.total - result.matched} warn={result.matched < result.total} />
@@ -483,7 +483,7 @@ function ImportDone({ result }: { result: ImportResult }) {
       <p className="type-callout text-secondary">{status.detail}</p>
 
       {(result.partial || result.duplicates > 0) && (
-        <ul className="flex flex-col gap-1 rounded-[10px] border border-hairline bg-white/[0.02] px-3.5 py-2.5 text-[12px] leading-[17px] text-tertiary">
+        <ul className="flex flex-col gap-1 rounded-[10px] border border-hairline bg-raised px-3.5 py-2.5 text-[12px] leading-[17px] text-tertiary">
           {result.partial && (
             <li>Spotify stopped answering before the end of the list. Everything read was kept; nothing was substituted.</li>
           )}
@@ -492,7 +492,7 @@ function ImportDone({ result }: { result: ImportResult }) {
       )}
 
       {result.unmatched.length > 0 && (
-        <details className="group rounded-[10px] border border-hairline bg-white/[0.02]">
+        <details className="group rounded-[10px] border border-hairline bg-raised">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 type-callout-emphasized text-secondary hover:text-primary">
             <span className="flex items-center gap-1.5">
               <Radio size={14} />
@@ -519,7 +519,7 @@ function ImportDone({ result }: { result: ImportResult }) {
 
 function Stat({ label, value, warn }: { label: string; value: number; warn?: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-0.5 border-white/[0.07] px-2 py-2.5 [&:not(:last-child)]:border-r-[0.5px]">
+    <div className="flex flex-col items-center gap-0.5 border-hairline px-2 py-2.5 [&:not(:last-child)]:border-r-[0.5px]">
       <span className={`text-[17px] leading-[22px] font-bold tabular-nums ${warn ? 'text-red' : 'text-primary'}`}>{value}</span>
       <span className="type-caption-2 text-tertiary">{label}</span>
     </div>

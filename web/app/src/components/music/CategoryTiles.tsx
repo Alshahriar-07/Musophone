@@ -38,7 +38,7 @@ function useNearViewport<T extends HTMLElement>(rootMargin = '600px') {
 }
 
 const tile =
-  'group/tile relative flex aspect-video items-end overflow-hidden rounded-[10px] border border-hairline bg-panel px-3.5 py-3 transition-[transform,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-hairline-strong hover:bg-raised';
+  'group/tile relative flex aspect-[16/10] items-end overflow-hidden rounded-[8px] bg-panel px-3 py-2.5 transition-[transform,background-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lift';
 
 function CategoryTile({ category }: { category: Category }) {
   const { ready } = useYouTubeReady();
@@ -82,7 +82,7 @@ function CategoryTile({ category }: { category: Category }) {
             style={{ backgroundColor: category.color }}
           />
         )}
-        <span className="relative text-[13.5px] font-semibold tracking-[-0.01em] text-primary">{category.title}</span>
+        <span className="relative text-[13px] font-semibold tracking-[-0.012em] text-primary">{category.title}</span>
       </PrefetchLink>
     </li>
   );
@@ -97,9 +97,9 @@ export function CategoryTiles({ groups }: { groups: CategoryGroup[] }) {
   return (
     <>
       {groups.map((group) => (
-        <section key={group.title} className="pt-5" aria-label={group.title}>
+        <section key={group.title} className="pt-4" aria-label={group.title}>
           <h2 className="ui-page ui-section-title">{group.title}</h2>
-          <ul className="ui-page mt-3 mb-8 grid grid-cols-4 gap-3 max-lg:grid-cols-3 max-[607px]:grid-cols-2">
+          <ul className="ui-page mt-3 mb-8 grid grid-cols-4 gap-3.5 max-lg:grid-cols-3 max-[607px]:grid-cols-2 max-[430px]:grid-cols-1">
             {group.categories.map((category) => (
               <CategoryTile key={`${category.title}-${category.link.params}`} category={category} />
             ))}

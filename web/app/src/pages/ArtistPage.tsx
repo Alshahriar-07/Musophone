@@ -118,12 +118,12 @@ export default function ArtistPage() {
             <PlayIcon size={26} />
           </button>
           {!apple && appleUngranted.length > 0 && (
-            // The lyrics panel's permission notice, as a pill over the photograph.
-            <div className="mt-3 flex items-center gap-2.5 rounded-full border border-hairline bg-black/45 py-1.5 pr-2 pl-3.5 text-[12px] text-primary backdrop-blur-md">
+            // The permission notice, as a quiet inline note over the photograph.
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-[4px] bg-black/40 px-2.5 py-1 text-[11px] text-secondary backdrop-blur-sm">
               <span>Apple Music artist art needs the extension’s permission.</span>
               <button
-                className="flex-none rounded-full bg-white/[0.14] px-2.5 py-1 text-[11.5px] font-semibold text-primary hover:bg-white/[0.22]"
-                // Stays until the extension confirms the grant (checked when this tab comes back).
+                className="flex-none font-medium text-primary underline decoration-hairline-strong underline-offset-2 hover:decoration-primary"
+                // Stays until the extension confirms the grant (checked when this tab is active again).
                 onClick={requestAppleAccess}
               >
                 Allow

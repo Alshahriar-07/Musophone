@@ -162,7 +162,7 @@ export function AppShell() {
   }
 
   return (
-    <div className="relative isolate flex h-full h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-stage">
+    <div className="relative isolate flex h-dvh w-full flex-col overflow-hidden bg-stage">
       {/* The still charcoal stage: one light from above, no ornament. */}
       <div className="app-ambient" aria-hidden="true">
         <span className="app-ambient__light app-ambient__light--one" />
@@ -172,12 +172,10 @@ export function AppShell() {
         <span className="app-ambient__vignette" />
       </div>
 
-      {/* Main Desktop Grid: Sidebar + Scrollable View + Persistent Bottom Player Bar */}
-      {/* On a phone the mini player and the bottom navigation are two rows, so
-          the page gives back their combined height rather than the bar's. */}
-      <div className="flex h-[calc(100%-88px)] min-h-0 w-full flex-1 gap-2 overflow-hidden p-2 max-sm:h-[calc(100%-132px)] max-sm:gap-0 max-sm:p-0">
+      {/* Application body: the rail and the page share one flex row and one height. */}
+      <div className="flex min-h-0 w-full flex-1 overflow-hidden">
         <Sidebar />
-        <div className="ui-panel relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[14px] border-hairline max-sm:rounded-none max-sm:border-0">
+        <div className="ui-panel relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-y-0 border-r-0 border-l border-hairline max-sm:border-l-0">
           <TopBar />
           <div className="relative min-h-0 flex-1 overflow-hidden">
             <main
@@ -194,8 +192,8 @@ export function AppShell() {
         </div>
       </div>
 
-      {/* The persistent dock: the one element that never scrolls. */}
-      <div className="relative z-(--z-web-chrome) h-[88px] w-full shrink-0 px-2 pb-2 max-sm:h-[72px] max-sm:px-0 max-sm:pb-0">
+      {/* The persistent dock: its own row at the foot, never scrolling. */}
+      <div className="relative z-(--z-web-chrome) h-(--player-bar-height) w-full shrink-0 max-sm:h-16">
         <PlayerBar />
       </div>
       <MobileNav />

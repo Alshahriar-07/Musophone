@@ -74,7 +74,7 @@ export function CreatePlaylistDialog({ onClose, onCreated }: CreatePlaylistDialo
       <form id="create-playlist" className="flex flex-col gap-4" onSubmit={submit}>
         <div className="flex items-start gap-3.5">
           <span
-            className="grid size-[76px] flex-none place-items-center overflow-hidden rounded-[9px] border border-hairline bg-white/[0.035] text-tertiary"
+            className="grid size-[76px] flex-none place-items-center overflow-hidden rounded-[9px] border border-hairline bg-raised text-tertiary"
             aria-hidden="true"
           >
             <Music size={28} strokeWidth={1.8} />

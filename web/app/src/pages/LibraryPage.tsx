@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
+import { PrefetchLink } from '@/components/PrefetchLink';
 import { CircleLockup, SquareLockup, VideoLockup } from '@/components/music/Lockups';
 import { PlaylistActions } from '@/components/playlists/PlaylistActions';
 import { EmptyState, LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
@@ -73,6 +74,27 @@ export default function LibraryPage() {
         title={title}
         trailing={signedIn && section === 'playlists' ? <PlaylistActions /> : undefined}
       />
+      <nav className="ui-page mb-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Library sections">
+        <ul className="flex min-w-max items-center gap-6 border-b border-hairline">
+          {(Object.keys(LIBRARY_SECTIONS) as (keyof typeof LIBRARY_SECTIONS)[]).map((key) => {
+            const active = key === section;
+            return (
+              <li key={key} className="relative">
+                <PrefetchLink
+                  to={`/library/${key}`}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex h-9 items-center text-[12px] transition-colors ${
+                    active ? 'font-medium text-primary' : 'text-secondary hover:text-primary'
+                  }`}
+                >
+                  {LIBRARY_SECTIONS[key].title}
+                </PrefetchLink>
+                {active && <span className="absolute inset-x-0 -bottom-px h-px bg-primary" aria-hidden="true" />}
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
       {!grid.length && !tracks.length && <EmptyState title="Nothing here yet" />}
       {grid.length > 0 && (
         <ul className={seeAllGrid} data-wide={grid.every((i) => i.wide) || undefined}>

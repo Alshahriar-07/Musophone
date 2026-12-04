@@ -104,7 +104,7 @@ interface MenuItemProps {
 export function MenuItem({ onSelect, icon, checked, destructive, disabled, trailing, children }: MenuItemProps) {
   return (
     <button
-      className="flex min-h-8 w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-start text-[13px] leading-[18px] text-primary transition-colors enabled:hover:bg-white/[0.065] focus-visible:bg-white/[0.065] disabled:text-tertiary data-destructive:text-destructive"
+      className="flex min-h-8 w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-start text-[13px] leading-[18px] text-primary transition-colors enabled:hover:bg-hover focus-visible:bg-hover disabled:text-tertiary data-destructive:text-destructive"
       role={checked === undefined ? 'menuitem' : 'menuitemradio'}
       aria-checked={checked === undefined ? undefined : !!checked}
       data-destructive={destructive || undefined}

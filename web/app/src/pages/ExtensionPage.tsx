@@ -108,87 +108,81 @@ function ConnectionCard({ status }: { status: ExtensionStatus }) {
   };
 
   return (
-    <aside className="ui-panel rounded-[12px] p-5 lg:sticky lg:top-4" aria-live="polite">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[13px] font-semibold text-primary">Connection Status</h2>
+    <aside className="lg:sticky lg:top-6 lg:border-l lg:border-hairline lg:pl-7" aria-live="polite">
+      <h2 className="text-[10.5px] font-semibold tracking-[0.11em] text-tertiary uppercase">Connection</h2>
+
+      <div className="mt-2.5 flex items-center gap-2">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-            connected
-              ? 'border-green/25 bg-green/10 text-green'
-              : status.state === 'checking'
-                ? 'animate-pulse border-[#e5a00d]/25 bg-[#e5a00d]/10 text-[#e5a00d]'
-                : 'border-hairline bg-white/[0.03] text-secondary'
+          className={`size-1.5 shrink-0 rounded-full ${
+            connected ? 'bg-green' : status.state === 'checking' ? 'animate-pulse bg-[#e5a00d]' : 'bg-tertiary/70'
           }`}
-        >
-          <span
-            className={`size-1.5 rounded-full ${
-              connected ? 'bg-green' : status.state === 'checking' ? 'bg-[#e5a00d]' : 'bg-tertiary'
-            }`}
-            aria-hidden="true"
-          />
+          aria-hidden="true"
+        />
+        <span className="text-[13px] font-medium text-primary">
           {connected ? 'Connected' : status.state === 'checking' ? 'Checking…' : 'Not detected'}
         </span>
+        <button
+          className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-tertiary transition-colors hover:text-primary disabled:opacity-50"
+          onClick={check}
+          disabled={checking}
+        >
+          <RefreshCw size={11} className={checking ? 'animate-spin' : ''} />
+          {checking ? 'Checking' : 'Check again'}
+        </button>
       </div>
 
-      <dl className="mt-4 flex flex-col gap-2 divide-y divide-white/[0.04]">
-        <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="text-[12px] text-tertiary">Website Host</dt>
-          <dd className="min-w-0 truncate text-right text-[12px] text-secondary font-mono" title={diagnostics.origin || undefined}>
-            {diagnostics.origin || 'unknown'}
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="text-[12px] text-tertiary">Browser Family</dt>
-          <dd className="text-[12px] text-secondary">
-            {diagnostics.browser === 'chromium' ? 'Chromium (Chrome, Edge, Brave)' : diagnostics.browser === 'firefox' ? 'Firefox' : 'Other'}
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="text-[12px] text-tertiary">Extension Runtime</dt>
-          <dd className="text-[12px] text-secondary">
-            {diagnostics.runtimeExposed ? 'Available' : 'Content script relay only'}
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="text-[12px] text-tertiary">Handshake Probes</dt>
-          <dd className="text-[12px] text-secondary">
-            {diagnostics.attempts} probe{diagnostics.attempts === 1 ? '' : 's'} · {diagnostics.elapsedMs} ms
-          </dd>
-        </div>
-        {connected && (
-          <div className="flex items-baseline justify-between gap-3 pt-2">
-            <dt className="text-[12px] text-tertiary">Active Transport</dt>
-            <dd className="text-[12px] text-[#1ed760] font-medium">
-              {status.extension.bridge.transport === 'external' ? 'Direct (externally_connectable)' : 'Relay (content_script)'}
+      <p className="mt-2 text-[11.5px] leading-[17px] text-tertiary">{diagnostics.hint}</p>
+
+      <dl className="mt-5 flex flex-col text-[11.5px] leading-[16px]">
+        {[
+          {
+            label: 'Website host',
+            value: diagnostics.origin || 'unknown',
+            mono: true,
+          },
+          {
+            label: 'Browser family',
+            value: diagnostics.browser === 'chromium' ? 'Chromium' : diagnostics.browser === 'firefox' ? 'Firefox' : 'Other',
+          },
+          {
+            label: 'Extension runtime',
+            value: diagnostics.runtimeExposed ? 'Available' : 'Content script relay only',
+          },
+          {
+            label: 'Handshake',
+            value: `${diagnostics.attempts} probe${diagnostics.attempts === 1 ? '' : 's'} · ${diagnostics.elapsedMs} ms`,
+          },
+          ...(connected
+            ? [
+                {
+                  label: 'Transport',
+                  value: status.extension.bridge.transport === 'external' ? 'Direct' : 'Page relay',
+                },
+              ]
+            : []),
+        ].map((item) => (
+          <div key={item.label} className="flex items-baseline justify-between gap-4 border-b border-hairline py-2 last:border-b-0">
+            <dt className="shrink-0 text-tertiary">{item.label}</dt>
+            <dd
+              className={`min-w-0 text-right break-words text-secondary ${item.mono ? 'font-mono text-[10.5px]' : ''}`}
+              title={item.mono ? item.value : undefined}
+            >
+              {item.value}
             </dd>
           </div>
-        )}
+        ))}
+
         {diagnostics.ids.length > 0 && (
-          <div className="pt-2 flex flex-col gap-1.5">
-            <dt className="text-[12px] text-tertiary">Probed IDs</dt>
+          <div className="pt-2.5">
+            <dt className="text-[10px] font-semibold tracking-[0.08em] text-tertiary uppercase">Probed IDs</dt>
             {diagnostics.ids.map((id) => (
-              <dd key={id} className="break-all rounded-[5px] border border-hairline bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-secondary">
+              <dd key={id} className="mt-1.5 break-all font-mono text-[10.5px] leading-[15px] text-tertiary">
                 {id}
               </dd>
             ))}
           </div>
         )}
       </dl>
-
-      <p className="mt-4 text-[12px] text-secondary leading-relaxed">{diagnostics.hint}</p>
-
-      <button
-        className="ui-btn ui-btn-primary mt-4 w-full disabled:opacity-50"
-        onClick={check}
-        disabled={checking}
-      >
-        <RefreshCw size={14} className={checking ? 'animate-spin' : ''} />
-        {checking ? 'Checking…' : 'Check again'}
-      </button>
-
-      <p className="mt-3 text-[11px] text-tertiary leading-normal">
-        Requires an active handshake challenge response. The extension service worker wakes up automatically upon probing.
-      </p>
     </aside>
   );
 }
@@ -220,38 +214,39 @@ export default function ExtensionPage() {
   const selectedDownload = DOWNLOADS.find((d) => d.browser === chosen);
 
   return (
-    <div className={settingsUi.centered}>
-      <PageHeader title="MusoPhone Extension" />
-      <div className={settingsUi.body}>
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,340px)]">
+    <div className="mx-auto w-full max-w-[calc(1080px+2*var(--body-gutter))]">
+      <PageHeader title="Extension" />
+      <div className="ui-page mt-1 mb-[120px]">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-10">
           <div className="flex min-w-0 flex-col">
             {/* Desktop Native Engine Banner */}
             {isDesktop && (
-              <section className="mb-4 flex gap-3 rounded-[12px] border border-hairline bg-panel p-4">
-                <span className="mt-1 size-1.5 shrink-0 rounded-full bg-green" aria-hidden="true" />
+              <section className="flex gap-3 border-y border-hairline py-3">
+                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-green" aria-hidden="true" />
                 <div>
-                <p className="text-[13px] font-semibold text-primary">MusoPhone Windows Desktop Engine Active</p>
-                <p className="mt-1 text-[12px] leading-[18px] text-secondary">
-                  You are using the standalone Windows desktop application. All YouTube streams, lyrics providers, and
-                  Discord Rich Presence are handled natively by the desktop engine. No browser extension is needed!
-                </p>
+                  <p className="text-[12.5px] font-medium text-primary">Desktop engine active</p>
+                  <p className="mt-0.5 text-[11.5px] leading-[17px] text-tertiary">
+                    Streams, lyrics and Discord Rich Presence are handled natively. No browser extension is needed.
+                  </p>
                 </div>
               </section>
             )}
 
-            {/* Hero Card */}
-            <section className="ui-panel flex items-center gap-4 rounded-[12px] px-5 py-4">
-              <LogoMark size={38} />
-              <div className="min-w-0">
-                <p className="text-[14px] font-semibold text-primary">MusoPhone Companion Extension</p>
-                <p className="mt-0.5 text-[12.5px] leading-[18px] text-secondary">
+            {/* Identity and purpose, as an editorial lead — not a card. */}
+            <section className="flex items-start gap-4 pt-1 pb-6">
+              <span className="grid size-11 shrink-0 place-items-center rounded-[9px] border border-hairline bg-raised">
+                <LogoMark size={26} />
+              </span>
+              <div className="min-w-0 max-w-[560px]">
+                <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-primary">MusoPhone Companion</h2>
+                <p className="mt-1 text-[12px] leading-[18px] text-tertiary">
                   Connects the web player to YouTube Music, Spotify and Discord across Chrome, Edge, Brave and Firefox.
                 </p>
               </div>
             </section>
 
             {/* Connection Overview Group */}
-            <section className={`${settingsUi.group} mt-4`} aria-live="polite">
+            <section className={settingsUi.group} aria-live="polite">
               <div className={settingsUi.row}>
                 <span>Status</span>
                 <span className={settingsUi.value}>
@@ -287,7 +282,7 @@ export default function ExtensionPage() {
 
             {/* Update Available Banner */}
             {update.state === 'available' && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <a
                   className={`${settingsUi.group} ${settingsUi.download}`}
                   href={forUpdate.href}
@@ -305,10 +300,10 @@ export default function ExtensionPage() {
                   <ChevronRight size={16} strokeWidth={2.4} className={settingsUi.chevron} />
                 </a>
                 {updating && (
-                  <ol className="ui-panel mt-3 space-y-2 rounded-[12px] p-4 text-[12.5px] text-secondary">
+                  <ol className="mt-3 space-y-2 border-l border-hairline pl-4 text-[12px] text-secondary">
                     {forUpdate.updateSteps.map((step, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <span className="grid size-5 flex-none place-items-center rounded-[5px] border border-hairline bg-white/[0.04] text-[11px] font-semibold text-primary">
+                        <span className="grid size-5 flex-none place-items-center rounded-[5px] border border-hairline bg-raised text-[11px] font-semibold text-primary">
                           {idx + 1}
                         </span>
                         <span className="leading-relaxed">{step}</span>
@@ -319,41 +314,33 @@ export default function ExtensionPage() {
               </div>
             )}
 
-            <p className={settingsUi.footer}>
-              The extension securely handles authenticated API requests that web browsers restrict under CORS policy.
+            <p className="mt-2 mb-1 max-w-[560px] text-[10.5px] leading-[15px] text-tertiary">
+              The extension handles authenticated requests that browsers restrict under CORS policy.
             </p>
 
             {/* Downloads Section */}
-            <h2 className={settingsUi.sectionHeader}>Get the Extension</h2>
-            <section className="grid gap-2.5">
+            <h2 className={settingsUi.sectionHeader}>Get the extension</h2>
+            <section className={settingsUi.group}>
               {downloads.map(({ browser, title, detail, href, Icon }) => (
-                <div
-                  key={browser}
-                  className="ui-card rounded-[12px] p-4"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="grid size-10 flex-none place-items-center rounded-[8px] border border-hairline bg-white/[0.04] text-primary">
-                        <Icon size={20} />
+                <div key={browser} className="border-b border-hairline last:border-b-0">
+                  <div className="grid grid-cols-[20px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2.5 px-3.5 py-3 sm:grid-cols-[20px_minmax(0,1fr)_auto]">
+                    <Icon size={17} className="text-secondary" />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <h3 className="truncate text-[12.5px] font-medium text-primary">{title}</h3>
+                        {browser === currentBrowser && (
+                          <span className="text-[9.5px] font-medium tracking-[0.06em] text-tertiary uppercase">This browser</span>
+                        )}
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="truncate text-[13px] font-semibold text-primary">{title}</h3>
-                          {browser === currentBrowser && (
-                            <span className="rounded-full border border-hairline bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-secondary">
-                              Your Browser
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-[11.5px] text-secondary">{detail}</p>
-                      </div>
+                      <p className="mt-0.5 text-[11px] leading-[15px] text-tertiary">{detail}</p>
                     </div>
-                    <div className="flex items-center gap-2 flex-none">
+                    <div className="col-start-2 flex w-fit items-center gap-1.5 sm:col-start-3 sm:justify-self-end">
                       <button
-                        className="ui-btn ui-btn-secondary ui-btn-sm"
+                        className="h-7 rounded-[5px] px-2 text-[11px] font-medium text-tertiary transition-colors hover:bg-hover hover:text-primary"
                         onClick={() => setChosen(chosen === browser ? null : browser)}
+                        aria-expanded={chosen === browser}
                       >
-                        {chosen === browser ? 'Hide Steps' : 'Instructions'}
+                        {chosen === browser ? 'Hide steps' : 'Instructions'}
                       </button>
                       <a
                         className="ui-btn ui-btn-primary ui-btn-sm"
@@ -367,17 +354,17 @@ export default function ExtensionPage() {
                   </div>
 
                   {chosen === browser && selectedDownload && (
-                    <div className="mt-4 border-t border-hairline pt-3.5">
-                      <h4 className="mb-2.5 text-[10.5px] font-semibold tracking-[0.1em] text-tertiary uppercase">
-                        Installation Steps
+                    <div className="border-t border-hairline px-3.5 pt-3 pb-4 sm:pl-[48px]">
+                      <h4 className="mb-2.5 text-[10px] font-semibold tracking-[0.1em] text-tertiary uppercase">
+                        Installation steps
                       </h4>
-                      <ol className="space-y-2 text-[12.5px] text-secondary">
+                      <ol className="space-y-2 text-[12px] leading-[18px] text-secondary">
                         {selectedDownload.steps.map((step, idx) => (
                           <li key={idx} className="flex items-start gap-2.5">
-                            <span className="grid size-5 flex-none place-items-center rounded-[5px] border border-hairline bg-white/[0.04] text-[11px] font-semibold text-primary">
-                              {idx + 1}
+                            <span className="mt-px w-3.5 flex-none text-right text-[10.5px] tabular-nums text-tertiary">
+                              {idx + 1}.
                             </span>
-                            <span className="leading-relaxed">{step}</span>
+                            <span>{step}</span>
                           </li>
                         ))}
                       </ol>
@@ -388,7 +375,7 @@ export default function ExtensionPage() {
             </section>
 
             {/* Integrations Section */}
-            <h2 className={settingsUi.sectionHeader}>Supported Integrations</h2>
+            <h2 className={settingsUi.sectionHeader}>Supported integrations</h2>
             <section className={settingsUi.group}>
               {INTEGRATIONS.map((integration) => (
                 <div key={integration.name} className={settingsUi.integration}>
@@ -407,26 +394,25 @@ export default function ExtensionPage() {
               ))}
             </section>
 
-            {auth.state === 'ready' && auth.auth.problem && (
-              <p className={settingsUi.footer}>YouTube Music: {auth.auth.problem}.</p>
-            )}
-
-            <p className={settingsUi.footer}>
-              Credentials and session cookies remain securely stored inside the extension sandbox.
-            </p>
-            <p className={settingsUi.footer}>
-              Canvas settings, Discord Rich Presence and Listen Together configurations are managed in{' '}
-              <PrefetchLink to="/settings" className={settingsUi.inlineLink}>
-                Settings
-              </PrefetchLink>
-              .
-            </p>
-            <p className={settingsUi.footer}>
-              MusoPhone Extension by Al Shahriar Sowan · Eagox Studio.{' '}
-              <PrefetchLink to="/about" className={settingsUi.inlineLink}>
-                About &amp; Credits
-              </PrefetchLink>
-            </p>
+            <div className="mt-6 flex flex-col gap-1.5 border-t border-hairline pt-3.5 text-[10.5px] leading-[15px] text-tertiary">
+              {auth.state === 'ready' && auth.auth.problem && (
+                <p className="text-secondary">YouTube Music: {auth.auth.problem}.</p>
+              )}
+              <p>Credentials and session cookies stay inside the extension sandbox.</p>
+              <p>
+                Canvas, Discord Rich Presence and Listen Together are managed in{' '}
+                <PrefetchLink to="/settings" className={settingsUi.inlineLink}>
+                  Settings
+                </PrefetchLink>
+                .
+              </p>
+              <p>
+                MusoPhone Extension by Al Shahriar Sowan · Eagox Studio.{' '}
+                <PrefetchLink to="/about" className={settingsUi.inlineLink}>
+                  About &amp; Credits
+                </PrefetchLink>
+              </p>
+            </div>
           </div>
 
           <ConnectionCard status={status} />

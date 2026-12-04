@@ -135,7 +135,14 @@ function playlistTracks(page: YTMusic.Playlist): Paged<Track[]> {
 export async function fetchPlaylist(id: string): Promise<{ page: PlaylistPage; more: Paged<Track[]>['next'] }> {
   const yt = await getMusicClient();
   const playlist = await yt.music.getPlaylist(id);
-  return { page: mapPlaylist(id, playlist), more: playlistTracks(playlist).next };
+  return {
+    page: mapPlaylist(id, {
+      header: (playlist as unknown as { header?: unknown }).header,
+      items: playlist.items,
+      info: (playlist as unknown as { info?: { is_editable?: boolean } }).info,
+    }),
+    more: playlistTracks(playlist).next,
+  };
 }
 
 /** See All, moods and genres: whatever the browse id renders as. */
@@ -348,6 +355,17 @@ export async function removeFromPlaylist(playlistId: string, videoIds: string[])
  * A new private playlist holding [videoIds], as YtMusicRepository.createPlaylist
  * makes one (InnerTube `playlist/create`). Returns its id, without the VL.
  */
+export async function deletePlaylist(playlistId: string): Promise<void> {
+  const yt = await getSignedInnertube();
+  const response = await yt.actions.execute('/playlist/delete', {
+    playlistId: playlistId.replace(/^VL/, ''),
+    client: 'YTMUSIC',
+  });
+  if (response.success === false || (typeof response.status_code === 'number' && response.status_code >= 400)) {
+    throw new Error('YouTube Music did not delete this playlist. Playlists you only saved cannot be deleted.');
+  }
+}
+
 export async function createPlaylist(title: string, videoIds: string[], description = ''): Promise<string> {
   const yt = await getSignedInnertube();
   const response = await yt.actions.execute('/playlist/create', {

@@ -38,18 +38,19 @@ function shelvesFor(results: SearchResults): Shelf[] {
   ].filter((s): s is Shelf => !!s);
 }
 
-const sectionTitle = 'ui-page ui-section-title mt-7 mb-1 flex items-center';
-// Top Results: 3 columns of charcoal cards with 84px artwork.
+const sectionTitle = 'ui-page ui-section-title mt-8 mb-2 flex items-center';
+// Top Results: two columns of borderless rows — cover, name, credit — with a
+// hover surface. No card chrome around each result.
 const topGrid =
-  'ui-page mt-3 mb-8 grid grid-cols-3 gap-3 max-lg:grid-cols-2 max-[607px]:grid-cols-[minmax(0,1fr)]';
-// The card is a relative box and the play/link layer fills it: a playable
-// item's track menu is a sibling over the card's bottom-right corner, because a
+  'ui-page mb-9 grid grid-cols-2 gap-x-8 max-[800px]:grid-cols-1';
+// The row is a relative box and the play/link layer fills it: a playable
+// item's track menu is a sibling over the row's trailing edge, because a
 // button can't be nested inside the card's own link or button.
-const topCard = 'ui-card group/top relative rounded-[12px] p-2';
+const topCard = 'group/top relative rounded-[6px] transition-colors hover:bg-hover';
 const top =
-  'grid min-h-[96px] w-full grid-cols-[80px_minmax(0,1fr)] items-center gap-x-3.5 rounded-[8px] px-2 py-2 text-left focus-visible:outline-offset-4';
+  'grid w-full grid-cols-[56px_minmax(0,1fr)] items-center gap-x-3 px-1.5 py-2 text-left focus-visible:outline-offset-2';
 const topMenu =
-  'absolute right-2 bottom-2 z-3 grid size-7 place-items-center rounded-full text-secondary opacity-0 transition-opacity duration-100 ease-in group-hover/top:opacity-100 focus-visible:opacity-100 hover:bg-white/[0.08] hover:text-primary data-open:opacity-100';
+  'absolute right-2 top-1/2 z-3 grid size-7 -translate-y-1/2 place-items-center rounded-[4px] text-secondary opacity-0 transition-opacity duration-100 ease-in group-hover/top:opacity-100 focus-visible:opacity-100 hover:bg-hover hover:text-primary data-open:opacity-100';
 const topText = 'flex min-w-0 flex-col gap-0.5';
 
 function TopResult({ item }: { item: MusicItem }) {
@@ -68,12 +69,12 @@ function TopResult({ item }: { item: MusicItem }) {
 
   const body = (
     <>
-      <div className="w-[80px] shrink-0">
-        <Artwork src={item.thumbnail} displayWidth={80} radius={item.kind === 'artist' ? '50%' : '7px'} />
+      <div className="w-14 shrink-0">
+        <Artwork src={item.thumbnail} displayWidth={56} radius={item.kind === 'artist' ? '50%' : '4px'} />
       </div>
       <div className={playable ? `${topText} pr-9` : topText}>
-        <span className="line-clamp-2 text-[13px] font-semibold leading-[17px] text-primary">{item.title}</span>
-        <span className="truncate text-[12px] text-secondary">
+        <span className="line-clamp-1 text-[12.5px] font-medium leading-[17px] text-primary">{item.title}</span>
+        <span className="truncate text-[11px] text-tertiary">
           {[KIND_LABEL[item.kind], item.kind === 'artist' ? null : item.artists.map((a) => a.name).join(', ')].filter(Boolean).join(' · ')}
         </span>
       </div>
@@ -108,7 +109,7 @@ function ResultsSkeleton() {
       <div className={topGrid} aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className={`${topCard} ${top}`}>
-            <SkeletonBlock width={80} height={80} radius="var(--radius-artwork-small)" />
+            <SkeletonBlock width={56} height={56} radius="var(--radius-artwork-small)" />
             <div className={topText}>
               <SkeletonLine lineHeight={20} fontSize={15} width="70%" />
               <SkeletonLine lineHeight={15} fontSize={12} width="40%" />
@@ -176,7 +177,7 @@ export default function SearchPage() {
         a layer behind it, not on the bar: an element with a backdrop-filter is a backdrop root, so
         the suggestions inside it could only blur the bar itself and showed the page underneath unblurred.
       */}
-      <div className="sticky top-0 z-[calc(var(--z-default)+5)] flex justify-center border-b border-hairline bg-panel/92 px-(--body-gutter) py-3 backdrop-blur-md">
+      <div className="sticky top-0 z-[calc(var(--z-default)+5)] flex justify-center border-b border-hairline bg-panel/92 px-(--body-gutter) py-2.5 backdrop-blur-md">
         <SearchField initial={query} onSearch={(q) => setParams(q ? { q } : {})} />
       </div>
       {missing ? <NeedsExtension what="and search YouTube Music" /> : query ? <Results query={query} /> : <Landing />}

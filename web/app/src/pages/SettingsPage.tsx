@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, ChevronRight, Puzzle, Users } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronRight, Monitor, Moon, Puzzle, Sun, Users } from 'lucide-react';
 import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react';
 import { SiApplemusic, SiDiscord, SiSpotify, SiYoutubemusic } from 'react-icons/si';
 import { PageHeader } from '@/components/PageHeader';
@@ -78,11 +78,15 @@ export default function SettingsPage() {
   const accent = useAppearance((s) => s.accent);
   const setAppearance = useAppearance((s) => s.setAppearance);
   const setAccent = useAppearance((s) => s.setAccent);
+  const themes = [
+    { id: 'light' as const, label: 'Light', Icon: Sun },
+    { id: 'dark' as const, label: 'Dark', Icon: Moon },
+    { id: 'system' as const, label: 'System', Icon: Monitor },
+  ];
   const shareHistory = useHistorySettings((s) => s.share);
   const setShareHistory = useHistorySettings((s) => s.setShare);
   const { setAutoplay, setCrossfade, setAutomix, setAutomixBars, setShowNerdStats } = usePlayer.getState();
   const [lyrics, setLyrics] = useState(false);
-  const dark = document.documentElement.dataset.appearance === 'dark';
   const activeAccent = ACCENTS.find((option) => option.id === accent) ?? ACCENTS[0];
   const present = extension.state === 'present';
   const discordText =
@@ -101,7 +105,27 @@ export default function SettingsPage() {
         <div className={settingsUi.column}>
         <h2 className={settingsUi.sectionHeader}>Appearance</h2>
         <section className={settingsUi.group}>
-          <div className="relative px-4 py-[13px]">
+          <div className={`${settingsUi.row} max-sm:flex-col max-sm:items-start max-sm:gap-2.5`}>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="font-medium">Theme</span>
+              <span className={settingsUi.rowDetail}>Follow the system or choose one appearance.</span>
+            </div>
+            <div className="ui-segmented shrink-0 max-sm:w-full" role="group" aria-label="Theme">
+              {themes.map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="ui-segment flex-1 gap-1.5"
+                  aria-pressed={appearance === id}
+                  onClick={() => setAppearance(id)}
+                >
+                  <Icon size={12} strokeWidth={1.8} aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="relative border-t border-hairline px-4 py-[13px]">
             <div className="flex items-center justify-between gap-4">
               <span className="text-[13px] font-medium text-primary">Accent colour</span>
               <span className="type-body-reduced text-secondary">{activeAccent.name}</span>

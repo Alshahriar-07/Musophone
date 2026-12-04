@@ -22,21 +22,26 @@ import { useScrubber } from './useScrubber';
 import { VolumeControl } from './VolumeControl';
 
 const transportButton =
-  'grid size-8 place-items-center rounded-full text-secondary transition-colors hover:text-primary active:scale-95 disabled:opacity-30 disabled:hover:text-secondary';
+  'grid size-7 place-items-center rounded-full text-secondary transition-[color,background-color,transform] duration-150 hover:bg-hover hover:text-primary active:scale-95 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-secondary max-sm:size-8';
 
 /**
- * The seek line: 3px at rest, 4px under the pointer, with the accent showing
- * the played part. Times sit at the two ends in tabular figures.
+ * The seek line: a hairline that grows by one pixel under the pointer. On a
+ * phone it lives on the dock's top edge, where it costs no height.
  */
 function SeekBar() {
   const { bar, elapsed, remaining, dragging, handlers } = useScrubber();
   return (
-    <div className="group/scrub flex w-full max-w-[520px] items-center gap-2.5 max-sm:hidden">
-      <span ref={elapsed} className="w-9 text-right text-[11px] tabular-nums text-tertiary">
+    <div className="group/scrub flex w-full max-w-[460px] items-center gap-2.5 max-sm:absolute max-sm:inset-x-0 max-sm:top-0 max-sm:z-10 max-sm:max-w-none max-sm:gap-0">
+      <span ref={elapsed} className="w-8 text-right text-[10px] tabular-nums text-tertiary max-sm:hidden">
         0:00
       </span>
-      <div className="relative flex h-3 flex-1 cursor-pointer touch-none items-center" data-scrubber data-dragging={dragging || undefined} {...handlers}>
-        <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-white/[0.13] transition-[height] duration-150 group-hover/scrub:h-1">
+      <div
+        className="relative flex h-2.5 flex-1 cursor-pointer touch-none items-center max-sm:h-1"
+        data-scrubber
+        data-dragging={dragging || undefined}
+        {...handlers}
+      >
+        <div className="relative h-[2px] w-full overflow-hidden rounded-full bg-hairline-strong transition-[height] duration-150 group-hover/scrub:h-[3px] max-sm:h-[2px]">
           <MixWindowHighlight />
           <div
             ref={bar}
@@ -44,7 +49,7 @@ function SeekBar() {
           />
         </div>
       </div>
-      <span ref={remaining} className="w-9 text-left text-[11px] tabular-nums text-tertiary">
+      <span ref={remaining} className="w-8 text-left text-[10px] tabular-nums text-tertiary max-sm:hidden">
         0:00
       </span>
     </div>
@@ -52,9 +57,8 @@ function SeekBar() {
 }
 
 /**
- * The dock: what is playing on the left, the transport and the seek line in
- * the middle, the listening tools on the right. One charcoal pane, one
- * hairline, no glass: the artwork provides the colour.
+ * The dock: what is playing on the left, transport and progress in the centre,
+ * listening tools on the right. One quiet pane; the cover supplies the light.
  */
 export function PlayerBar() {
   const sidePanel = useUi((s) => s.sidePanel);
@@ -76,93 +80,102 @@ export function PlayerBar() {
 
   return (
     <div
-      className="relative flex h-full w-full items-center justify-between gap-4 overflow-hidden rounded-[14px] border border-hairline bg-panel px-4 shadow-dock max-sm:gap-2 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-3"
+      className="relative flex h-full w-full items-center overflow-hidden border-t border-hairline bg-panel px-4 shadow-dock max-sm:px-3"
       role="region"
       aria-label="Player"
     >
       {/* A whisper of the cover's own light at the leading edge. */}
       {tint && (
         <div
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-[0.14]"
-          style={{ backgroundImage: `linear-gradient(90deg, ${tint}, transparent 78%)` }}
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 opacity-[0.1]"
+          style={{ backgroundImage: `linear-gradient(90deg, ${tint}, transparent 85%)` }}
           aria-hidden="true"
         />
       )}
 
-      {/* What is playing */}
-      <div className="relative flex min-w-[180px] max-w-[30%] items-center gap-2 max-md:max-w-[40%]">
-        <Lcd />
-        {hasTrack && (
-          <div className="flex items-center gap-0.5 max-md:hidden">
-            <FavoriteButton videoId={videoId} className="ui-icon-btn size-8" />
-            {track && <TrackMenu track={track} className="ui-icon-btn size-8" placement="above-start" />}
-          </div>
-        )}
-      </div>
+      <div className="relative z-1 grid h-full w-full min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,520px)_minmax(0,1fr)] items-center gap-3 max-lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)_auto] max-lg:gap-2 max-sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+        {/* What is playing */}
+        <div className="flex min-w-0 items-center gap-1">
+          <Lcd />
+          {hasTrack && (
+            <div className="flex items-center gap-0.5 max-xl:hidden">
+              <FavoriteButton videoId={videoId} className="ui-icon-btn size-7" size={15} />
+              {track && <TrackMenu track={track} className="ui-icon-btn size-7" placement="above-start" />}
+            </div>
+          )}
+        </div>
 
-      {/* Transport */}
-      <div className="flex max-w-[46%] flex-1 flex-col items-center justify-center gap-1.5 max-sm:max-w-none max-sm:flex-none">
-        <div className="flex items-center gap-3.5 max-sm:gap-2">
-          <button className={`${transportButton} max-sm:hidden aria-pressed:text-key`} aria-label="Shuffle" aria-pressed={shuffle} title="Shuffle" onClick={toggleShuffle}>
-            <ShuffleIcon size={15} />
-          </button>
-          <button className={transportButton} disabled={!hasTrack} aria-label="Previous" title="Previous" onClick={previous}>
-            <BackwardIcon size={17} />
+        {/* Transport and progress */}
+        <div className="flex min-w-0 flex-col items-center justify-center gap-0.5">
+          <div className="flex items-center justify-center gap-1 max-sm:gap-0.5">
+            <button
+              className={`${transportButton} max-sm:hidden aria-pressed:text-key`}
+              aria-label="Shuffle"
+              aria-pressed={shuffle}
+              title="Shuffle"
+              onClick={toggleShuffle}
+            >
+              <ShuffleIcon size={13} />
+            </button>
+            <button className={transportButton} disabled={!hasTrack} aria-label="Previous" title="Previous" onClick={previous}>
+              <BackwardIcon size={15} />
+            </button>
+            <button
+              className="grid size-8 place-items-center rounded-full bg-action text-action-ink shadow-[0_2px_10px_rgb(0_0_0/0.22)] transition-[transform,background-color] duration-150 hover:scale-[1.05] hover:bg-[var(--action-bg-hover)] active:scale-95 disabled:opacity-30 disabled:hover:scale-100"
+              disabled={!hasTrack}
+              aria-label={playing ? 'Pause' : 'Play'}
+              title={playing ? 'Pause' : 'Play'}
+              onClick={togglePlay}
+            >
+              {playing ? <PauseIcon size={15} /> : <PlayIcon size={15} />}
+            </button>
+            <button className={transportButton} disabled={!hasTrack || !hasNext} aria-label="Next" title="Next" onClick={next}>
+              <ForwardIcon size={15} />
+            </button>
+            <button
+              className={`${transportButton} max-sm:hidden aria-pressed:text-key`}
+              aria-label={repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat'}
+              aria-pressed={repeat !== 'off'}
+              title="Repeat"
+              onClick={cycleRepeat}
+            >
+              {repeat === 'one' ? <RepeatOneIcon size={13} /> : <RepeatIcon size={13} />}
+            </button>
+          </div>
+          <SeekBar />
+        </div>
+
+        {/* Listening tools */}
+        <div className="flex min-w-0 items-center justify-end gap-0.5 text-secondary">
+          <VolumeControl inline className="mr-0.5 max-lg:hidden" iconSize={15} />
+          <span className="mx-0.5 hidden h-3.5 w-px bg-hairline xl:block" aria-hidden="true" />
+          <button
+            className="ui-icon-btn size-8 aria-pressed:text-key max-sm:hidden"
+            aria-label="Lyrics"
+            title="Lyrics"
+            aria-pressed={sidePanel === 'lyrics'}
+            onClick={() => toggleSidePanel('lyrics')}
+          >
+            {sidePanel === 'lyrics' ? <LyricsActiveIcon size={15} /> : <LyricsIcon size={15} />}
           </button>
           <button
-            className="grid size-9 place-items-center rounded-full bg-action text-action-ink transition-transform hover:scale-[1.04] active:scale-95 disabled:opacity-30 disabled:hover:scale-100"
-            disabled={!hasTrack}
-            aria-label={playing ? 'Pause' : 'Play'}
-            title={playing ? 'Pause' : 'Play'}
-            onClick={togglePlay}
+            className="ui-icon-btn size-8 aria-pressed:text-key"
+            aria-label="Up Next"
+            title="Up Next"
+            aria-pressed={sidePanel === 'up-next'}
+            onClick={() => toggleSidePanel('up-next')}
           >
-            {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
-          </button>
-          <button className={transportButton} disabled={!hasTrack || !hasNext} aria-label="Next" title="Next" onClick={next}>
-            <ForwardIcon size={17} />
+            <UpNextIcon size={15} />
           </button>
           <button
-            className={`${transportButton} max-sm:hidden aria-pressed:text-key`}
-            aria-label={repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat'}
-            aria-pressed={repeat !== 'off'}
-            title="Repeat"
-            onClick={cycleRepeat}
+            className="ui-icon-btn size-8 max-lg:hidden"
+            aria-label="Open full screen player"
+            title="Full screen player"
+            onClick={() => openFullScreen(true)}
           >
-            {repeat === 'one' ? <RepeatOneIcon size={15} /> : <RepeatIcon size={15} />}
+            <Maximize2 size={13} />
           </button>
         </div>
-        <SeekBar />
-      </div>
-
-      {/* Listening tools */}
-      <div className="relative flex min-w-[170px] max-w-[30%] items-center justify-end gap-0.5 text-secondary">
-        <button
-          className="ui-icon-btn size-8 aria-pressed:text-key"
-          aria-label="Lyrics"
-          title="Lyrics"
-          aria-pressed={sidePanel === 'lyrics'}
-          onClick={() => toggleSidePanel('lyrics')}
-        >
-          {sidePanel === 'lyrics' ? <LyricsActiveIcon size={17} /> : <LyricsIcon size={17} />}
-        </button>
-        <button
-          className="ui-icon-btn size-8 aria-pressed:text-key"
-          aria-label="Up Next"
-          title="Up Next"
-          aria-pressed={sidePanel === 'up-next'}
-          onClick={() => toggleSidePanel('up-next')}
-        >
-          <UpNextIcon size={17} />
-        </button>
-        <VolumeControl className="ui-icon-btn size-8 max-sm:hidden" iconSize={17} />
-        <button
-          className="ui-icon-btn size-8 max-sm:hidden"
-          aria-label="Open full screen player"
-          title="Full screen player"
-          onClick={() => openFullScreen(true)}
-        >
-          <Maximize2 size={15} />
-        </button>
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ export function LyricsSkeleton() {
       {linePaddings.map((width, idx) => (
         <div
           key={idx}
-          className={`h-5 rounded-[6px] bg-white/[0.07] ${width} ${idx === 2 || idx === 3 ? 'h-6 bg-white/[0.14]' : ''}`}
+          className={`h-5 rounded-[6px] bg-raised ${width} ${idx === 2 || idx === 3 ? 'h-6 bg-raised' : ''}`}
           style={{
             animationDelay: `${idx * 100}ms`,
             animationDuration: '1.4s',

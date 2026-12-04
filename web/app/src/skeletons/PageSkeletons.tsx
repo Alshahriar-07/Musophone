@@ -1,5 +1,6 @@
 import { PageHeader } from '@/components/PageHeader';
 import { SkeletonBlock, SkeletonLine } from '@/components/Skeleton';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { DetailSkeleton } from './DetailSkeleton';
 import { ShelfSkeleton } from './ShelfSkeleton';
 
@@ -11,8 +12,18 @@ const sectionTitle = 'mx-(--body-gutter) mt-3';
 export function HomeSkeleton() {
   return (
     <div aria-busy="true">
-      <PageHeader title="Home" />
-      <ShelfSkeleton kind="editorial" />
+      <PageHeader title="Home" trailing={<ThemeToggle />} />
+      <div className="ui-page mt-2 grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 9 }, (_, i) => (
+          <div key={i} className="flex h-14 items-center gap-3 px-1.5">
+            <SkeletonBlock width={44} height={44} radius="5px" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <SkeletonLine lineHeight={12} fontSize={12} width="58%" />
+              <SkeletonLine lineHeight={10} fontSize={11} width="34%" />
+            </div>
+          </div>
+        ))}
+      </div>
       <ShelfSkeleton kind="tracks" />
       <ShelfSkeleton kind="square" />
       <ShelfSkeleton kind="square" />
@@ -23,7 +34,7 @@ export function HomeSkeleton() {
 export function NewSkeleton() {
   return (
     <div aria-busy="true">
-      <PageHeader title="New" />
+      <PageHeader title="Explore" />
       <ShelfSkeleton kind="editorial" title={false} />
       <ShelfSkeleton kind="tracks" />
       <ShelfSkeleton kind="square" />
@@ -36,7 +47,7 @@ export function SearchSkeleton() {
   return (
     <div aria-busy="true">
       <div className="flex justify-center px-(--body-gutter) py-3" aria-hidden="true">
-        <SkeletonBlock width="min(492px, 100%)" height={38} radius="var(--radius-pill)" />
+        <SkeletonBlock width="min(600px, 100%)" height={36} radius="7px" />
       </div>
       <div className={sectionTitle} aria-hidden="true">
         <SkeletonLine lineHeight={22} fontSize={17} width={160} />

@@ -87,7 +87,7 @@ export function MiniPlayerWindow() {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="grid size-6 place-items-center rounded-full hover:bg-white/10 hover:text-primary transition-colors"
+            className="grid size-6 place-items-center rounded-full hover:bg-hover hover:text-primary transition-colors"
             title="Restore MusoPhone"
             aria-label="Restore MusoPhone"
             onClick={() => setActive(false)}
@@ -96,7 +96,7 @@ export function MiniPlayerWindow() {
           </button>
           <button
             type="button"
-            className="grid size-6 place-items-center rounded-full hover:bg-white/10 hover:text-primary transition-colors"
+            className="grid size-6 place-items-center rounded-full hover:bg-hover hover:text-primary transition-colors"
             title="Hide Mini Player (Music keeps playing)"
             aria-label="Hide Mini Player"
             onClick={() => setActive(false)}
@@ -108,7 +108,7 @@ export function MiniPlayerWindow() {
 
       {/* Main Track & Controls Area */}
       <div className="flex items-center gap-3 pt-1">
-        <div className="relative size-12 shrink-0 overflow-hidden rounded-[8px] border border-hairline bg-white/[0.04]">
+        <div className="relative size-12 shrink-0 overflow-hidden rounded-[8px] border border-hairline bg-raised">
           <Artwork src={nowPlaying.artworkUrl} displayWidth={48} className="size-full object-cover" />
         </div>
 
@@ -121,7 +121,7 @@ export function MiniPlayerWindow() {
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
-            className="grid size-7 place-items-center rounded-full text-secondary hover:text-primary hover:bg-white/10 transition-colors"
+            className="grid size-7 place-items-center rounded-full text-secondary hover:text-primary hover:bg-hover transition-colors"
             aria-label="Previous track"
             onClick={previous}
           >
@@ -137,7 +137,7 @@ export function MiniPlayerWindow() {
           </button>
           <button
             type="button"
-            className="grid size-7 place-items-center rounded-full text-secondary hover:text-primary hover:bg-white/10 transition-colors"
+            className="grid size-7 place-items-center rounded-full text-secondary hover:text-primary hover:bg-hover transition-colors"
             aria-label="Next track"
             onClick={next}
           >
