@@ -94,6 +94,15 @@ object MusoTokens {
 
     /** The glyph box in rows and icon buttons. */
     val GlyphBox: Dp = 36.dp
+
+    /**
+     * The minimum hit area of anything interactive (v4.3).
+     *
+     * The visible glyph may be 18–24dp; the control it sits in is never
+     * smaller than this, so a row's trailing action and a page's settings
+     * button are the same target whether or not the screen drew a plate.
+     */
+    val TouchTarget: Dp = 48.dp
 }
 
 /**
@@ -240,7 +249,9 @@ fun MusoIconButton(
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = MusoTokens.GlyphBox,
+    // v4.3: the hit area is the app's minimum touch target, not the glyph box.
+    // A 36dp circle beside a 44dp portrait was a control you had to aim at.
+    size: Dp = MusoTokens.TouchTarget,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     /** Always transparent by default: a glyph is the control, not the plate. */
     filled: Boolean = false,

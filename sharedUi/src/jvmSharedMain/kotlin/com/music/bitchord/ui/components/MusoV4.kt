@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -76,20 +77,20 @@ object MusoV4 {
     /** The page gutter, shared with [PAGE_GUTTER]. */
     val Gutter: Dp = PAGE_GUTTER
 
-    /** Artwork corners: tight enough that a cover reads as a print, not a card. */
-    val CoverRadius: Dp = 6.dp
+    /** Artwork corners, v5.0 Terra: soft, but never a bubble. */
+    val CoverRadius: Dp = 16.dp
 
     /** A tile that is laid out as a row rather than as a picture. */
-    val TileRadius: Dp = 4.dp
+    val TileRadius: Dp = 10.dp
 
     /** Artwork in a list row, at the height streaming apps settle on. */
-    val RowArt: Dp = 56.dp
+    val RowArt: Dp = 44.dp
 
     /** The page's one filled control. */
-    val PlayButtonSize: Dp = 56.dp
+    val PlayButtonSize: Dp = MusoV5.PlayButton
 
     /** A filter chip. */
-    val ChipHeight: Dp = 32.dp
+    val ChipHeight: Dp = 34.dp
 }
 
 /** The quiet secondary ink of the whole app: subtitles, counts, metadata. */
@@ -120,16 +121,17 @@ fun MusoV4SectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = MusoV4.Gutter, end = MusoV4.Gutter, top = 18.dp, bottom = 8.dp),
+            .padding(start = MusoV4.Gutter, end = MusoV4.Gutter, top = 24.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.W700,
-                    letterSpacing = (-0.25).sp,
+                    fontSize = 22.sp,
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (-0.2).sp,
                 ),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 2,
@@ -148,7 +150,7 @@ fun MusoV4SectionHeader(
         if (action != null && onAction != null) {
             Text(
                 text = action,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.W700),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
                 color = musoMuted(),
                 maxLines = 1,
                 modifier = Modifier
@@ -157,6 +159,27 @@ fun MusoV4SectionHeader(
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             )
         }
+    }
+}
+
+/**
+ * The sleeve behind a cover: a neutral raised tile and the music glyph.
+ *
+ * Drawn under every async image so a missing URL, a slow network and a failed
+ * request all resolve to the same quiet object rather than a blank rectangle.
+ */
+@Composable
+private fun MusoV4ArtworkFallback(modifier: Modifier = Modifier) {
+            Box(
+            modifier = modifier.background(MusoV5.SurfaceRaised),
+            contentAlignment = Alignment.Center,
+        ) {
+        Icon(
+            imageVector = Icons.Rounded.MusicNote,
+            contentDescription = null,
+            tint = musoMuted().copy(alpha = 0.55f),
+            modifier = Modifier.fillMaxSize(0.38f),
+        )
     }
 }
 
@@ -177,15 +200,15 @@ fun MusoV4Chip(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
 ) {
-    val shape = CircleShape
-    val ink = if (selected) MaterialTheme.colorScheme.background else musoMuted()
+    val shape = RoundedCornerShape(17.dp)
+    val ink = if (selected) MusoV5.OnInk else MusoV5.TextSecondary
     Row(
         modifier = modifier
             .height(MusoV4.ChipHeight)
             .clip(shape)
-            .background(if (selected) MaterialTheme.colorScheme.onBackground else musoRaised(), shape)
+            .background(if (selected) MusoV5.TextPrimary else MusoV5.Surface, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 13.dp),
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -199,7 +222,7 @@ fun MusoV4Chip(
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.W600),
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
             color = ink,
             maxLines = 1,
         )
@@ -307,6 +330,9 @@ fun MusoV4QuickAccessTile(
                 .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center,
         ) {
+            // v4.3: a sleeve that is absent or still loading is a neutral tile
+            // with the music glyph, never an empty block of surface.
+            MusoV4ArtworkFallback(Modifier.fillMaxSize())
             if (artworkUrl != null) {
                 AsyncImage(
                     model = artworkUrl,
@@ -381,6 +407,7 @@ fun MusoV4LibraryRow(
                 .background(musoRaised()),
             contentAlignment = Alignment.Center,
         ) {
+            MusoV4ArtworkFallback(Modifier.fillMaxSize())
             if (artworkUrl != null) {
                 AsyncImage(
                     model = artworkUrl,
@@ -396,7 +423,7 @@ fun MusoV4LibraryRow(
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.W500,
+                    fontWeight = FontWeight.Medium,
                 ),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
@@ -416,15 +443,8 @@ fun MusoV4LibraryRow(
             Text(
                 text = pinnedLabel,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = musoMuted().copy(alpha = 0.5f),
-                modifier = Modifier.size(16.dp),
             )
         }
     }

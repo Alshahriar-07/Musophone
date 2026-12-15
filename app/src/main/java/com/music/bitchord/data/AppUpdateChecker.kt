@@ -107,6 +107,13 @@ object AppUpdateChecker {
     val lastCheckFailed: StateFlow<Boolean>
         get() = UpdatePreferences.get(requireContext()).lastCheckFailed
 
+    /**
+     * For Settings: epoch millis of the last check GitHub actually answered,
+     * or 0. Never advanced by a failed or offline attempt.
+     */
+    val lastSuccessfulCheckAt: StateFlow<Long>
+        get() = UpdatePreferences.get(requireContext()).lastSuccessfulCheckAt
+
     fun setAutoCheck(context: Context, enabled: Boolean) {
         UpdatePreferences.get(context).setAutoCheck(enabled)
         if (enabled) {

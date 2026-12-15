@@ -76,7 +76,6 @@ import com.music.bitchord.ui.components.MusoV4FilterRow
 import com.music.bitchord.ui.components.MusoV4LibraryRow
 import com.music.bitchord.ui.components.MusoV4SectionHeader
 import com.music.bitchord.ui.components.PAGE_GUTTER
-import com.music.bitchord.ui.components.PAGE_HEADER_LIFT
 import com.music.bitchord.ui.components.PullToRefresh
 import com.music.bitchord.ui.components.contextClick
 import com.music.bitchord.ui.components.libraryGrid
@@ -154,7 +153,10 @@ fun LibraryScreen(
             // bar lower — see [PAGE_HEADER_LIFT].
             contentPadding = if (showTitle) {
                 PaddingValues(
-                    top = (contentPadding.calculateTopPadding() - PAGE_HEADER_LIFT)
+                    // v4.3: no lift. The page title sits below the shared
+                    // header instead of sliding under the app mark, which is
+                    // what used to leave the logo covering "Your Library".
+                    top = contentPadding.calculateTopPadding()
                         .coerceAtLeast(0.dp),
                     bottom = contentPadding.calculateBottomPadding(),
                 )

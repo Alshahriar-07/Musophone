@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,22 +27,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The v2.6 rhythm.
+ * The page rhythm, v4.3.
  *
- * v2.5 gave every page a masthead the height of a hero: a brand line over a
- * 38 sp page name, then 26 dp between every section and a 22 dp corner on every
- * panel. Read as a whole app that is a lot of vertical air and a lot of round,
- * and the content a listener actually came for starts low and sits in boxes.
- *
- * v2.6 keeps the same black foundation and the same typeface but changes the
- * proportions: pages open on one compact line, sections are announced by an
- * overline over a 20 sp title instead of a coral bar, and artwork is cut to a
- * 10 dp corner so covers — not cards — carry the screen. Nothing here is a new
- * colour system; accents still come from [MaterialTheme.colorScheme].
+ * v2.6 introduced the compact opening line and the tighter section rhythm; v4.3
+ * keeps it but reads every value from the [MusoV43] foundation, so a page
+ * header is one 56dp row at the app's 22sp title size rather than whatever size
+ * a screen felt like that release. The three callers that draw their own page
+ * title — Explore, Your Library, Mixes — therefore arrive at the same geometry
+ * as the shared shell, without a second header component.
  */
 object MusoV26 {
-    /** The page gutter. Wider than the row inset would suggest, and shared by every page. */
-    val Gutter: Dp = PAGE_GUTTER
+    /** The page gutter, shared with [MusoV43]. */
+    val Gutter: Dp = MusoV43.Gutter
 
     /** Room above a page's opening line, under the status bar. */
     val HeaderTop: Dp = 4.dp
@@ -51,34 +47,25 @@ object MusoV26 {
     val HeaderBottom: Dp = 10.dp
 
     /** Room between two sections of a page. */
-    val SectionGap: Dp = 22.dp
+    val SectionGap: Dp = MusoV43.SectionGap
 
-    /**
-     * The corner of any artwork: a sleeve, a cover, a video still.
-     *
-     * v4.0 tightens it from 10 dp to 6 dp. A cover at 10 dp starts to read as a
-     * rounded card that happens to contain a picture; at 6 it reads as a print
-     * laid on the page, which is the direction the whole 4.0 pass is in. Every
-     * surface that draws artwork reads this value, so the change reaches all of
-     * them at once rather than page by page.
-     */
-    val CoverRadius: Dp = 6.dp
+    /** The corner of any artwork: a sleeve, a cover, a video still. */
+    val CoverRadius: Dp = 16.dp
 
     /** The corner of a raised surface that is not artwork. */
-    val CardRadius: Dp = 10.dp
+    val CardRadius: Dp = 20.dp
 
     /** The corner of a large grouped surface — a settings card, a sheet panel. */
-    val GroupRadius: Dp = 14.dp
+    val GroupRadius: Dp = 24.dp
 }
 
 /**
- * A page's opening line, v2.6.
+ * A page's opening line, v4.3.
  *
- * One row: an optional overline, the page name set at heading size rather than
- * display size, and at most one control on the trailing edge. A page that
- * needs a sentence of context says it underneath in body type, not in a second
- * heading. This is deliberately short — the first row of content should be
- * visible on every phone without scrolling.
+ * One 56dp row: an optional overline, the page name at the app's 22sp title, and
+ * at most one control on the trailing edge. The row's minimum height is the
+ * shared header height, so a page that keeps its title in the list starts at the
+ * same line as one whose title is in the bar.
  */
 @Composable
 fun MusoV26Header(
@@ -98,36 +85,39 @@ fun MusoV26Header(
                 bottom = MusoV26.HeaderBottom,
             ),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.heightIn(min = MusoV43.HeaderHeight),
+        ) {
             Column(Modifier.weight(1f)) {
                 if (!overline.isNullOrBlank()) {
                     Text(
                         text = overline.uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp),
+                        style = musoV43EyebrowStyle(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.size(2.dp))
+                    Spacer(Modifier.size(MusoV43.Gap2))
                 }
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = musoV43HeaderTitleStyle(),
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             if (trailing != null) {
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(MusoV43.Gap8))
                 trailing()
             }
         }
         if (!subtitle.isNullOrBlank()) {
-            Spacer(Modifier.size(4.dp))
+            Spacer(Modifier.size(MusoV43.Gap4))
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = musoV43SecondaryStyle(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -137,12 +127,9 @@ fun MusoV26Header(
 }
 
 /**
- * A section's heading, v2.6.
- *
- * Typography instead of chrome: a quiet overline, a 20 sp title, and an
- * optional count or action on the trailing edge. The 3 dp accent bar every
- * v2.5 section carried is gone — it was the same mark in front of forty
- * different words, and it competed with the covers beside it for the eye.
+ * A section's heading, v4.3: 18sp semibold, one quiet trailing action, and no
+ * decorative rule. The 24dp section gap above and the 12dp gap below come from
+ * the shared scale, so every page's sections breathe the same amount.
  */
 @Composable
 fun MusoV26SectionHeader(
@@ -156,14 +143,19 @@ fun MusoV26SectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = MusoV26.Gutter, end = MusoV26.Gutter, top = 14.dp, bottom = 8.dp),
+            .padding(
+                start = MusoV26.Gutter,
+                end = MusoV26.Gutter,
+                top = MusoV26.SectionGap,
+                bottom = MusoV43.TitleGap,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             if (!overline.isNullOrBlank()) {
                 Text(
                     text = overline.uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp),
+                    style = musoV43EyebrowStyle(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -171,8 +163,7 @@ fun MusoV26SectionHeader(
             }
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = musoV43SectionTitleStyle(),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -181,22 +172,22 @@ fun MusoV26SectionHeader(
         if (!trailingText.isNullOrBlank()) {
             Text(
                 text = trailingText,
-                style = MaterialTheme.typography.labelMedium,
+                style = musoV43SecondaryStyle(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
         }
         if (action != null && onAction != null) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(MusoV43.Gap8))
             Text(
                 text = action,
-                style = MaterialTheme.typography.labelMedium,
+                style = musoV43CardTitleStyle(),
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 modifier = Modifier
                     .clip(CircleShape)
                     .clickable(onClick = onAction)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = MusoV43.Gap12, vertical = MusoV43.Gap12),
             )
         }
     }
@@ -216,14 +207,17 @@ fun MusoV26Stat(
     Column(modifier) {
         Text(
             text = value,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = label.uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.9.sp),
+            style = musoV43EyebrowStyle(),
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -233,18 +227,12 @@ fun MusoV26Stat(
 
 /**
  * A hairline between grouped rows, inset to clear the row's glyph box.
- * The one divider style v2.6 uses, so a settings card and a profile card
+ * The one divider style the app uses, so a settings card and a profile card
  * separate their rows the same way.
  */
 @Composable
 fun MusoV26RowDivider(startInset: Dp = 52.dp) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(start = startInset)
-            .height(0.5.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant),
-    )
+    MusoV43Divider(startInset = startInset)
 }
 
 /** A compact chip's shape — a small rounded rectangle, not a capsule everywhere. */
@@ -255,21 +243,13 @@ val MusoV26ChipShape = RoundedCornerShape(10.dp)
 fun MusoV26Facts(facts: List<String>, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(MusoV43.Gap8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        facts.forEachIndexed { index, fact ->
-            if (index > 0) {
-                Box(
-                    Modifier
-                        .size(3.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.outline),
-                )
-            }
+        facts.forEachIndexed { _, fact ->
             Text(
                 text = fact,
-                style = MaterialTheme.typography.labelMedium,
+                style = musoV43SecondaryStyle(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

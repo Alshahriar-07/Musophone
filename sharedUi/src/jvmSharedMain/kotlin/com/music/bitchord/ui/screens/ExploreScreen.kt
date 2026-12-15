@@ -52,7 +52,6 @@ import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.MusoPageTitle
 import com.music.bitchord.ui.components.MusoV26Header
 import com.music.bitchord.ui.components.PAGE_GUTTER
-import com.music.bitchord.ui.components.PAGE_HEADER_LIFT
 import com.music.bitchord.ui.components.PullToRefresh
 import com.music.bitchord.ui.components.ShimmerBox
 import com.music.bitchord.ui.components.feedSkeleton
@@ -91,7 +90,9 @@ fun ExploreScreen(
                 // the two tabs open at the same height.
                 contentPadding = if (showTitle) {
                     PaddingValues(
-                        top = (contentPadding.calculateTopPadding() - PAGE_HEADER_LIFT)
+                        // v4.3: the title starts below the shared header, so
+                        // the app mark can never sit on top of it.
+                        top = contentPadding.calculateTopPadding()
                             .coerceAtLeast(0.dp),
                         bottom = contentPadding.calculateBottomPadding(),
                     )

@@ -1685,6 +1685,8 @@
     <string name="check_for_updates">Check for updates</string>
     <string name="update_automatic_checking">Automatic update checks</string>
     <string name="update_last_checked">Last checked %1$s</string>
+    <string name="update_last_successful_check">Last successful check %1$s</string>
+    <string name="update_check_failed_hint">Couldn’t reach GitHub · Tap to retry</string>
     <string name="update_never_checked">Not checked yet</string>
     <string name="update_up_to_date">MusoPhone is up to date</string>
     <string name="update_found">Update available</string>

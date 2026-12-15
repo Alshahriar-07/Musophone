@@ -95,7 +95,7 @@ import kotlin.math.roundToInt
  * backdrop, fixed headers that sit directly beneath it — measures from here
  * rather than from a copy of the number.
  */
-val TopBarContentHeight = 52.dp
+val TopBarContentHeight = 56.dp
 
 /**
  * The breathing room between the bar's bottom edge and the first thing under
@@ -172,6 +172,15 @@ fun FrostedTopBar(
     transparentBackdrop: Boolean = false,
     /** Circular back surface and no collapsing title, for artwork-led pages. */
     artworkPageChrome: Boolean = false,
+    /**
+     * v4.3: an opaque header on a root tab.
+     *
+     * The five primary screens share one 56dp header on the page's own ground,
+     * with a hairline under it, so a scrolling list never shows through the bar
+     * and the app mark no longer floats over page content. Pushed pages keep
+     * the floating-chrome treatment they had.
+     */
+    solid: Boolean = false,
     /** Source sampled by floating top-bar surfaces when liquid glass is off. */
     backButtonHazeState: HazeState? = null,
     trailingTitle: String? = null,
@@ -223,8 +232,10 @@ fun FrostedTopBar(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (reduceDynamicBlur && !transparentBackdrop) {
-                    Modifier.background(MaterialTheme.colorScheme.surface)
+                if (solid || (reduceDynamicBlur && !transparentBackdrop)) {
+                    Modifier.background(
+                        if (solid) MusoV43.AppBackground else MaterialTheme.colorScheme.surface,
+                    )
                 } else Modifier,
             ),
     ) {
@@ -342,7 +353,7 @@ fun FrostedTopBar(
                 TopBarBrandMark(
                     onClick = onBrandClick ?: {},
                     hazeState = backButtonHazeState,
-                    floating = useFloatingChrome,
+                    floating = useFloatingChrome && !solid,
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .padding(start = edge),
@@ -379,7 +390,10 @@ fun FrostedTopBar(
                 }
             }
         }
-        HorizontalDivider(thickness = 0.5.dp, color = dividerColor)
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = if (solid) MusoV43.Divider else dividerColor,
+        )
         RefreshPuck(refreshing = refreshing, pullFraction = pullFraction)
     }
 }

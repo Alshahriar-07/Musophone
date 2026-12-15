@@ -266,7 +266,6 @@ fun SettingsScreen(
     val hideLyricsPreview by AppSettings.hideLyricsPreview.collectAsStateWithLifecycle()
     val lyricsSources by AppSettings.lyricsSources.collectAsStateWithLifecycle()
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
-    val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
     val accentTheme by AppSettings.accentTheme.collectAsStateWithLifecycle()
     val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
     val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
@@ -1164,40 +1163,13 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
-            val accentTitle = stringResource(R.string.accent_theme)
-            val accentSearchWords = MusoAccentTheme.entries.joinToString(" ") { context.getString(it.labelRes) }
-            row(
-                accentTitle,
-                "colour",
-                "color",
-                "palette",
-                "accent",
-                "glass",
-                accentSearchWords,
-            ) {
-                Column {
-                    SettingsRow(
-                        icon = SfIcons.Appearance,
-                        title = accentTitle,
-                        subtitle = stringResource(R.string.accent_theme_subtitle),
-                    )
-                    AccentThemePicker(
-                        selected = accentTheme,
-                        onSelect = AppSettings::setAccentTheme,
-                        modifier = Modifier.padding(bottom = 14.dp),
-                    )
-                }
-            }
-            val themeTitle = stringResource(R.string.theme)
-            row(themeTitle, "dark mode", "light mode") {
-                SettingsRow(icon = SfIcons.Brightness, title = themeTitle)
-                SegmentedControl(
-                    options = ThemeMode.entries.map { it.localizedLabel() },
-                    selectedIndex = ThemeMode.entries.indexOf(theme),
-                    onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                )
-            }
+            // v5.0 Gallery: the chrome is monochrome and artwork supplies the
+            // colour, so the accent picker changes nothing and is not shown.
+            // The stored `accentTheme` key and its enum stay untouched for
+            // rollback compatibility.
+            // v4.3: no theme selector. The app renders the one fixed dark
+            // interface whatever the stored preference says; the preference
+            // key is left in storage untouched for rollback compatibility.
             val fontTitle = stringResource(R.string.font)
             row(fontTitle, "typeface", "sf pro", "legacy") {
                 SettingsRow(
@@ -2642,17 +2614,20 @@ internal fun UpdateSettingsGroup(version: String) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val auto by AppUpdateChecker.autoCheck.collectAsStateWithLifecycle()
-    val lastAt by AppUpdateChecker.lastCheckAt.collectAsStateWithLifecycle()
+    val lastSuccess by AppUpdateChecker.lastSuccessfulCheckAt.collectAsStateWithLifecycle()
     val failed by AppUpdateChecker.lastCheckFailed.collectAsStateWithLifecycle()
     var checking by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
 
+    // v4.3: the label reports the last *successful* check. A failed attempt is
+    // shown as a failure on the row that made it, and never relabels itself as
+    // a completed check.
     val lastCheckedLabel = when {
-        lastAt <= 0L -> stringResource(R.string.update_never_checked)
+        lastSuccess <= 0L -> stringResource(R.string.update_never_checked)
         else -> stringResource(
-            R.string.update_last_checked,
+            R.string.update_last_successful_check,
             android.text.format.DateUtils.getRelativeTimeSpanString(
-                lastAt,
+                lastSuccess,
                 System.currentTimeMillis(),
                 android.text.format.DateUtils.MINUTE_IN_MILLIS,
             ),
@@ -2672,7 +2647,7 @@ internal fun UpdateSettingsGroup(version: String) {
             subtitle = when {
                 checking -> stringResource(R.string.update_checking)
                 result != null -> result
-                failed -> stringResource(R.string.update_check_failed)
+                failed -> stringResource(R.string.update_check_failed_hint)
                 else -> lastCheckedLabel
             },
             enabled = !checking,

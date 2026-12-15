@@ -4213,9 +4213,11 @@ fun NowPlayingScreen(
                                     Column {
                                         MarqueeText(
                                             text = song.title,
-                                            style = MaterialTheme.typography.titleLarge.copy(
-                                                fontSize = 22.sp,
-                                                fontWeight = FontWeight.W700,
+                                            style = MaterialTheme.typography.headlineMedium.copy(
+                                                fontSize = 28.sp,
+                                                lineHeight = 34.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                letterSpacing = (-0.4).sp,
                                             ),
                                             color = Color.White,
                                             enabled = scrolling,
@@ -4236,9 +4238,10 @@ fun NowPlayingScreen(
                                             credits = remember(song.artist, song.artists, song.artistId) {
                                                 artistCredits(song.artist, song.artists, song.artistId)
                                             },
-                                            style = MaterialTheme.typography.titleMedium.copy(
-                                                fontWeight = FontWeight.W500,
-                                                fontSize = 14.sp,
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                fontWeight = FontWeight.Normal,
+                                                fontSize = 13.sp,
+                                                letterSpacing = 0.2.sp,
                                             ),
                                             color = artistColor,
                                             enabled = scrolling,

@@ -15,6 +15,18 @@ import kotlinx.coroutines.flow.asStateFlow
  * is a secret, and an update check must work before any keystore-backed store
  * has finished opening.
  */
+/**
+ * When the next "last successful check" should read.
+ *
+ * The rule v4.3 ships: only a completed response may move the timestamp, so a
+ * failed or offline attempt leaves it exactly where it was. Extracted as a
+ * pure function so it can be tested without an Android context — the store
+ * around it is SharedPreferences, and the bug it prevents was in the rule, not
+ * in the storage.
+ */
+internal fun nextSuccessfulCheckAt(previous: Long, atMillis: Long, failed: Boolean): Long =
+    if (failed) previous else atMillis
+
 class UpdatePreferences private constructor(context: Context) {
 
     private val prefs = context.applicationContext
@@ -28,6 +40,19 @@ class UpdatePreferences private constructor(context: Context) {
 
     private val _lastCheckFailed = MutableStateFlow(prefs.getBoolean(KEY_LAST_CHECK_FAILED, false))
     val lastCheckFailed: StateFlow<Boolean> = _lastCheckFailed.asStateFlow()
+
+    /**
+     * When a check last *succeeded*, which is not the same thing as when one
+     * last ran.
+     *
+     * v4.3 keeps the two apart: the Settings page may only claim a check
+     * happened when GitHub actually answered, so a failed or offline attempt
+     * leaves this value where it was. [lastCheckAt] remains the attempt time
+     * the throttle reads.
+     */
+    private val _lastSuccessfulCheckAt =
+        MutableStateFlow(prefs.getLong(KEY_LAST_SUCCESS_AT, 0L))
+    val lastSuccessfulCheckAt: StateFlow<Long> = _lastSuccessfulCheckAt.asStateFlow()
 
     var skippedVersion: String?
         get() = prefs.getString(KEY_SKIP_VERSION, null)
@@ -69,10 +94,18 @@ class UpdatePreferences private constructor(context: Context) {
     }
 
     fun recordCheck(atMillis: Long, failed: Boolean) {
-        prefs.edit()
+        val editor = prefs.edit()
             .putLong(KEY_LAST_CHECK_AT, atMillis)
             .putBoolean(KEY_LAST_CHECK_FAILED, failed)
-            .apply()
+        // A failed attempt records that it was tried, and nothing else. Only a
+        // completed response moves the successful-check timestamp.
+        if (!failed) editor.putLong(KEY_LAST_SUCCESS_AT, atMillis)
+        _lastSuccessfulCheckAt.value = nextSuccessfulCheckAt(
+            previous = _lastSuccessfulCheckAt.value,
+            atMillis = atMillis,
+            failed = failed,
+        )
+        editor.apply()
         _lastCheckAt.value = atMillis
         _lastCheckFailed.value = failed
     }
@@ -131,6 +164,7 @@ class UpdatePreferences private constructor(context: Context) {
         private const val KEY_AUTO_CHECK = "auto_check"
         private const val KEY_LAST_CHECK_AT = "last_check_at"
         private const val KEY_LAST_CHECK_FAILED = "last_check_failed"
+        private const val KEY_LAST_SUCCESS_AT = "last_success_at"
         private const val KEY_SKIP_VERSION = "skip_version"
         private const val KEY_SKIP_UNTIL = "skip_until"
         private const val KEY_NOTIFIED_VERSION = "notified_version"

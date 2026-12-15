@@ -4,6 +4,127 @@ MusoPhone is an independent Android music player by EAGOX STUDIO TEAM.
 Version numbers are the app's `versionName`; the version code in brackets is the
 one Android compares for updates.
 
+## 5.0 (58) — 15 December 2026
+
+A new generation of MusoPhone for the Android phone: the **Gallery × Terra**
+identity. The interface goes quiet and the album artwork supplies the colour.
+Playback, the service, data, downloads, sources, TV and desktop are unchanged.
+
+### Added — the v5.0 foundation
+
+- `MusoV5` in `sharedUi`: warm ink ground (`#111110`), bone white type
+  (`#F2F0EA`), a near-black surface ladder, Terra warm graphite (`#26221D`),
+  soft radii (14/18/20/24/28 dp), a 20 dp page gutter and a 2/4/8/12/16/20/24/32/40
+  spacing scale.
+- A new editorial type ramp: 34 sp hero, 28 sp title, 22 sp section, 15 sp
+  card, 14 sp body, 12 sp meta, 11 sp label, 10 sp nav — SF Pro Display kept.
+- `MusoMotion`: one duration, easing and spring set for the phone app.
+- `mutedArtworkTone`: artwork colour with hue kept, saturation capped at 0.35
+  and lightness moved until text contrast reaches 4.5:1, neutral fallback.
+
+### Changed — the phone interface
+
+- Phone theme mode (`BitChordTheme(musoV5 = true)`): neutral monochrome scheme,
+  warm ink backdrop with the old accent wash, drifting blobs and top glow gone.
+  TV's `BitChordTheme(darkTheme = true)` call keeps the old scheme through the
+  default parameter.
+- Shared phone components now read the v5 ladder: 20 dp gutter, 16 dp artwork
+  corners, 22/28/34 sp headings, 64 dp play button, 44 dp row artwork.
+- Rows in collections no longer carry a trailing chevron; facts no longer use
+  decorative dots.
+- Bottom navigation is a warm graphite surface with a hairline; the mini player
+  is warm graphite with a 22 dp radius.
+- Now Playing title and artist set in the new title/meta styles.
+- Settings no longer shows the accent-theme picker; the stored key stays.
+
+### Known limitations
+
+- The redesign lands through the shared v5 tokens and component restyle, not a
+  screen-by-screen layout rewrite; per-screen layouts keep the v4.x structure.
+- No performance numbers were measured on a physical phone.
+
+## 4.3 (57) — 9 December 2026
+
+A consolidation release: one design foundation, one shared shell across the
+primary screens, and the high-priority defects from the v4.2 review. Playback,
+the player page, queue, lyrics, downloads, accounts, sources, statistics and the
+GitHub updater are unchanged.
+
+### Added — the v4.3 foundation
+
+- `MusoV43` in the shared UI module: the fixed dark palette (ground, card,
+  elevated, pressed, a three-step text ramp, one divider), the spacing scale
+  (2/4/8/12/16/20/24/32 dp), one radius ladder (12 dp icon control, 16 dp card,
+  16 dp search field, 18 dp feature, 20 dp dialog, 24 dp sheet, 8 dp small and
+  12 dp large artwork), and the metrics the shell is built from (56 dp header,
+  48 dp touch target, 64 dp navigation, 64 dp mini player).
+- The typography ramp as composable styles: 22 sp page titles, 26 sp standalone
+  title and Home greeting, 18 sp sections, 14 sp card/body, 12 sp secondary,
+  11 sp eyebrow, 10 sp navigation label.
+- `MusoV43Header`, `MusoV43SectionHeader`, `MusoV43IconButton` and
+  `MusoV43Divider`, so a page states its intent instead of inventing a value.
+- A short launch introduction: the mark fades in, settles a few percent, holds
+  for a beat and the veil fades onto the shell that has been composing beneath
+  it. It never gates audio, the playback service or the first page, is skipped
+  under “Reduce animation”, is dismissed by a tap, and plays once per process —
+  never again when navigating back to Home.
+- A 2 dp playback progress line along the mini player's foot, drawn only from
+  real position over a known duration.
+
+### Changed — the shared shell
+
+- The root tabs' top bar is an opaque 56 dp header on the page's own ground
+  with a hairline, instead of transparent floating circles. Home keeps the
+  transparent bar because its masthead is the page's header.
+- Your Library and Explore no longer lift their titles under the bar. The page
+  title now begins below the shared header, which is what the v4.2 screenshots
+  intended and what removes the logo/title collision.
+- Bottom navigation is opaque `background` with a top divider. The v4.2 scrim
+  let content show through the bar; the selected destination is now a restrained
+  graphite surface with a light glyph, not an accent-filled capsule. Glyphs are
+  22 dp.
+- The mini player is a solid graphite bar: 64 dp high, 14 dp radius, 44 dp
+  artwork, 48 dp transport targets, no sleeve-derived tint and no gradient.
+- `MusoV26`'s header, section and stat components now read the v4.3 ramp (22 sp
+  header, 18 sp section, 20 sp stat, 24/12 dp gaps), so every page that already
+  used them moved with the shell.
+- Icon buttons default to a 48 dp hit area (the visible glyph is unchanged).
+- Settings no longer offers the theme selector. The app renders one fixed dark
+  interface for every stored value; the preference key is left in storage, and
+  the remaining Appearance rows (font, motion, blur) are still there.
+
+### Fixed
+
+- **P0-1** Library header: the floating app mark covered “Your Library”. The
+  title is now set below the shared header and never overlaps the mark.
+- **P0-2** Bottom navigation: content scrolled visibly through the transparent
+  bar. The surface is opaque with a hairline and a graphite selection.
+- **P0-3** Profile: the settings control is a 48 dp target in the page header,
+  not a small floating button; nothing overlaps the mini player or the bar.
+- **P1-1/P1-2** Update checks: “Last successful check” is a separate value that
+  only a completed response moves. A failed or offline attempt records the
+  attempt (which the throttle reads) and shows “Couldn’t reach GitHub · Tap to
+  retry” — it is never labelled as a successful check.
+- **P1-3** Empty artwork: quick-access tiles, library rows and the mini player
+  draw a neutral sleeve with a music glyph behind the image, so a missing URL,
+  a slow load and a failed request all resolve to the same quiet object.
+- The player bar no longer does the per-track artwork palette analysis that its
+  solid surface stopped using.
+
+### Unchanged
+
+- **Now Playing** — layout, artwork scale, artwork-derived background, lyrics,
+  queue, seek bar, transport, shuffle/repeat/AutoPlay and its gestures.
+- Playback engine and service, media session and notifications, downloads,
+  local scanning, playlists, Spotify import, search sources, artists, albums,
+  listening statistics, history, Replay, Listen Together, accounts, Wear OS,
+  the Drive backup and the GitHub update flow.
+
+### Packaging
+
+- versionCode 57, versionName 4.3. Application ID `com.musophone.player`,
+  signing identity and ABIs (arm64-v8a, armeabi-v7a, x86_64) unchanged.
+
 ## 4.1 (55) — 4 December 2026
 
 A navigation and shell update. MusoPhone gains a Spotify-style drawer, Profile

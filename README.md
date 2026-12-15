@@ -35,17 +35,18 @@ True-black AMOLED design · hi-res audio · word-synced lyrics</p>
 
 <div align="center">
 
-<h2><a id="whats-new"></a>What's new in 4.0</h2>
+<h2><a id="whats-new"></a>What's new in 4.3</h2>
 
-<p><sub>Version code <b>54</b> · 3 December 2026 · <a href="CHANGELOG.md">full change record</a></sub></p>
+<p><sub>Version code <b>57</b> · 9 December 2026 · <a href="CHANGELOG.md">full change record</a></sub></p>
 
 | | Change |
 | :-- | :-- |
-| **Home** | Opens on a greeting chosen from your clock, then six of the tracks you were last listening to as a two-column grid. Shelves below it use one bold heading and rimless covers. |
-| **Your Library** | Solid filter chips instead of an underline rail, and collections listed as rows — cover, name, kind — so a playlist reads differently from an album. |
-| **Search** | The page name at the app's one title size, the field as the only control above the results, and result groups on the shared section heading. |
-| **Albums, playlists, artists** | Left-aligned headers, a 28 sp title, and a filled circular Play with shuffle beside it. Every existing action kept. |
-| **Foundation** | A true-black ground with a two-step neutral surface ladder, tighter corners everywhere, and the accent reserved for the one control that plays something. |
+| **One design foundation** | `MusoV43`: a fixed dark palette, one type ramp (22 sp page titles, 18 sp sections, 14/12 sp rows), the 2/4/8/12/16/20/24/32 spacing scale, one radius ladder and a 48 dp minimum touch target. |
+| **One shared shell** | A 56 dp header on the root tabs, an opaque bottom navigation with a hairline instead of a see-through scrim, and a neutral 64 dp mini player with a 2 dp progress line. |
+| **Cleaner pages** | Your Library and Explore open with their titles below the header, so the app mark can no longer sit on top of them; Home keeps its greeting; Profile's controls are 48 dp targets. |
+| **Fixed dark** | The Appearance theme selector is gone and the interface is fixed dark. An existing light/system preference is ignored, not deleted, so a rollback build still finds it. |
+| **Updates tell the truth** | “Last successful check” only moves when GitHub actually answers. A failure shows a clear error and retry, and never claims a completed check. |
+| **Smaller fixes** | Missing artwork now falls back to a neutral sleeve with a music glyph, and the launch introduction is a short fade-and-scale veil over an app that has already started. |
 
 <p><sub>The player page itself — layout, artwork, lyrics, queue and controls — is deliberately unchanged, as are playback, downloads, accounts, settings and the GitHub updater.</sub></p>
 

@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
@@ -84,7 +86,7 @@ import kotlin.math.sqrt
  * The transport buttons' touch target. Material's default 48dp is what a bar
  * this slim is really made of, so it sets the height on its own.
  */
-private val GLYPH_SLOT = 40.dp
+private val GLYPH_SLOT = 48.dp
 
 /**
  * The play and skip glyphs themselves.
@@ -343,7 +345,7 @@ internal fun Modifier.playerDockArt(dock: PlayerDock?, corner: Dp): Modifier {
 }
 
 /** The mini player's cover for a music video: 16:9 at the cover's 40dp height. */
-private val VIDEO_ART_WIDTH = 71.dp
+private val VIDEO_ART_WIDTH = 78.dp
 
 /** Frosted mini player that rides just above the floating tab bar. */
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -366,6 +368,12 @@ fun MiniPlayer(
     pull: MiniPlayerPull? = null,
     /** False while the expanded player covers this bar. */
     animationsActive: Boolean = true,
+    /**
+     * Real playback progress, 0..1, or null when the duration is unknown —
+     * a stream, a buffering track, or nothing playing. The bar draws its 2dp
+     * line only for a real fraction; it never runs a timer of its own.
+     */
+    progress: Float? = null,
     modifier: Modifier = Modifier,
     autoMixArtwork: (@Composable (String?, Modifier) -> Unit)? = null,
 ) {
@@ -383,29 +391,9 @@ fun MiniPlayer(
     // alone.
     // v4.0: the bar is one step squarer than it was, so it belongs to the same
     // geometry as the covers inside it rather than sitting on its own ladder.
-    val shape = RoundedCornerShape(12.dp)
-    // v4.2: the bar takes its colour from the sleeve it is playing.
-    //
-    // [rememberArtworkPalette] quantises the artwork's dominant swatch and
-    // keeps the result in its cache keyed by URL, so a track the app has
-    // already shown is tinted on the first frame and no sleeve is decoded
-    // twice. In dark mode both of its surface tones are near-black cuts of that
-    // swatch, which is the darkened, non-neon tint this bar wants. With no
-    // artwork at all the palette falls back to the theme's own background, so
-    // the bar is the plain dark one rather than an arbitrary colour.
+    val shape = MusoV5.MiniPlayerShape
     val artworkUrl = remember(song.thumbnailUrl, song.videoId) {
         song.artworkAt(ROW_ART_PX)
-    }
-    val palette = rememberArtworkPalette(imageUrl = artworkUrl, artPx = ROW_ART_PX)
-    val backdrop = remember(palette.elevated, palette.background) {
-        // elevated rather than wash. wash follows the sleeve's *bottom edge*
-        // brightness, and in dark mode that band and the background land within
-        // a tenth of each other on the lightness scale — a tint so quiet it
-        // barely reads as the track's own colour. elevated is the dominant
-        // swatch at a fixed 0.22 lightness: 1.7x the background's, dark enough
-        // for white text on any sleeve, and distinct enough that changing
-        // track visibly changes the bar.
-        Brush.verticalGradient(listOf(palette.elevated, palette.background))
     }
     Box(
         modifier = modifier
@@ -424,16 +412,35 @@ fun MiniPlayer(
                 locked = controlsLocked,
                 onBlocked = onBlockedControl,
             )
-            // A flat pane of the artwork's own colour: no glass, no rim, no
-            // second surface behind the cover. The tint changes with the track
-            // and the bar itself does not move.
+            // A flat pane: no glass, no rim, no second surface behind the
+            // cover, and no sleeve-derived tint since v4.3.
             .clip(shape)
-            .background(backdrop)
+            // v4.3: one solid graphite bar, the same surface on every track.
+            // The v4.2 sleeve tint turned the mini player into a coloured object
+            // that changed under the hand; the shell is now neutral and the
+            // artwork alone carries the track's colour.
+            .background(MusoV5.TerraTint)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.
             .clickable(onClick = onExpand),
     ) {
+        if (progress != null) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .height(MusoV43.ProgressThickness)
+                    .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.16f)),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                        .height(MusoV43.ProgressThickness)
+                        .background(MaterialTheme.colorScheme.primary),
+                )
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -447,12 +454,12 @@ fun MiniPlayer(
             // mini player does, rather than cropped into the square cover.
             val showsPicture = song.isVideo && MusicOnlyPlayback.showsPicture(song.videoId)
             val artWidth by animateDpAsState(
-                targetValue = if (showsPicture && !VideoThumbnails.square) VIDEO_ART_WIDTH else 40.dp,
+                targetValue = if (showsPicture && !VideoThumbnails.square) VIDEO_ART_WIDTH else 44.dp,
                 label = "miniArtWidth",
             )
             Box(
                 modifier = Modifier
-                    .size(width = artWidth, height = 40.dp)
+                    .size(width = artWidth, height = 44.dp)
                     .playerDockArt(dock, ART_CORNER)
                     .clip(RoundedCornerShape(ART_CORNER))
                     .thumbnailBorder(RoundedCornerShape(ART_CORNER))
@@ -550,7 +557,17 @@ internal fun MiniPlayerArtwork(song: Song, autoMixArtwork: (@Composable (String?
     if (autoMixArtwork != null) {
         autoMixArtwork(model, modifier)
     } else {
-        AsyncImage(model = model, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+        Box(modifier) {
+            // Always draw the fallback first: a missing, null or failed image
+            // leaves a neutral sleeve with a glyph rather than a blank block.
+            CoverPlaceholder(icon = Icons.Rounded.MusicNote, modifier = Modifier.fillMaxSize())
+            AsyncImage(
+                model = model,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 

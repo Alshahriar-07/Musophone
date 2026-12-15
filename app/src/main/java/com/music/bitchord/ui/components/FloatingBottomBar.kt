@@ -154,12 +154,12 @@ internal val TAB_ICON_LABEL_GAP = 1.dp
  * larger share of it than these had at 25dp in 70; at 28 they come out at
  * Apple's sizes, and with the padding above the bar is 62dp.
  */
-internal val TAB_ICON_SIZE = 24.dp
+internal val TAB_ICON_SIZE = 22.dp
 
 /** A tab's label: Apple's 10pt, letter-spaced as SF Pro Text sets it. */
 @Composable
 internal fun tabLabelStyle(): TextStyle =
-    MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.5.sp)
+    MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.3.sp)
 
 /**
  * The spring the selection indicator and the tab glyphs both travel on.
@@ -321,10 +321,21 @@ fun FloatingBottomBar(
                     }
                 },
             )
-            // The shade itself. Clear where it begins, so its own top edge is
-            // the soft shadow above the bar rather than a line — there is no
-            // border and no hairline anywhere on this surface.
-            .background(NAV_SCRIM),
+            // v4.3: an opaque bar on the page's own ground.
+            //
+            // v4.2's gradient shade let a scrolling list show through the bar,
+            // which read as content bleeding under the labels. The surface is
+            // now solid `background`, with the one hairline the spec allows
+            // marking its edge; nothing scrolls visibly beneath it.
+            .background(MusoV5.TerraTint)
+            .drawBehind {
+                drawLine(
+                    color = MusoV5.Hairline,
+                    start = Offset(0f, 0f),
+                    end = Offset(size.width, 0f),
+                    strokeWidth = 1f,
+                )
+            },
     ) {
         Box(
             modifier = Modifier
@@ -361,7 +372,7 @@ fun FloatingBottomBar(
                     // an Ocean one look blue at a glance. v2.6 keeps it quieter
                     // than v2.5's: the indicator says "here", and the glyph and
                     // its label are what say which destination that is.
-                    .background(accentPalette.accent.copy(alpha = 0.16f)),
+                    .background(MusoV43.SurfacePressed),
             )
         }
 
@@ -458,7 +469,7 @@ private fun BottomBarItem(
     val haptics = rememberHaptics()
     val tint by animateColorAsState(
         targetValue = if (selected) {
-            selectedTint ?: MaterialTheme.colorScheme.primary
+            selectedTint ?: MaterialTheme.colorScheme.onBackground
         } else {
             // Clean light glyphs at rest. The accent is the only colour in the
             // bar, so a selected destination is found by light and shape first

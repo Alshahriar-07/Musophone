@@ -114,7 +114,7 @@ import androidx.compose.foundation.border
  * edge, which every other page now shares, so a track row, a card or a
  * heading starts at the same place whichever page it is on.
  */
-val PAGE_GUTTER = 16.dp
+val PAGE_GUTTER = 20.dp
 
 /**
  * How far a tab page that opens on its own heading sits above the shared top
@@ -234,7 +234,7 @@ data class LibraryGridSpec(val columns: Int, val cardWidth: Dp)
 private val LIBRARY_GRID_MIN_CARD_WIDTH = 140.dp
 
 /** Gap between cards in a library grid, in both directions. */
-val LIBRARY_GRID_SPACING = 12.dp
+val LIBRARY_GRID_SPACING = 16.dp
 
 private const val LIBRARY_GRID_MIN_COLUMNS = 2
 
