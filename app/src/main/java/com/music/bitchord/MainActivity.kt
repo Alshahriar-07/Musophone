@@ -281,6 +281,7 @@ import com.music.bitchord.ui.components.BottomTab
 import com.music.bitchord.ui.components.FLOATING_BAR_MAX_WIDTH
 import com.music.bitchord.ui.components.FloatingBottomBar
 import com.music.bitchord.ui.components.MusoAmbientCache
+import com.music.bitchord.ui.components.MusoIntroOverlay
 import com.music.bitchord.ui.components.MusoDrawerHost
 import com.music.bitchord.ui.components.drawMusoAmbient
 import com.music.bitchord.ui.components.rememberAmbientPhase
@@ -390,6 +391,7 @@ import com.music.bitchord.ui.replay.ReplayStories
 import com.music.bitchord.ui.replay.ReplayStoryPage
 import com.music.bitchord.ui.replay.rememberReplayState
 import com.music.bitchord.ui.theme.BitChordTheme
+import com.music.bitchord.ui.theme.musoV43DarkTheme
 import com.music.bitchord.ui.theme.backdropBrush
 import com.music.bitchord.ui.theme.palette
 import com.music.bitchord.ui.theme.rememberArtworkPalette
@@ -460,12 +462,11 @@ class MainActivity : AppCompatActivity() {
             LaunchedEffect(highPerformance, performanceRefreshRate, composeView) {
                 applyPerformanceMode(highPerformance, performanceRefreshRate, composeView)
             }
-            val darkTheme = when (theme) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
-            BitChordTheme(darkTheme = darkTheme, font = appFont, accentTheme = accentTheme) {
+            // v4.3: the interface is fixed dark. The stored preference is
+            // still collected and passed in so nothing is deleted or renamed,
+            // but it no longer decides what is drawn.
+            val darkTheme = musoV43DarkTheme(theme)
+            BitChordTheme(darkTheme = darkTheme, font = appFont, accentTheme = accentTheme, musoV5 = true) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for BitChord, is a page that
                 // paints no background of its own. Everywhere a page is not
@@ -518,12 +519,13 @@ class MainActivity : AppCompatActivity() {
                         radius = 900f,
                     )
                 }
+                // v5.0 Gallery: the room is a flat warm ink ground. The old
+                // accent wash, drifting blobs and top glow are gone from the
+                // phone backdrop — artwork supplies the colour, not the chrome.
                 val paintBackdrop: ContentDrawScope.() -> Unit =
-                    remember(backdropBrush, glowBrush, windowBackground) {
+                    remember(windowBackground) {
                         {
-                            drawRect(brush = backdropBrush)
-                            drawMusoAmbient(ambientCache.layerFor(size), ambientPhase.value)
-                            drawRect(brush = glowBrush)
+                            drawRect(color = com.music.bitchord.ui.components.MusoV5.Ink)
                             drawContent()
                         }
                     }
@@ -553,6 +555,11 @@ class MainActivity : AppCompatActivity() {
                         windowHeight = maxHeight,
                         appBackdrop = appBackdrop,
                     )
+                    // v4.3: the introduction is a veil over an app that has
+                    // already composed, not a gate in front of it. Audio, the
+                    // playback service and the first page all start exactly
+                    // when they did before; only the picture waits ~1s.
+                    MusoIntroOverlay(Modifier.matchParentSize())
                 }
                 }
             }
@@ -4151,6 +4158,13 @@ private fun BitChordApp(
                     // circles over the shared gradient — no full-width pane.
                     transparentBackdrop = true,
                     artworkPageChrome = true,
+                    // v4.3: the root tabs share an opaque 56dp header on the
+                    // page's own ground; pushed pages keep floating chrome.
+                    // Home is the exception: its masthead is the header (the
+                    // greeting is content, not a bar title), so an opaque bar
+                    // would hide the page's own opening line.
+                    solid = route == null && detail == null &&
+                        selectedMoodGenre == null && selectedTab != TAB_HOME,
                     backButtonHazeState = hazeState,
                     trailingTitle = if (detail != null && detailActiveShelf != null) detail.title else null,
                     // The app's mark at the head of every root tab: the
@@ -4564,6 +4578,11 @@ private fun BitChordApp(
                             song = song,
                             isPlaying = player.isPlaying,
                             isLoading = playPauseBusy,
+                            // Real position over real duration; null while the
+                            // duration is unknown, so no fake line is drawn.
+                            progress = player.durationMs.takeIf { it > 0L }?.let { total ->
+                                (player.position.positionMs.toFloat() / total).coerceIn(0f, 1f)
+                            },
                             animationsActive = !showNowPlaying,
                             hazeState = hazeState,
                             onPlayPause = {

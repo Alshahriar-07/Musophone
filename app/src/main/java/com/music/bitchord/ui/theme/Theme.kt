@@ -3,9 +3,11 @@ package com.music.bitchord.ui.theme
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -20,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.ThemeMode
+import com.music.bitchord.ui.components.MusoV5
 
 /*
  * MusoPhone's identity: one accent used with restraint over a deep, tinted
@@ -29,6 +33,17 @@ import com.music.bitchord.data.settings.AppFont
  * live in [MusoAccentTheme]; screens must read MaterialTheme.colorScheme rather
  * than naming an accent, or switching themes leaves them behind.
  */
+/**
+ * Whether the app renders dark, v4.3: always.
+ *
+ * The Appearance selector is gone and the interface is fixed dark. The stored
+ * preference is deliberately still read — and deliberately ignored. A value of
+ * `light` or `system` from an older install, an unknown value from a future
+ * one, or null all arrive at the same answer, so an existing install upgrades
+ * without a reset and a rollback build still finds its own preference intact.
+ */
+fun musoV43DarkTheme(@Suppress("UNUSED_PARAMETER") stored: ThemeMode): Boolean = true
+
 val AccentRed = Color(0xFFFF4D67)
 val MusoCoral = Color(0xFFFF4D67)
 val MusoApricot = Color(0xFFFFC4A8)
@@ -141,13 +156,107 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
     labelSmall = labelSmall.copy(fontFamily = family),
 )
 
+/**
+ * The v5.0 phone colour scheme: Gallery's warm ink ground with Terra's warm
+ * graphite steps. There is no fixed accent — the chrome is monochrome and the
+ * artwork supplies the only colour, on the player surfaces.
+ */
+fun musoV5ColorScheme(): ColorScheme = darkColorScheme(
+    primary = MusoV5.TextPrimary,
+    onPrimary = MusoV5.OnInk,
+    primaryContainer = MusoV5.Surface,
+    onPrimaryContainer = MusoV5.TextPrimary,
+    secondary = MusoV5.TextSecondary,
+    onSecondary = MusoV5.OnInk,
+    secondaryContainer = MusoV5.SurfaceRaised,
+    onSecondaryContainer = MusoV5.TextPrimary,
+    tertiary = MusoV5.TextSecondary,
+    onTertiary = MusoV5.OnInk,
+    background = MusoV5.Ink,
+    onBackground = MusoV5.TextPrimary,
+    surface = MusoV5.Surface,
+    onSurface = MusoV5.TextPrimary,
+    surfaceVariant = MusoV5.SurfaceRaised,
+    onSurfaceVariant = MusoV5.TextSecondary,
+    surfaceTint = MusoV5.TextPrimary,
+    inverseSurface = MusoV5.TextPrimary,
+    inverseOnSurface = MusoV5.OnInk,
+    outline = MusoV5.TextMuted,
+    outlineVariant = MusoV5.Hairline,
+    scrim = Color.Black,
+    error = Color(0xFFFF6B6B),
+    onError = Color(0xFF2A0505),
+    errorContainer = Color(0xFF3E1114),
+    onErrorContainer = Color(0xFFFFDAD7),
+)
+
+/** The v5.0 shape ladder, mapped onto Material's five slots. */
+private val MusoV5Shapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp),
+)
+
+/** The v5.0 phone typography, family retained (SF Pro Display). */
+private val MusoPhoneV5Typography = Typography(
+    displayLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.6).sp),
+    displayMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.6).sp),
+    headlineLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.4).sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.2).sp),
+    headlineSmall = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.1).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.2).sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp),
+    titleSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp),
+    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.1.sp),
+    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.1.sp),
+    bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp),
+    labelLarge = TextStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.8.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 12.sp, letterSpacing = 0.3.sp),
+).withFamily(SFProDisplay)
+
+/** The neutral accent palette v5 hands to glass surfaces that still read it. */
+private val MusoV5NeutralPalette = MusoAccentPalette(
+    accent = MusoV5.TextPrimary,
+    accentSecondary = MusoV5.TextSecondary,
+    onAccent = MusoV5.OnInk,
+    backdropTop = MusoV5.Ink,
+    backdropBottom = MusoV5.DeepGround,
+    glassTint = Color.White.copy(alpha = 0.07f),
+    glassBorder = MusoV5.Hairline,
+    navGlow = MusoV5.TextPrimary.copy(alpha = 0.10f),
+)
+
+/**
+ * The app theme.
+ *
+ * `musoV5` defaults to false so the TV app's `BitChordTheme(darkTheme = true)`
+ * call keeps the old scheme untouched; the phone's MainActivity opts in.
+ */
 @Composable
 fun BitChordTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     font: AppFont = AppFont.DEFAULT,
     accentTheme: MusoAccentTheme = MusoAccentTheme.CRIMSON_RED,
+    musoV5: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    if (musoV5) {
+        CompositionLocalProvider(LocalMusoAccentPalette provides MusoV5NeutralPalette) {
+            MaterialTheme(
+                colorScheme = musoV5ColorScheme(),
+                shapes = MusoV5Shapes,
+                typography = when (font) {
+                    AppFont.DEFAULT -> MusoPhoneV5Typography
+                    AppFont.LEGACY -> LegacyTypography
+                },
+                content = content,
+            )
+        }
+        return
+    }
     val palette = accentTheme.palette(darkTheme)
     CompositionLocalProvider(LocalMusoAccentPalette provides palette) {
         MaterialTheme(
