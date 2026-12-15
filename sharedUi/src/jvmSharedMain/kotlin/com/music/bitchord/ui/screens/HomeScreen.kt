@@ -637,37 +637,9 @@ fun CompactTrackRow(
  */
 @Composable
 private fun HomeAmbientDepth(modifier: Modifier = Modifier) {
-    val accent = MaterialTheme.colorScheme.primary
-    val reduceBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
-    Box(
-        modifier = modifier
-            .then(
-                if (reduceBlur) {
-                    Modifier
-                } else {
-                    Modifier.blur(64.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
-                },
-            )
-            .drawBehind {
-                // Behind the mark, at the page's start.
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(accent.copy(alpha = 0.10f), Color.Transparent),
-                        center = Offset(size.width * 0.16f, -size.height * 0.12f),
-                        radius = size.width * 0.78f,
-                    ),
-                )
-                // A second, much fainter wash off the trailing edge, so the light
-                // has a direction instead of being one symmetrical glow.
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(accent.copy(alpha = 0.04f), Color.Transparent),
-                        center = Offset(size.width * 0.92f, size.height * 0.10f),
-                        radius = size.width * 0.54f,
-                    ),
-                )
-            },
-    )
+    // v5.0 Gallery: the masthead sits on the warm ink ground itself. The old
+    // accent glow and its 64 dp blur layer are gone — artwork is the light.
+    Box(modifier)
 }
 
 /**
@@ -701,16 +673,8 @@ private fun HomeCategoryRail(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                // Three stops rather than two: the first eighth is the soft
-                // shadow, so the band has no visible top edge where it meets
-                // the page.
-                Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = 0f),
-                    0.16f to Color.Black.copy(alpha = 0.22f),
-                    1f to Color.Black.copy(alpha = 0.58f),
-                ),
-            )
+            // v5.0 Gallery: the rail is plain text on the warm ink ground,
+            // no shaded band and no floating dark pills.
             .padding(top = 2.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -757,18 +721,18 @@ private fun HomeCategoryRail(
                         fontWeight = FontWeight.W600,
                     ),
                     color = if (chosen) {
-                        MaterialTheme.colorScheme.onPrimary
+                        com.music.bitchord.ui.components.MusoV5.OnInk
                     } else {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f)
+                        MaterialTheme.colorScheme.onSurfaceVariant
                     },
                     maxLines = 1,
                     modifier = Modifier
                         .clip(shape)
                         .background(
                             color = if (chosen) {
-                                MaterialTheme.colorScheme.primary
+                                com.music.bitchord.ui.components.MusoV5.TextPrimary
                             } else {
-                                Color.Black.copy(alpha = 0.42f)
+                                Color.Transparent
                             },
                             shape = shape,
                         )
@@ -797,26 +761,10 @@ private fun HomeTitle(
     listenerName: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    // Read outside the draw lambda: a draw scope is not a composable scope.
-    val accent = MaterialTheme.colorScheme.primary
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .drawBehind {
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            accent.copy(alpha = 0.07f),
-                            Color.Transparent,
-                        ),
-                        center = Offset(size.width * 0.08f, 0f),
-                        radius = size.width * 0.85f,
-                    ),
-                )
-            }
-            // The category rail is the page's first row now, so the greeting
-            // opens 10dp under it rather than at the very top of the feed.
-            .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 10.dp, bottom = 6.dp),
+            .padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = 12.dp, bottom = 8.dp),
     ) {
         Text(
             text = rememberMusoGreeting(
@@ -831,7 +779,7 @@ private fun HomeTitle(
         )
         Text(
             text = listenerName?.takeIf { it.isNotBlank() } ?: title,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -839,12 +787,13 @@ private fun HomeTitle(
     }
 }
 
-/** The heading's own size: a hero, but 26 sp rather than the 38 sp display cut. */
+/** The greeting: the v5.0 hero, 34 sp semibold. */
 @Composable
-private fun HomeHeadingStyle() = MaterialTheme.typography.displaySmall.copy(
-    fontWeight = FontWeight.W700,
-    fontSize = 26.sp,
-    letterSpacing = (-0.5).sp,
+private fun HomeHeadingStyle() = MaterialTheme.typography.headlineLarge.copy(
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 34.sp,
+    lineHeight = 40.sp,
+    letterSpacing = (-0.6).sp,
 )
 /**
  * Shared by the home feed, Explore and Library so headings line up across tabs.
@@ -1264,6 +1213,7 @@ private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector
  * width inside a row it is exactly the card the brief describes, and reusing it
  * keeps the quick-access tile's playing state and long-press menu in one place.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QuickAccessRail(
     shelf: HomeShelf,
@@ -1273,28 +1223,35 @@ private fun QuickAccessRail(
     isPlaying: Boolean,
 ) {
     val isCurrentItem = shelf.items.playingItemMatcher(currentSong)
+    // v5.0 Gallery: artwork-first 132 dp covers, the same editorial rail as
+    // every shelf below — not small list tiles in a horizontal scroller.
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 4.dp, bottom = 6.dp),
+            .padding(top = 8.dp, bottom = 12.dp),
         contentPadding = PaddingValues(horizontal = MusoV4.Gutter),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(shelf.items.take(QUICK_ACCESS_LIMIT)) { item ->
-            MusoV4QuickAccessTile(
-                title = item.title,
-                artworkUrl = item.thumbnailUrl.artworkAt(CARD_ART_PX),
+        items(
+            items = shelf.items.take(QUICK_ACCESS_LIMIT),
+            key = { it.videoId ?: it.title },
+        ) { item ->
+            ShelfCard(
+                item = item,
                 onClick = { onItemClick(item) },
                 onLongPress = onItemLongPress?.let { { it(item) } },
-                isPlaying = isCurrentItem(item) && isPlaying,
-                modifier = Modifier.width(QUICK_ACCESS_CARD_WIDTH),
+                modifier = Modifier
+                    .width(132.dp)
+                    .animateItem(),
+                isCurrent = isCurrentItem(item),
+                isPlaying = isPlaying,
             )
         }
     }
 }
 
-/** How wide one quick-access card is: enough for two lines of a title beside a 56dp cover. */
-private val QUICK_ACCESS_CARD_WIDTH = 168.dp
+/** How wide one quick-access cover is. */
+private val QUICK_ACCESS_CARD_WIDTH = 132.dp
 
 /** How many recents the quick-access rail holds before it stops: "quick", not the shelf's whole length. */
 private const val QUICK_ACCESS_LIMIT = 12
