@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -239,11 +242,7 @@ fun MusoV5Dock(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = if (isPlaying) {
-                                    androidx.compose.material.icons.Icons.Rounded.Pause
-                                } else {
-                                    androidx.compose.material.icons.Icons.Rounded.PlayArrow
-                                },
+                                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = null,
                                 tint = if (tinted) Color.hsl(hue, 0f, 0.05f) else MusoV5.OnAccent,
                                 modifier = Modifier.size(22.dp),
