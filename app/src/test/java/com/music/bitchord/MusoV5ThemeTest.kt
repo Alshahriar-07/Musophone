@@ -32,7 +32,7 @@ class MusoV5ThemeTest {
         assertEquals(MusoV5.TextPrimary, s.onBackground)
         assertEquals(MusoV5.TextPrimary, s.onSurface)
         assertEquals(MusoV5.TextSecondary, s.onSurfaceVariant)
-        assertEquals(MusoV5.TextPrimary, s.primary)
+        assertEquals(MusoV5.Accent, s.primary)
         assertEquals(MusoV5.OnInk, s.onPrimary)
         assertEquals(MusoV5.Hairline, s.outlineVariant)
     }

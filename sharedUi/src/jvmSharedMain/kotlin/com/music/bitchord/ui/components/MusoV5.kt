@@ -75,7 +75,7 @@ object MusoV5 {
     val Hairline = Color(0xFF1A1D21)
 
     /** The tone used when no artwork colour can be read. */
-    val MutedFallback = Color(0xFF5A6672)
+    val MutedFallback = Color(0xFF9AA8B8)
 
     // ---- Spacing ------------------------------------------------------------
     // The only steps a screen should use: 2, 4, 8, 12, 16, 20, 24, 32.
