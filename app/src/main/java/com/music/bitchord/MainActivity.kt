@@ -283,6 +283,8 @@ import com.music.bitchord.ui.components.FloatingBottomBar
 import com.music.bitchord.ui.components.MusoAmbientCache
 import com.music.bitchord.ui.components.MusoIntroOverlay
 import com.music.bitchord.ui.components.MusoDrawerHost
+import com.music.bitchord.ui.components.MusoV5Dock
+import com.music.bitchord.ui.components.RootTabHeader
 import com.music.bitchord.ui.components.drawMusoAmbient
 import com.music.bitchord.ui.components.rememberAmbientPhase
 import com.music.bitchord.ui.components.GlassNavBar
@@ -2628,7 +2630,7 @@ private fun BitChordApp(
     // See [topBarContentPadding].
     val listPadding = PaddingValues(
         top = topBarContentPadding(),
-        bottom = if (player.song != null) 210.dp else 140.dp,
+                                bottom = if (player.song != null) 136.dp else 80.dp,
     )
 
     // What colour the page currently under the bars is. The fades either end
@@ -3964,8 +3966,8 @@ private fun BitChordApp(
                                 // gap below it: the field is in the bar (see the bar's
                                 // accessory), so what comes next is the field's own
                                 // suggestions and filters, and a gap reads as a break.
-                                topPadding = topBarHeight() + 4.dp,
-                                showField = false,
+                                topPadding = topBarContentPadding(),
+                                showField = true,
                                 // The settings page's own two-state selector, so the
                                 // app has one look for "pick one of these".
                                 sourceSwitcher = {
@@ -4146,6 +4148,14 @@ private fun BitChordApp(
                     )
                 }
 
+                val isRootTab = route == null && detail == null && selectedMoodGenre == null
+                if (isRootTab) {
+                    RootTabHeader(
+                        account = account,
+                        onMenu = openDrawer,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                } else {
                 FrostedTopBar(
                     title = appBarTitle(
                         route = route,
@@ -4506,16 +4516,7 @@ private fun BitChordApp(
                         }
                     },
                 )
-
-                // Drawn before the bars so their own glass reads on top of it.
-                BottomFadeScrim(
-                    withMiniPlayer = player.song != null,
-                    // Not the wash: by the foot of the screen the page has finished
-                    // easing out of it and into this, so this is what is actually
-                    // under the tab bar.
-                    pageColor = chromePageColor,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+                }
 
                 // Whichever bar is drawing reports its height here, for the
                 // guard to read at layout — never in composition, see the guard.
@@ -4565,51 +4566,38 @@ private fun BitChordApp(
                 // with the now-playing controls docked into it; v2.1's refined
                 // navigation is the attached surface below, and the same
                 // [MiniPlayer] carries the transport above it in every mode.
-                Column(
+                Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .onSizeChanged { floatingBarsHeight.intValue = it.height },
-                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     QueueActionNoticeHost(queueNotice)
-                    player.song?.let { song ->
-                        MiniPlayer(
-                            song = song,
-                            isPlaying = player.isPlaying,
-                            isLoading = playPauseBusy,
-                            // Real position over real duration; null while the
-                            // duration is unknown, so no fake line is drawn.
-                            progress = player.durationMs.takeIf { it > 0L }?.let { total ->
-                                (player.position.positionMs.toFloat() / total).coerceIn(0f, 1f)
-                            },
-                            animationsActive = !showNowPlaying,
-                            hazeState = hazeState,
-                            onPlayPause = {
-                                togglePlayPause()
-                            },
-                            onNext = { controller?.seekToNextMediaItem() },
-                            onPrevious = { controller?.seekToPrevious() },
-                            onExpand = if (reducePlayerMotion) {
-                                { showNowPlaying = true }
-                            } else {
-                                playerSheetMotion::open
-                            },
-                            controlsLocked = controlsLocked,
-                            onBlockedControl = showHostOnlyNotice,
-                            dock = activeDock,
-                            pull = playerSheetMotion.takeIf { !reducePlayerMotion },
-                            modifier = Modifier.fillMaxWidth(),
-                            autoMixArtwork = miniArtwork,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    FloatingBottomBar(
+                    MusoV5Dock(
                         tabs = tabs,
                         selectedIndex = safeTab,
-                        hazeState = hazeState,
                         onTabSelected = onTabSelected,
                         onActiveTabTap = onActiveTabTap,
+                        song = player.song,
+                        isPlaying = player.isPlaying,
+                        isLoading = playPauseBusy,
+                        progress = player.durationMs.takeIf { it > 0L }?.let { total ->
+                            (player.position.positionMs.toFloat() / total).coerceIn(0f, 1f)
+                        },
+                        onPlayPause = { togglePlayPause() },
+                        onNext = { controller?.seekToNextMediaItem() },
+                        onPrevious = { controller?.seekToPrevious() },
+                        onExpand = if (reducePlayerMotion) {
+                            { showNowPlaying = true }
+                        } else {
+                            playerSheetMotion::open
+                        },
+                        controlsLocked = controlsLocked,
+                        onBlockedControl = showHostOnlyNotice,
+                        dock = activeDock,
+                        pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                        animationsActive = !showNowPlaying,
+                        autoMixArtwork = miniArtwork,
                     )
                 }
 

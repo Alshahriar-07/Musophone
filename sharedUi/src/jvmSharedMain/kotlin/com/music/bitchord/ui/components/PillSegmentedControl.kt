@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,12 +70,12 @@ fun PillSegmentedControl(
     if (options.isEmpty()) return
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
-    val style = MaterialTheme.typography.labelMedium
+    val style = musoV5ChipStyle()
     val measurer = rememberTextMeasurer()
-    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val trackColor = TRACK_FILL.copy(alpha = if (light) LIGHT_TRACK_ALPHA else DARK_TRACK_ALPHA)
-    val pillColor = if (light) Color.White else DARK_PILL
-    val labelColor = if (light) Color.Black else Color.White
+    // v5.0: slate track, accent selected segment, black text on the accent.
+    val trackColor = MusoV5.Surface2
+    val pillColor = MusoV5.Accent
+    val labelColor = MusoV5.TextSecondary
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val selected = selectedIndex.takeIf { it in options.indices }
 
@@ -182,7 +183,11 @@ fun PillSegmentedControl(
                         Text(
                             text = label,
                             style = style,
-                            color = if (index in disabled) labelColor.copy(alpha = DISABLED_LABEL_ALPHA) else labelColor,
+                            color = when {
+                                index in disabled -> labelColor.copy(alpha = DISABLED_LABEL_ALPHA)
+                                index == selected -> MusoV5.OnAccent
+                                else -> labelColor
+                            },
                             maxLines = 1,
                             softWrap = false,
                         )
@@ -199,21 +204,13 @@ private fun Modifier.atX(x: Float): Modifier = layout { measurable, constraints 
     layout(placeable.width, placeable.height) { placeable.place(IntOffset(x.roundToInt(), 0)) }
 }
 
-private val TrackShape = SquirclePillShape()
-private val PillShape = SquirclePillShape()
-
-/** Apple's tertiary fill: a grey at a quarter on dark and an eighth on light. */
-private val TRACK_FILL = Color(0xFF767680)
-private const val DARK_TRACK_ALPHA = 0.24f
-private const val LIGHT_TRACK_ALPHA = 0.12f
-
-/** The selected segment on dark, Apple's lifted grey; on light it is white. */
-private val DARK_PILL = Color(0xFF636366)
+private val TrackShape = RoundedCornerShape(20.dp)
+private val PillShape = RoundedCornerShape(16.dp)
 
 private val TRACK_PADDING = 4.dp
 /** Air either side of a label: past this a segment reads as a word, not a cramped tab. */
-private val LABEL_PADDING = 18.dp
-private val LABEL_VERTICAL_PADDING = 9.dp
+private val LABEL_PADDING = 15.dp
+private val LABEL_VERTICAL_PADDING = 7.dp
 private val EDGE_FADE = 28.dp
 private const val PILL_DAMPING = 0.8f
 private const val DISABLED_LABEL_ALPHA = 0.3f

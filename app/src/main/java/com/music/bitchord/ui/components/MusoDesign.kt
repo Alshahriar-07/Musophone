@@ -67,7 +67,7 @@ object MusoTokens {
      * lines up with the tab pages' 16 dp gutter and panels read as grouping
      * rather than as cards.
      */
-    val Gutter: Dp = 16.dp
+    val Gutter: Dp = 20.dp
 
     /**
      * Artwork inside rows and tiles.
@@ -78,19 +78,19 @@ object MusoTokens {
      * corners from, which is what keeps the redesign from being a Home-only
      * pass.
      */
-    val ThumbRadius: Dp = 6.dp
+    val ThumbRadius: Dp = 13.dp
 
     /** The standard raised panel. */
-    val CardRadius: Dp = 10.dp
+    val CardRadius: Dp = 20.dp
 
     /** A group of rows, and the compact control surfaces. */
-    val GroupRadius: Dp = 14.dp
+    val GroupRadius: Dp = 28.dp
 
     /** Room between two sections of a page. */
-    val SectionGap: Dp = 22.dp
+    val SectionGap: Dp = 24.dp
 
     /** A full tap row's minimum height. */
-    val RowHeight: Dp = 54.dp
+    val RowHeight: Dp = 64.dp
 
     /** The glyph box in rows and icon buttons. */
     val GlyphBox: Dp = 36.dp

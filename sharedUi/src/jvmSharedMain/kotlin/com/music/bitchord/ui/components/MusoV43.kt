@@ -125,7 +125,7 @@ object MusoV43 {
     val NavHeight: Dp = MusoV5.NavHeight
 
     /** The mini player's bar height. */
-    val MiniPlayerHeight: Dp = 64.dp
+    val MiniPlayerHeight: Dp = MusoV5.MiniPlayerHeight
 
     /** The mini player's distance from either screen edge. */
     val MiniPlayerInset: Dp = 12.dp
@@ -138,6 +138,9 @@ object MusoV43 {
 
     /** A filter chip. */
     val ChipHeight: Dp = 32.dp
+
+    /** Section titles, v5.0: 19 sp semibold, −0.4 sp. */
+    val HeaderHeightV5: Dp = MusoV5.HeaderHeight
 
     /** The thin line along the mini player's foot. */
     val ProgressThickness: Dp = 2.dp
@@ -154,40 +157,41 @@ object MusoV43 {
 /** Explore / Your Library / Profile: a primary page's title. 22sp semibold. */
 @Composable
 fun musoV43HeaderTitleStyle(): TextStyle =
-    MaterialTheme.typography.headlineSmall.copy(
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.4).sp,
+    MaterialTheme.typography.headlineLarge.copy(
+        fontSize = 36.sp,
+        lineHeight = 38.sp,
+        fontWeight = FontWeight.W700,
+        letterSpacing = (-1.4).sp,
     )
 
 /** A standalone page's title and Home's greeting. 26sp semibold. */
 @Composable
 fun musoV43LargeTitleStyle(): TextStyle =
-    MaterialTheme.typography.headlineMedium.copy(
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.6).sp,
+    MaterialTheme.typography.headlineLarge.copy(
+        fontSize = 36.sp,
+        lineHeight = 38.sp,
+        fontWeight = FontWeight.W700,
+        letterSpacing = (-1.4).sp,
     )
 
 /** Sources, Playlists, Top Picks. 18sp semibold. */
 @Composable
 fun musoV43SectionTitleStyle(): TextStyle =
     MaterialTheme.typography.titleLarge.copy(
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.2).sp,
+        fontSize = 19.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.W600,
+        letterSpacing = (-0.4).sp,
     )
 
 /** A track, artist, playlist or card title. 14sp medium. */
 @Composable
 fun musoV43CardTitleStyle(): TextStyle =
-    MaterialTheme.typography.titleSmall.copy(
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.Medium,
+    MaterialTheme.typography.titleMedium.copy(
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        fontWeight = FontWeight.W600,
+        letterSpacing = (-0.2).sp,
     )
 
 /** Body copy and row labels. 14sp regular. */
@@ -198,7 +202,7 @@ fun musoV43BodyStyle(): TextStyle =
 /** Artist, subtitle and metadata. 12sp. */
 @Composable
 fun musoV43SecondaryStyle(): TextStyle =
-    MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
+    MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp)
 
 /** Group labels such as PROFILE / UPDATES. 11sp semibold. */
 @Composable

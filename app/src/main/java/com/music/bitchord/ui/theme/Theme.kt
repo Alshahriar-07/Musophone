@@ -162,25 +162,30 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
  * artwork supplies the only colour, on the player surfaces.
  */
 fun musoV5ColorScheme(): ColorScheme = darkColorScheme(
-    primary = MusoV5.TextPrimary,
-    onPrimary = MusoV5.OnInk,
+    primary = MusoV5.Accent,
+    onPrimary = MusoV5.OnAccent,
     primaryContainer = MusoV5.Surface,
     onPrimaryContainer = MusoV5.TextPrimary,
     secondary = MusoV5.TextSecondary,
-    onSecondary = MusoV5.OnInk,
+    onSecondary = MusoV5.OnAccent,
     secondaryContainer = MusoV5.SurfaceRaised,
     onSecondaryContainer = MusoV5.TextPrimary,
-    tertiary = MusoV5.TextSecondary,
-    onTertiary = MusoV5.OnInk,
-    background = MusoV5.Ink,
+    tertiary = MusoV5.IconTint,
+    onTertiary = MusoV5.OnAccent,
+    background = MusoV5.Bg,
     onBackground = MusoV5.TextPrimary,
     surface = MusoV5.Surface,
     onSurface = MusoV5.TextPrimary,
     surfaceVariant = MusoV5.SurfaceRaised,
     onSurfaceVariant = MusoV5.TextSecondary,
-    surfaceTint = MusoV5.TextPrimary,
+    surfaceTint = MusoV5.Accent,
+    surfaceContainerLowest = MusoV5.Bg,
+    surfaceContainerLow = MusoV5.Surface,
+    surfaceContainer = MusoV5.Surface2,
+    surfaceContainerHigh = MusoV5.SurfaceRaised,
+    surfaceContainerHighest = MusoV5.SurfaceRaised,
     inverseSurface = MusoV5.TextPrimary,
-    inverseOnSurface = MusoV5.OnInk,
+    inverseOnSurface = MusoV5.OnAccent,
     outline = MusoV5.TextMuted,
     outlineVariant = MusoV5.Hairline,
     scrim = Color.Black,
@@ -192,41 +197,47 @@ fun musoV5ColorScheme(): ColorScheme = darkColorScheme(
 
 /** The v5.0 shape ladder, mapped onto Material's five slots. */
 private val MusoV5Shapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
+    extraSmall = RoundedCornerShape(13.dp),
+    small = RoundedCornerShape(16.dp),
     medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(30.dp),
 )
 
-/** The v5.0 phone typography, family retained (SF Pro Display). */
+/**
+ * The v5.0 phone typography: one family, Bricolage Grotesque, with the type
+ * scale from `v5.0 Update/DESIGN.md` (hero 68/700/−3, page title 36/700/−1.4,
+ * profile name 28/700/−1, section 19/600/−0.4, row 16/600/−0.2, chip 14/600,
+ * caption 13/400).
+ */
 private val MusoPhoneV5Typography = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.6).sp),
-    displayMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.6).sp),
-    headlineLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.4).sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.2).sp),
-    headlineSmall = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.1).sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.2).sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp),
-    titleSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp),
-    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.1.sp),
-    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.1.sp),
-    bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.2.sp),
-    labelLarge = TextStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.8.sp),
-    labelSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 12.sp, letterSpacing = 0.3.sp),
-).withFamily(SFProDisplay)
+    displayLarge = TextStyle(fontWeight = FontWeight.W700, fontSize = 68.sp, lineHeight = 68.sp, letterSpacing = (-3).sp),
+    displayMedium = TextStyle(fontWeight = FontWeight.W700, fontSize = 36.sp, lineHeight = 38.sp, letterSpacing = (-1.4).sp),
+    displaySmall = TextStyle(fontWeight = FontWeight.W700, fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-1).sp),
+    headlineLarge = TextStyle(fontWeight = FontWeight.W700, fontSize = 36.sp, lineHeight = 38.sp, letterSpacing = (-1.4).sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.W700, fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-1).sp),
+    headlineSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 19.sp, lineHeight = 24.sp, letterSpacing = (-0.4).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.W600, fontSize = 19.sp, lineHeight = 24.sp, letterSpacing = (-0.4).sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = (-0.2).sp),
+    titleSmall = TextStyle(fontWeight = FontWeight.W600, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = (-0.2).sp),
+    bodyLarge = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp, lineHeight = 20.sp),
+    bodyMedium = TextStyle(fontWeight = FontWeight.W400, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontWeight = FontWeight.W400, fontSize = 13.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontWeight = FontWeight.W600, fontSize = 14.sp, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.W600, fontSize = 14.sp, lineHeight = 18.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.W400, fontSize = 13.sp, lineHeight = 18.sp),
+).withFamily(BricolageGrotesque)
 
 /** The neutral accent palette v5 hands to glass surfaces that still read it. */
 private val MusoV5NeutralPalette = MusoAccentPalette(
-    accent = MusoV5.TextPrimary,
+    accent = MusoV5.Accent,
     accentSecondary = MusoV5.TextSecondary,
-    onAccent = MusoV5.OnInk,
-    backdropTop = MusoV5.Ink,
+    onAccent = MusoV5.OnAccent,
+    backdropTop = MusoV5.Bg,
     backdropBottom = MusoV5.DeepGround,
     glassTint = Color.White.copy(alpha = 0.07f),
     glassBorder = MusoV5.Hairline,
-    navGlow = MusoV5.TextPrimary.copy(alpha = 0.10f),
+    navGlow = MusoV5.Accent.copy(alpha = 0.10f),
 )
 
 /**

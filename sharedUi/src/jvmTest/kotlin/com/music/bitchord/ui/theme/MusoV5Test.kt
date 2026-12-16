@@ -28,10 +28,11 @@ class MusoV5Test {
     }
 
     @Test
-    fun inkIsWarmNotBrown() {
+    fun inkIsPureBlack() {
         val ink = MusoV5.Ink
-        assertTrue(ink.red >= ink.green && ink.green >= ink.blue)
-        assertTrue(ink.red - ink.blue < 0.03f)
+        assertEquals(0f, ink.red)
+        assertEquals(0f, ink.green)
+        assertEquals(0f, ink.blue)
     }
 
     @Test
@@ -44,8 +45,8 @@ class MusoV5Test {
     @Test
     fun shapesFollowTheLadder() {
         assertEquals(20.dp, MusoV5.Gutter)
-        assertEquals(48.dp, MusoV5.TouchTarget)
-        assertEquals(60.dp, MusoV5.NavHeight)
+        assertEquals(44.dp, MusoV5.TouchTarget)
+        assertEquals(104.dp, MusoV5.NavHeight)
         assertEquals(64.dp, MusoV5.PlayButton)
     }
 

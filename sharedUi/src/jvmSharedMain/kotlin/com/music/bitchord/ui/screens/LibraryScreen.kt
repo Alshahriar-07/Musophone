@@ -72,6 +72,7 @@ import com.music.bitchord.ui.AppUi
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.MusoV26Header
+import com.music.bitchord.ui.components.MusoV5
 import com.music.bitchord.ui.components.MusoV4FilterRow
 import com.music.bitchord.ui.components.MusoV4LibraryRow
 import com.music.bitchord.ui.components.MusoV4SectionHeader
@@ -300,7 +301,7 @@ private fun LibraryHeader(signedIn: Boolean, shelves: List<HomeShelf>, deviceCou
     val onDevice = stringResource(Res.string.on_device)
     val summary = when {
         !signedIn -> null
-        counts.isNotEmpty() -> counts.joinToString("   ·   ")
+        counts.isNotEmpty() -> counts.joinToString(", ")
         deviceCount > 0 -> "$deviceCount $onDevice"
         else -> null
     }
@@ -336,7 +337,8 @@ private fun LibraryCategoryRail(
         labels = labels,
         selectedIndex = categories.indexOf(selected).coerceAtLeast(0),
         onSelect = { index -> categories.getOrNull(index)?.let(onSelect) },
-        icons = icons,
+        // v5.0 Gallery: plain text tabs; a filter is a word, not an icon pill.
+        icons = emptyList(),
         modifier = Modifier.padding(vertical = 2.dp),
     )
 }
@@ -539,7 +541,7 @@ internal fun LibraryTile(
     modifier: Modifier = Modifier,
     isPinned: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
@@ -550,8 +552,7 @@ internal fun LibraryTile(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .thumbnailBorder(shape),
+                .background(MusoV5.Surface),
         ) {
             if (item.thumbnailUrl != null) {
                 AsyncImage(
@@ -576,7 +577,7 @@ internal fun LibraryTile(
                         .align(Alignment.TopStart)
                         .padding(8.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.82f))
+                        .background(MusoV5.Ink.copy(alpha = 0.82f))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -584,18 +585,18 @@ internal fun LibraryTile(
                     Icon(
                         imageVector = BitChordIcons.Pin,
                         contentDescription = stringResource(Res.string.pinned),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MusoV5.TextPrimary,
                         modifier = Modifier.size(12.dp),
                     )
                 }
             }
         }
-        Spacer(Modifier.height(9.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
             text = item.title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
             color = MaterialTheme.colorScheme.onBackground,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -603,7 +604,7 @@ internal fun LibraryTile(
         if (subtitle.isNotBlank()) {
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
