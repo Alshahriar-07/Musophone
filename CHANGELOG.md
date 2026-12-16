@@ -4,6 +4,33 @@ MusoPhone is an independent Android music player by EAGOX STUDIO TEAM.
 Version numbers are the app's `versionName`; the version code in brackets is the
 one Android compares for updates.
 
+## 5.0 — v5.0 Update redesign (Unreleased) — 16 December 2026
+
+Presentation-only redesign following `v5.0 Update/DESIGN.md` and its PNG /
+dc.html screens. Playback, downloads, accounts, updater, data formats, deep
+links, namespace and the full Now Playing page are untouched.
+
+### Changed
+- Tokens and phone theme moved to the v5.0 palette: pure black background,
+  slate surfaces (`#101214`, `#111316`, `#1E2227`), hairline `#1A1D21`,
+  accent `#E3EBF3`, black on-accent and the 68/36/28/19/16/14/13 type ramp.
+- Bricolage Grotesque (variable, OFL) bundled and used as the single typeface.
+- New root header: M mark and lowercase `musophone` wordmark left, avatar
+  button right opening the drawer; the hamburger is gone.
+- Bottom navigation and mini player merged into one floating dock: 58 dp
+  player row, 46 dp tab row, selected pill, 2 dp progress line, cover-tinted
+  colours derived from the artwork palette with 300 ms tweens (snap with
+  Reduce animation). Tapping the player row opens the existing player page.
+- Home, Explore, Library, Search, Profile and the drawer rebuilt to the v5
+  layouts using real data only.
+- Drawer pages and Settings restyled through the shared tokens/theme.
+
+### Verification
+- `:sharedUi:compileKotlinJvm` and `:app:compileProdDebugKotlin` succeed.
+- `:sharedUi:jvmTest`: 122 tests pass. `:app:testDevDebugUnitTest`: 1387 tests
+  ran with one outdated theme assertion, fixed and rerun green in isolation.
+- No device or emulator was attached, so no screen was visually verified.
+
 ## 5.0 (58) — 15 December 2026
 
 A new generation of MusoPhone for the Android phone: the **Gallery × Terra**

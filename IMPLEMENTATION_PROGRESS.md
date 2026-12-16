@@ -141,3 +141,49 @@ v3.1 (52) implemented the Liquid Glass correction pass, the full player's lyric
 line changes, compact Search recents and shared page headers. See the v3.1
 section preserved in the release notes and `release/v3.1/`. Its verification
 status was the same: compiled, unit-tested, built, but never viewed on a screen.
+
+## v5.0 Update redesign — 16 December 2026
+
+Presentation-only pass following `v5.0 Update/DESIGN.md` and the PNG / dc.html
+screens in `v5.0 Update/` (not the earlier Gallery x Terra files mentioned in
+the task prompt, which are not at `design/v5/` or repo-root `DESIGN.md`).
+The full Now Playing / player page was not touched.
+
+### Changed
+- Tokens (`MusoV5` / `MusoV43` / `MusoTokens` / `Theme.kt`): pure black ground,
+  slate surface ladder (`#101214`, `#111316`, `#1E2227`, `#1A1D21`), accent
+  `#E3EBF3` with black on-accent, v5 type ramp (68/36/28/19/16/14/13), 20 dp
+  gutter, 44 dp touch target, 30 dp dock radius.
+- Bricolage Grotesque variable font bundled in `app/src/main/res/font/` and used
+  as the single typeface (`BricolageFont.kt`, `MusoPhoneV5Typography`). OFL
+  licence text kept at `app/src/main/assets/OFL-BricolageGrotesque.txt` (not in
+  `res/font`, which only accepts font files).
+- Root header (`RootTabHeader.kt`): M mark + lowercase `musophone` on the left,
+  avatar on the right opening the drawer; hamburger removed from Home.
+- Merged dock (`MusoV5Dock.kt`, wired in `MainActivity.kt` in place of separate
+  mini player + bottom bar): 58 dp player row, 46 dp tab row, selected pill,
+  2 dp progress line, cover-tinted colours from `rememberArtworkPalette` with
+  HSL saturation cap and pinned lightness, 300 ms colour tween, snap under
+  Reduce animation. Top row still opens the existing player page.
+- Home: greeting title, 196 dp station hero with Play, 124 dp Jump back in rail,
+  64 dp feed rows. Explore: 150 dp mood feature tile + 2-column 64 dp mood tiles.
+  Library: title + round accent + button, segmented All/Playlists/Artists/Folders,
+  source rows, real playlist rows with Import from Spotify row. Search: page
+  title in the new ramp, search field in page content. Profile: 68 dp avatar,
+  name, period segmented control, 68 sp real listening total, Songs/Artists/
+  Albums counts, 24-bar listening rhythm, recently played rows. Drawer: 312 dp
+  panel, `#0A0B0D`, right corners 32 dp, Your music / Activity groups, pinned
+  account rows, no "Your library" row.
+- Settings and drawer pages inherit the new theme/tokens; no new layouts were
+  invented for them.
+
+### Verification actually run
+- `:sharedUi:compileKotlinJvm` — success.
+- `:app:compileProdDebugKotlin` (`-Pandroid.experimental.disableCompileSdkChecks=true`) — success.
+- `:sharedUi:jvmTest` — 122 tests, 0 failures (after updating `MusoV5Test` to
+  the v5 tokens and lightening `MusoV5.MutedFallback` to keep 4.5:1 on black).
+- `:app:testDevDebugUnitTest` — 1387 tests, 1 failure in `MusoV5ThemeTest`
+  (expected old primary); test updated to `MusoV5.Accent` and the focused test
+  rerun — success. Full app suite was not rerun after that one-line change.
+- Device / emulator screenshots — **not done**: `adb devices` returned no
+  attached device. No root screen has been visually verified on a screen.
