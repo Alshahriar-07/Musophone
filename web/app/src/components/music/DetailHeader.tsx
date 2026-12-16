@@ -53,7 +53,7 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion }
       </div>
 
       <div className="flex min-w-0 flex-col max-md:w-full max-md:items-center max-md:text-center">
-        <h1 className="flex items-center gap-2 text-[clamp(26px,2.7vw,36px)] leading-[1.06] font-bold tracking-[-0.035em] text-primary [font-family:var(--font-display)]">
+        <h1 className="flex items-center gap-2 text-[clamp(28px,2.9vw,40px)] leading-[1.05] font-bold tracking-[-0.038em] text-primary [font-family:var(--font-display)]">
           <span className="min-w-0">{info.title}</span>
           {info.explicit && <ExplicitBadge size={14} />}
         </h1>
@@ -78,7 +78,7 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion }
           </div>
         )}
 
-        <div className="mt-1 text-[11px] font-medium tracking-[0.01em] text-tertiary">
+        <div className="mt-1.5 text-[12.5px] font-medium tracking-[0.002em] text-secondary">
           {[info.subtitle, info.meta].filter(Boolean).join(' · ')}
         </div>
 
@@ -106,14 +106,14 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion }
         </div>
 
         {info.description && (
-          <div className="mt-3.5 flex max-w-[560px] items-end text-[12px] leading-[18px] text-tertiary max-md:justify-center">
+          <div className="mt-4 flex max-w-[560px] items-end text-[13px] leading-[20px] text-secondary max-md:justify-center">
             <p className={expanded ? 'min-w-0' : 'min-w-0 line-clamp-3'}>{info.description}</p>
             {!expanded && info.description.length > 180 && (
               <button
-                className="shrink-0 ps-1.5 text-[10px] font-semibold tracking-[0.08em] text-secondary hover:text-primary"
+                className="shrink-0 ps-1.5 text-[12px] font-semibold text-primary hover:text-key"
                 onClick={() => setExpanded(true)}
               >
-                MORE
+                More
               </button>
             )}
           </div>

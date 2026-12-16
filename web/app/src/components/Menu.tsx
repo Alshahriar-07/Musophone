@@ -125,5 +125,5 @@ export function MenuSeparator() {
 
 /** A non-interactive heading inside a menu. */
 export function MenuHeader({ children }: { children: ReactNode }) {
-  return <div className="px-2.5 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.13em] text-tertiary">{children}</div>;
+  return <div className="px-2.5 pt-2 pb-1 text-[12px] font-semibold tracking-[0.005em] text-tertiary">{children}</div>;
 }

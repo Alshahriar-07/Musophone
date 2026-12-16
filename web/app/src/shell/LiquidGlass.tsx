@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 /** Displacement map: neutral in the middle (no bending), strong along the rim. */
 function lensMap(w: number, h: number, radius: number) {
@@ -41,15 +41,8 @@ export function LiquidGlass({ children, className = '' }: { children: ReactNode;
   return (
     <div
       ref={ref}
-      className={className}
-      style={{
-        borderRadius: radius,
-        background: 'rgb(12 14 22 / 0.28)',
-        backdropFilter: filter,
-        WebkitBackdropFilter: filter,
-        boxShadow:
-          'inset 1px 1px 1px rgb(255 255 255 / 0.45), inset -1px -1px 1px rgb(255 255 255 / 0.2), inset 0 0 18px rgb(255 255 255 / 0.08), 0 16px 48px rgb(0 0 0 / 0.45)',
-      }}
+      className={`liquid-glass ${className}`}
+      style={{ borderRadius: radius, '--lg-lens': filter } as CSSProperties}
     >
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">

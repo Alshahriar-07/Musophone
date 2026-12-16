@@ -16,25 +16,34 @@
   --font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'MusoPhone SF Pro Display', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --header-emphasized: 700 32px / 38px var(--font-display);
-  --large-title: 400 22px / 28px var(--font-display);
-  --large-title-emphasized: 700 22px / 28px var(--font-display);
-  --title-1-emphasized: 700 19px / 24px var(--font-display);
-  --title-2: 400 16px / 22px var(--font-family);
-  --title-2-emphasized: 600 16px / 22px var(--font-family);
-  --title-3: 400 14px / 19px var(--font-family);
-  --title-3-emphasized: 600 14px / 19px var(--font-family);
-  --body: 400 13px / 18px var(--font-family);
-  --body-emphasized: 600 13px / 18px var(--font-family);
-  --body-tall: 400 13px / 20px var(--font-family);
-  --headline: 600 13px / 18px var(--font-family);
-  --body-reduced: 400 13px / 18px var(--font-family);
-  --callout: 400 12px / 16px var(--font-family);
-  --callout-medium: 500 12px / 16px var(--font-family);
-  --callout-emphasized: 600 12px / 16px var(--font-family);
-  --subhead-emphasized: 600 11px / 14px var(--font-family);
-  --caption-2: 500 10px / 13px var(--font-family);
-  --footnote: 400 11px / 15px var(--font-family);
+  /* Editorial hierarchy: display > page title > feature section > section >
+   * card title > body > meta. Each step changes size, weight and tracking, so
+   * primary content owns the page without making everything bright or bold. */
+  --header-emphasized: 700 clamp(34px, 3.4vw, 46px) / 1.04 var(--font-display);
+  --large-title: 700 clamp(28px, 2.6vw, 38px) / 1.1 var(--font-display);
+  --large-title-emphasized: 700 clamp(28px, 2.6vw, 38px) / 1.1 var(--font-display);
+  --title-1-emphasized: 700 26px / 32px var(--font-display);
+  --title-2: 400 16px / 23px var(--font-family);
+  --title-2-emphasized: 600 15px / 21px var(--font-family);
+  --title-3: 400 14px / 20px var(--font-family);
+  --title-3-emphasized: 600 14.5px / 20px var(--font-family);
+  --body: 400 13.5px / 20px var(--font-family);
+  --body-emphasized: 600 13.5px / 20px var(--font-family);
+  --body-tall: 400 13.5px / 21px var(--font-family);
+  --headline: 600 13.5px / 20px var(--font-family);
+  --body-reduced: 400 13px / 19px var(--font-family);
+  --callout: 400 12.5px / 18px var(--font-family);
+  --callout-medium: 500 12.5px / 18px var(--font-family);
+  --callout-emphasized: 600 12.5px / 18px var(--font-family);
+  --subhead-emphasized: 600 11.5px / 16px var(--font-family);
+  --caption-2: 500 11px / 15px var(--font-family);
+  --footnote: 400 12px / 17px var(--font-family);
+
+  /* Spacing rhythm for sections and layers. */
+  --section-gap: 40px;
+  --section-gap-lg: 56px;
+  --content-gap: 16px;
+  --eyebrow-tracking: 0.01em;
 
   /* ---- Layout ------------------------------------------------------------ */
   --app-frame-padding: 0px;
@@ -105,13 +114,23 @@
   --surface-hover: #202329;
   --surface-inset: #0e1013;
 
+  /* Glass. When the playing sleeve is behind the app (CoverBackdrop), the
+   * surface ladder above resolves to these instead: one pale fill, one pale
+   * hairline, so every pane, field, card and menu lets the cover through. */
+  --glass-surface: rgb(255 255 255 / 0.075);
+  --glass-surface-soft: rgb(255 255 255 / 0.05);
+  --glass-surface-strong: rgb(255 255 255 / 0.12);
+  --glass-hover: rgb(255 255 255 / 0.15);
+  --glass-border: rgb(255 255 255 / 0.12);
+  --glass-border-strong: rgb(255 255 255 / 0.19);
+
   --hairline: rgb(255 255 255 / 0.065);
   --hairline-strong: rgb(255 255 255 / 0.11);
   --hairline-soft: rgb(255 255 255 / 0.04);
 
-  --systemPrimary: rgb(245 245 247 / 0.94);
-  --systemSecondary: rgb(245 245 247 / 0.68);
-  --systemTertiary: rgb(245 245 247 / 0.48);
+  --systemPrimary: rgb(248 250 252 / 0.96);
+  --systemSecondary: rgb(236 241 247 / 0.72);
+  --systemTertiary: rgb(226 233 241 / 0.54);
   --systemQuaternary: rgb(255 255 255 / 0.1);
   --systemQuinary: rgb(255 255 255 / 0.05);
 
@@ -119,10 +138,10 @@
   --systemSecondary-onDark: #f5f5f7a3;
   --systemTertiary-onDark: #f5f5f766;
 
-  /* Accent. One violet, confined to state: active navigation, buttons,
-   * focus, progress and the player's glow fallback. */
-  --accent-light: #6d28d9;
-  --accent-dark: #b38cff;
+  /* Accent. One permanent graphite, confined to state: active navigation,
+   * buttons, focus, progress and the player's glow fallback. */
+  --accent-light: #4b4b55;
+  --accent-dark: #e3ebf3;
   --keyColor: var(--accent-dark);
   --keyColor-rollover: color-mix(in srgb, var(--keyColor) 84%, #ffffff);
   --keyColor-pressed: color-mix(in srgb, var(--keyColor) 88%, #000000);
@@ -159,6 +178,9 @@
   --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 28px 55px -28px rgb(0 0 0 / 0.72);
   --shadow-dialog: 0 40px 100px -24px rgb(0 0 0 / 0.78), 0 0 0 1px rgb(255 255 255 / 0.06);
   --shadow-dock: 0 22px 50px -34px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.05) inset;
+  --shadow-artwork: 0 12px 26px -18px rgb(0 0 0 / 0.78), 0 2px 5px rgb(0 0 0 / 0.36);
+  --shadow-artwork-hover: 0 18px 34px -18px rgb(0 0 0 / 0.84), 0 3px 8px rgb(0 0 0 / 0.4);
+  --card-wash: linear-gradient(145deg, rgb(255 255 255 / 0.12), transparent 42%);
 
   /* ---- Legacy surfaces (kept: player and older components read them) ----- */
   --glassMaterialBackground: rgb(255 255 255 / 0.055);
@@ -217,7 +239,7 @@
   --systemStandardThickMaterialSover: #1d2027e6;
   --systemHeaderMaterialSover: #16181dcc;
   --navSidebarSelectedState: #ffffff0e;
-  --tracklistHoverColor: #ffffff09;
+  --tracklistHoverColor: #ffffff0d;
   --shelfBG: #ffffff08;
   --opaqueShelfBG: #1a1d23;
   --footerBg: #14161b;
@@ -266,7 +288,6 @@
   --systemPrimary-onDark: #f5f5f7ef;
   --systemSecondary-onDark: #f5f5f7a3;
   --systemTertiary-onDark: #f5f5f766;
-  --accent-dark: #6b6b74;
   --keyColor: var(--accent-light);
   --keyColor-rollover: color-mix(in srgb, var(--keyColor) 86%, #000000);
   --keyColor-pressed: color-mix(in srgb, var(--keyColor) 88%, #000000);
@@ -330,47 +351,6 @@
   --stage-gradient:
     radial-gradient(120% 70% at 50% -10%, #171a20 0%, rgb(23 26 32 / 0) 62%),
     linear-gradient(180deg, #0c0d10 0%, #0a0b0d 100%);
-}
-
-/* Accent palettes, each with a light cut for porcelain and a brighter dark cut. */
-:root[data-accent='rose'] {
-  --accent-light: #a81248;
-  --accent-dark: #ff5c8a;
-}
-
-:root[data-accent='ember'] {
-  --accent-light: #a63d00;
-  --accent-dark: #ff8a4c;
-}
-
-:root[data-accent='amber'] {
-  --accent-light: #8a5a00;
-  --accent-dark: #ffc14d;
-}
-
-:root[data-accent='lime'] {
-  --accent-light: #456b00;
-  --accent-dark: #a8e05f;
-}
-
-:root[data-accent='teal'] {
-  --accent-light: #00665f;
-  --accent-dark: #3fd6c4;
-}
-
-:root[data-accent='blue'] {
-  --accent-light: #0057b8;
-  --accent-dark: #5aa9ff;
-}
-
-:root[data-accent='violet'] {
-  --accent-light: #6d28d9;
-  --accent-dark: #b38cff;
-}
-
-:root[data-accent='graphite'] {
-  --accent-light: #4b4b55;
-  --accent-dark: #b8b8c4;
 }
 
 /* Increased contrast: drop the translucency, as Apple's _IC tokens do. */

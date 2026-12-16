@@ -9,23 +9,39 @@ import { ShelfSkeleton } from './ShelfSkeleton';
 
 const sectionTitle = 'mx-(--body-gutter) mt-3';
 
-export function HomeSkeleton() {
+export function HomeSkeleton({ header = true }: { header?: boolean }) {
   return (
     <div aria-busy="true">
-      <PageHeader title="Home" trailing={<ThemeToggle />} />
-      <div className="ui-page mt-2 grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 9 }, (_, i) => (
-          <div key={i} className="flex h-14 items-center gap-3 px-1.5">
-            <SkeletonBlock width={44} height={44} radius="5px" />
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <SkeletonLine lineHeight={12} fontSize={12} width="58%" />
-              <SkeletonLine lineHeight={10} fontSize={11} width="34%" />
-            </div>
+      {header && <PageHeader title="Home" trailing={<ThemeToggle />} size="display" />}
+      {/* Featured recommendation */}
+      <div className="ui-page mb-6">
+        <div className="flex flex-col gap-4 rounded-[14px] border border-hairline bg-panel/50 p-4 sm:flex-row sm:items-center sm:gap-5">
+          <SkeletonBlock className="size-32 shrink-0 sm:size-[164px]" radius="10px" />
+          <div className="flex flex-1 flex-col gap-2">
+            <SkeletonLine lineHeight={12} fontSize={12} width={96} />
+            <SkeletonLine lineHeight={26} fontSize={22} width="46%" />
+            <SkeletonLine lineHeight={16} fontSize={13} width="30%" />
+            <SkeletonBlock width={78} height={32} radius="8px" />
           </div>
-        ))}
+        </div>
       </div>
+      {/* Jump Back In */}
+      <div className="ui-page mb-6">
+        <SkeletonLine lineHeight={26} fontSize={20} width={150} />
+        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 min-[1260px]:grid-cols-4">
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="flex h-16 items-center gap-3 rounded-[10px] border border-hairline/70 bg-panel/35 p-2">
+              <SkeletonBlock width={48} height={48} radius="6px" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <SkeletonLine lineHeight={13} fontSize={13} width="72%" />
+                <SkeletonLine lineHeight={11} fontSize={12} width="46%" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <ShelfSkeleton kind="square" variant="feature" />
       <ShelfSkeleton kind="tracks" />
-      <ShelfSkeleton kind="square" />
       <ShelfSkeleton kind="square" />
     </div>
   );

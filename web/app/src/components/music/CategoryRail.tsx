@@ -24,7 +24,7 @@ export function CategoryRail({
   const setDrawerOpen = useUi((s) => s.setDrawerOpen);
 
   return (
-    <div className="sticky top-0 z-20 flex h-11 items-center gap-3 border-b border-hairline bg-panel/95 px-4 backdrop-blur-md max-sm:px-3">
+    <div className="app-sticky-glass sticky top-0 z-20 flex h-12 items-center gap-3 border-b border-hairline/70 bg-panel/55 px-5 backdrop-blur-xl max-sm:px-3">
       <button
         type="button"
         className="ui-icon-btn hidden size-8 shrink-0 max-sm:grid"

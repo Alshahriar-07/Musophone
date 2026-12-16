@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, ChevronRight, Monitor, Moon, Puzzle, Sun, Users } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Monitor, Moon, Puzzle, Sun, Users } from 'lucide-react';
 import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react';
 import { SiApplemusic, SiDiscord, SiSpotify, SiYoutubemusic } from 'react-icons/si';
 import { PageHeader } from '@/components/PageHeader';
@@ -11,7 +11,7 @@ import { useParty } from '@/party/useParty';
 import { useHistorySettings } from '@/playback/historyReporting';
 import { Select } from '@/components/Select';
 import { AUTOMIX_BARS } from '@/playback/automix/choices';
-import { ACCENTS, useAppearance } from '@/state/appearance';
+import { useAppearance } from '@/state/appearance';
 import { CROSSFADE_CHOICES, usePlayer } from '@/state/player';
 import {
   AppleMusicIntegration,
@@ -75,9 +75,7 @@ export default function SettingsPage() {
   const automixBars = usePlayer((s) => s.automixBars);
   const showNerdStats = usePlayer((s) => s.showNerdStats);
   const appearance = useAppearance((s) => s.appearance);
-  const accent = useAppearance((s) => s.accent);
   const setAppearance = useAppearance((s) => s.setAppearance);
-  const setAccent = useAppearance((s) => s.setAccent);
   const themes = [
     { id: 'light' as const, label: 'Light', Icon: Sun },
     { id: 'dark' as const, label: 'Dark', Icon: Moon },
@@ -87,7 +85,6 @@ export default function SettingsPage() {
   const setShareHistory = useHistorySettings((s) => s.setShare);
   const { setAutoplay, setCrossfade, setAutomix, setAutomixBars, setShowNerdStats } = usePlayer.getState();
   const [lyrics, setLyrics] = useState(false);
-  const activeAccent = ACCENTS.find((option) => option.id === accent) ?? ACCENTS[0];
   const present = extension.state === 'present';
   const discordText =
     discord.state === 'ready' && discord.discord.connected
@@ -123,44 +120,6 @@ export default function SettingsPage() {
                   {label}
                 </button>
               ))}
-            </div>
-          </div>
-          <div className="relative border-t border-hairline px-4 py-[13px]">
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[13px] font-medium text-primary">Accent colour</span>
-              <span className="type-body-reduced text-secondary">{activeAccent.name}</span>
-            </div>
-            <div className="mt-3 grid grid-cols-5 gap-2.5 sm:grid-cols-9" role="radiogroup" aria-label="Accent colour">
-              {ACCENTS.map((option) => {
-                const selected = accent === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    aria-label={option.name}
-                    title={option.name}
-                    onClick={() => setAccent(option.id)}
-                    className={`relative grid size-9 place-items-center justify-self-center rounded-full transition-transform hover:scale-110 focus-visible:scale-110 active:scale-95 sm:size-8 ${
-                      selected ? 'ring-2 ring-key ring-offset-2 ring-offset-panel' : 'ring-1 ring-hairline hover:ring-hairline-strong'
-                    }`}
-                  >
-                    <span
-                      className="size-5.5 rounded-full shadow-inner"
-                      style={{ backgroundColor: option.dark }}
-                    />
-                    {selected && (
-                      <Check
-                        size={13}
-                        strokeWidth={3}
-                        aria-hidden="true"
-                        className="absolute text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
             </div>
           </div>
         </section>

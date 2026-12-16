@@ -26,7 +26,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="border-b border-hairline pb-2 text-[10.5px] font-semibold tracking-[0.11em] text-tertiary uppercase">
+      <h2 className="border-b border-hairline pb-2.5 text-[13px] font-semibold tracking-[-0.005em] text-secondary">
         {title}
       </h2>
       {children}
@@ -68,7 +68,7 @@ export default function AboutPage() {
             height={1024}
           />
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold tracking-[0.11em] text-tertiary uppercase">Eagox Studio</p>
+            <p className="text-[12.5px] font-semibold tracking-[0.002em] text-secondary">Eagox Studio</p>
             <h2 className="mt-1 text-[26px] font-bold leading-[1.1] tracking-[-0.032em] text-primary">MusoPhone</h2>
             <p className="mt-0.5 text-[13px] text-secondary">Play. Listen. Enjoy.</p>
             <p className="mt-3 max-w-[540px] text-[12.5px] leading-[19px] text-tertiary">

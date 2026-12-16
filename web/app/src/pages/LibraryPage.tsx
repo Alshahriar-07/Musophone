@@ -83,8 +83,8 @@ export default function LibraryPage() {
                 <PrefetchLink
                   to={`/library/${key}`}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex h-9 items-center text-[12px] transition-colors ${
-                    active ? 'font-medium text-primary' : 'text-secondary hover:text-primary'
+                  className={`flex h-10 items-center text-[13px] transition-colors ${
+                    active ? 'font-semibold text-primary' : 'text-secondary hover:text-primary'
                   }`}
                 >
                   {LIBRARY_SECTIONS[key].title}

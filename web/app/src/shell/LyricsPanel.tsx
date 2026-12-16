@@ -51,6 +51,17 @@ const MOTION_RULES =
   '.lyrics-container { scroll-behavior: smooth !important; scrollbar-width: none !important; }' +
   '.lyrics-container::-webkit-scrollbar { display: none !important; }';
 
+/**
+ * The side panel sits on the brighter glass sheet, so its quieter lines keep a
+ * stronger white to stay legible; the full-screen player's hierarchy is unchanged.
+ */
+const PANEL_CONTRAST =
+  ':host(:not([data-full])) .lyrics-line.prev-1, :host(:not([data-full])) .lyrics-line.next-1, :host(:not([data-full])) .lyrics-line.pre-active, :host(:not([data-full])) .lyrics-line.post-active-line { opacity: 0.78 !important; color: #ffffff !important; }' +
+  ':host(:not([data-full])) .lyrics-line.prev-2, :host(:not([data-full])) .lyrics-line.next-2 { opacity: 0.52 !important; color: #ffffff !important; }' +
+  ':host(:not([data-full])) .lyrics-line.prev-3, :host(:not([data-full])) .lyrics-line.next-3 { opacity: 0.34 !important; color: #ffffff !important; }' +
+  ':host(:not([data-full])) .lyrics-line:not(.active):not(.lyrics-activest):not(.prev-1):not(.next-1):not(.next-active-line):not(.prev-2):not(.next-2):not(.prev-3):not(.next-3):not(.pre-active):not(.post-active-line) { opacity: 0.2 !important; color: #ffffff !important; }' +
+  ':host(:not([data-full])) .lyrics-line.next-active-line:not(.active):not(.lyrics-activest):not(.prev-1):not(.next-1):not(.prev-2):not(.next-2):not(.prev-3):not(.next-3):not(.pre-active):not(.post-active-line):not(.lyrics-gap) { opacity: 0.78 !important; color: #ffffff !important; }';
+
 /** Sidebar panel layout & typography */
 const PANEL_SIZE =
   ':host(:not([data-full])) .lyrics-container { --lyplus-font-size-base: 22px; --am-lyrics-line-height: 1.35; --am-lyrics-line-spacing: 20px; --am-lyrics-inline-padding: 24px; --lyrics-scroll-padding-top: 35%; }' +
@@ -141,7 +152,7 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
       const root = el.shadowRoot;
       if (!root) return;
       const sheet = new CSSStyleSheet();
-      sheet.replaceSync(HIDE_FOOTER + NO_BLUR + ACTIVE_LINE + OPACITY_STEPS + MOTION_RULES + PANEL_SIZE + FULL_SIZE);
+      sheet.replaceSync(HIDE_FOOTER + NO_BLUR + ACTIVE_LINE + OPACITY_STEPS + PANEL_CONTRAST + MOTION_RULES + PANEL_SIZE + FULL_SIZE);
       root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
 
       const scroller = root.querySelector('.lyrics-container');
@@ -270,7 +281,7 @@ function ProviderPicker({
       className={
         full
           ? 'flex items-center justify-between pb-1 opacity-0 transition-opacity duration-200 group-hover/panel:opacity-100 focus-within:opacity-100'
-          : 'flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5 bg-black/10'
+          : 'flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5 bg-quinary'
       }
     >
       <button

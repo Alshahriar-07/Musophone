@@ -73,8 +73,8 @@ function TopResult({ item }: { item: MusicItem }) {
         <Artwork src={item.thumbnail} displayWidth={56} radius={item.kind === 'artist' ? '50%' : '4px'} />
       </div>
       <div className={playable ? `${topText} pr-9` : topText}>
-        <span className="line-clamp-1 text-[12.5px] font-medium leading-[17px] text-primary">{item.title}</span>
-        <span className="truncate text-[11px] text-tertiary">
+        <span className="line-clamp-1 ui-card-title">{item.title}</span>
+        <span className="ui-meta truncate">
           {[KIND_LABEL[item.kind], item.kind === 'artist' ? null : item.artists.map((a) => a.name).join(', ')].filter(Boolean).join(' · ')}
         </span>
       </div>
@@ -177,7 +177,7 @@ export default function SearchPage() {
         a layer behind it, not on the bar: an element with a backdrop-filter is a backdrop root, so
         the suggestions inside it could only blur the bar itself and showed the page underneath unblurred.
       */}
-      <div className="sticky top-0 z-[calc(var(--z-default)+5)] flex justify-center border-b border-hairline bg-panel/92 px-(--body-gutter) py-2.5 backdrop-blur-md">
+      <div className="app-sticky-glass sticky top-0 z-[calc(var(--z-default)+5)] flex justify-center border-b border-hairline bg-panel px-(--body-gutter) py-2.5 backdrop-blur-md">
         <SearchField initial={query} onSearch={(q) => setParams(q ? { q } : {})} />
       </div>
       {missing ? <NeedsExtension what="and search YouTube Music" /> : query ? <Results query={query} /> : <Landing />}

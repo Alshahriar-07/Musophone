@@ -34,6 +34,7 @@ export function pageTitleFor(pathname: string): string | undefined {
 export function TopBar() {
   const setDrawerOpen = useUi((s) => s.setDrawerOpen);
   const { pathname } = useLocation();
+  const pageTitle = pageTitleFor(pathname);
   // Home draws the drawer's handle at the head of its own category rail, the
   // way the phone does, so the bar does not put a second one above it.
   const railCarriesMenu = pathname === '/' || pathname.startsWith('/home');
@@ -54,7 +55,12 @@ export function TopBar() {
         <span className="text-[13px] font-semibold tracking-[-0.02em]">MusoPhone</span>
       </PrefetchLink>
 
-      <div className="min-w-0 flex-1" />
+      <div className="hidden min-w-0 flex-1 items-center gap-2 md:flex">
+        {pageTitle && (
+          <span className="truncate text-[12px] font-medium tracking-[0.005em] text-tertiary">{pageTitle}</span>
+        )}
+      </div>
+      <div className="min-w-0 flex-1 md:hidden" />
 
       {pathname !== '/search' && (
         <div className="hidden w-[min(300px,30vw)] lg:block">

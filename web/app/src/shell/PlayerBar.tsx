@@ -1,4 +1,4 @@
-import { Maximize2 } from 'lucide-react';
+import { Maximize2, PictureInPicture2 } from 'lucide-react';
 import {
   BackwardIcon,
   ForwardIcon,
@@ -13,6 +13,7 @@ import {
 } from '@/components/icons/Transport';
 import { FavoriteButton } from '@/components/music/FavoriteButton';
 import { TrackMenu } from '@/components/music/TrackMenu';
+import { toggleFloatingPlayer, useFloatingPlayer } from '@/floating/controller';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 import { LiquidGlass } from './LiquidGlass';
@@ -97,6 +98,17 @@ export function PlayerBar() {
   const shuffle = usePlayer((s) => s.shuffle);
   const repeat = usePlayer((s) => s.repeat);
   const { togglePlay, next, previous, toggleShuffle, cycleRepeat } = usePlayer.getState();
+  const floating = useFloatingPlayer();
+  const floatingLabel = floating.backend
+    ? 'Close floating player'
+    : floating.supported
+      ? 'Open floating player'
+      : 'Open compact floating player';
+  const floatingTitle = floating.backend
+    ? 'Close floating player'
+    : floating.supported
+      ? 'Floating player'
+      : 'Floating player (compact window — Picture-in-Picture is not supported in this browser)';
 
   // The card is laid over the page foot, not placed in the shell's flow: the
   // rail and the sheet keep the full height of the window behind it. It sits
@@ -195,6 +207,15 @@ export function PlayerBar() {
             <div className="max-sm:hidden">
               <VolumeControl iconSize={14} />
             </div>
+            <button
+              className={toolButton}
+              aria-label={floatingLabel}
+              title={floatingTitle}
+              aria-pressed={floating.backend !== null}
+              onClick={() => toggleFloatingPlayer()}
+            >
+              <PictureInPicture2 size={14} />
+            </button>
             <button
               className={`${toolButton} max-sm:hidden`}
               aria-label="Open full screen player"

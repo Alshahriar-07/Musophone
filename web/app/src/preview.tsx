@@ -9,7 +9,6 @@ import { queryClient } from '@/lib/queryClient';
 import '@/styles/global.css';
 
 document.documentElement.dataset.appearance = 'dark';
-document.documentElement.dataset.accent = 'crimson';
 
 const dialog = new URLSearchParams(location.search).get('dialog');
 

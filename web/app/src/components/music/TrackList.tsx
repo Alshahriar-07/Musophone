@@ -214,7 +214,7 @@ function Row({ track, variant, position, fallbackArtwork, playlistId, onPlayRow 
 
 function Header() {
   return (
-    <div className={`grid h-8 items-center ${playlistColumns} text-[10.5px] font-semibold tracking-[0.1em] text-tertiary uppercase max-md:hidden`} aria-hidden="true">
+    <div className={`grid h-9 items-center ${playlistColumns} text-[12px] font-medium tracking-[0.002em] text-secondary max-md:hidden`} aria-hidden="true">
       <div className={`${cell} gap-3 ps-[7px]`}>Song</div>
       <div className={secondary}>Artist</div>
       <div className={tertiary}>Album</div>

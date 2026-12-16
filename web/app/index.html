@@ -14,23 +14,17 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#f3f1f6" />
     <script>
-      // Paint the saved theme and accent before React arrives. System follows
-      // the OS; the store in state/appearance.ts takes over after boot.
+      // Paint the saved theme before React arrives. System follows the OS;
+      // the store in state/appearance.ts takes over after boot. The accent is
+      // permanently graphite.
       (function () {
         var root = document.documentElement;
         var appearance = 'system';
-        var accent = 'violet';
-        var accents = ['violet', 'graphite', 'crimson', 'rose', 'ember', 'amber', 'lime', 'teal', 'blue'];
         try {
           appearance = localStorage.getItem('musophone:appearance') || 'system';
         } catch (error) {}
-        try {
-          accent = localStorage.getItem('musophone:accent') || 'violet';
-        } catch (error) {}
-        if (accents.indexOf(accent) === -1) accent = 'violet';
         var dark = appearance === 'dark' || (appearance !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         root.dataset.appearance = dark ? 'dark' : 'light';
-        root.dataset.accent = accent;
         root.style.colorScheme = dark ? 'dark' : 'light';
         var theme = document.querySelector('meta[name="theme-color"]');
         if (theme) theme.setAttribute('content', dark ? '#0e0f12' : '#f3f1f6');

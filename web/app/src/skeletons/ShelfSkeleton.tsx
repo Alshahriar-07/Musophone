@@ -21,10 +21,10 @@ function Item({ kind }: { kind: ShelfKind }) {
     case 'square':
       return (
         <div className="flex flex-col">
-          <SkeletonBlock aspectRatio="1" radius="var(--radius-artwork-medium)" />
+          <SkeletonBlock aspectRatio="1" radius="10px" />
           <div className={caption}>
-            <SkeletonLine lineHeight={15} fontSize={12} width="80%" />
-            <SkeletonLine lineHeight={15} fontSize={12} width="55%" />
+            <SkeletonLine lineHeight={14} fontSize={12} width="78%" />
+            <SkeletonLine lineHeight={14} fontSize={12} width="52%" />
           </div>
         </div>
       );
@@ -82,17 +82,29 @@ function Item({ kind }: { kind: ShelfKind }) {
 }
 
 /** A shelf in waiting: the real shelf's grid, filled with placeholders. */
-export function ShelfSkeleton({ kind, title = true }: { kind: ShelfKind; title?: boolean }) {
+export function ShelfSkeleton({
+  kind,
+  title = true,
+  variant = 'default',
+}: {
+  kind: ShelfKind;
+  title?: boolean;
+  variant?: 'feature' | 'default';
+}) {
   return (
-    <section className={shelfSection} aria-hidden="true">
+    <section className={`${shelfSection} ${variant === 'feature' ? 'mt-8 first:mt-3' : ''}`} aria-hidden="true">
       {title && (
         <div className={shelfHeader}>
-          <SkeletonLine lineHeight={22} fontSize={17} width={180} />
+          <SkeletonLine
+            lineHeight={variant === 'feature' ? 26 : 24}
+            fontSize={variant === 'feature' ? 20 : 18}
+            width={variant === 'feature' ? 200 : 170}
+          />
         </div>
       )}
       <div className="relative">
         <div className={`${shelfList} ${shelfKinds[kind]}`}>
-          {Array.from({ length: ITEMS[kind] }, (_, i) => (
+          {Array.from({ length: ITEMS[kind] + 2 }, (_, i) => (
             <Item key={i} kind={kind} />
           ))}
         </div>

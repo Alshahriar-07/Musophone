@@ -10,7 +10,7 @@ import { playList } from './play';
 
 // Arrow buttons: charcoal discs with a hairline, only ≥1000px, on shelf hover.
 const arrow =
-  'absolute top-1/2 z-3 hidden size-8 -translate-y-1/2 place-items-center rounded-full border border-hairline-strong bg-overlay text-primary opacity-0 shadow-card transition-[opacity,background-color,transform] duration-(--duration-arrow) ease-out hover:bg-hover active:scale-95 disabled:pointer-events-none lg:grid lg:enabled:group-hover/shelf:opacity-100';
+  'absolute top-1/2 z-3 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-hairline-strong bg-overlay/90 text-primary opacity-0 shadow-lift backdrop-blur-md transition-[opacity,background-color,transform] duration-(--duration-arrow) ease-out hover:bg-hover active:scale-95 disabled:pointer-events-none lg:grid lg:enabled:group-hover/shelf:opacity-100';
 
 function renderItem(shelf: Shelf, item: MusicItem): ReactNode {
   switch (shelf.layout) {
@@ -85,17 +85,29 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
   );
 }
 
-/** A shelf's title: prominent headline with link and optional strapline/subtitle. */
-function ShelfTitle({ title, strapline, to }: { title: string; strapline?: string | null; to?: string | null }) {
+export type ShelfVariant = 'feature' | 'default';
+
+/** A shelf's title: one clear step in the type scale, with a quiet link. */
+function ShelfTitle({
+  title,
+  strapline,
+  to,
+  variant = 'default',
+}: {
+  title: string;
+  strapline?: string | null;
+  to?: string | null;
+  variant?: ShelfVariant;
+}) {
   return (
-    <div className="mx-(--body-gutter) mb-2.5 flex flex-col gap-0.5">
-      <div className="flex min-h-7 items-center justify-between gap-3">
-        <h2 className="ui-section-title">
+    <div className={`mx-(--body-gutter) flex flex-col gap-1 ${variant === 'feature' ? 'mb-3' : 'mb-2.5'}`}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className={variant === 'feature' ? 'ui-section-title-lg' : 'ui-section-title'}>
           {to ? (
-            <PrefetchLink to={to} className="group/title inline-flex items-center gap-1 transition-colors hover:text-primary">
+            <PrefetchLink to={to} className="group/title inline-flex items-center gap-1.5 transition-colors hover:text-primary">
               <span>{title}</span>
               <ChevronRight
-                size={15}
+                size={variant === 'feature' ? 17 : 15}
                 strokeWidth={2}
                 className="text-tertiary transition-transform duration-200 group-hover/title:translate-x-0.5"
               />
@@ -105,7 +117,11 @@ function ShelfTitle({ title, strapline, to }: { title: string; strapline?: strin
           )}
         </h2>
       </div>
-      {strapline && <p className="text-[12px] font-normal text-secondary">{strapline}</p>}
+      {strapline && (
+        <p className={variant === 'feature' ? 'line-clamp-2 max-w-[74ch] text-[12.5px] leading-[18px] text-secondary' : 'line-clamp-1 max-w-[74ch] text-[12.5px] leading-[18px] text-secondary'}>
+          {strapline}
+        </p>
+      )}
     </div>
   );
 }
@@ -142,11 +158,19 @@ export function TrackShelf({ title, to, tracks, source }: { title: string; to?: 
   );
 }
 
-/** A titled horizontal shelf (report §2): grid columns per breakpoint, scroll-snap, hover arrows. */
-export function ShelfView({ shelf }: { shelf: Shelf }) {
+/** A titled horizontal shelf: varied weight by placement, scroll-snap, hover arrows. */
+export function ShelfView({ shelf, variant = 'default' }: { shelf: Shelf; variant?: ShelfVariant }) {
   return (
-    <section className={shelfSection} aria-label={shelf.title}>
-      <ShelfTitle title={shelf.title} strapline={shelf.strapline} to={shelf.seeAll ? browseHref(shelf.seeAll) : null} />
+    <section
+      className={variant === 'feature' ? 'mt-8 first:mt-3' : shelfSection}
+      aria-label={shelf.title}
+    >
+      <ShelfTitle
+        title={shelf.title}
+        strapline={shelf.strapline}
+        to={shelf.seeAll ? browseHref(shelf.seeAll) : null}
+        variant={variant}
+      />
       <ShelfScroller key={shelf.items.length} kind={shelf.layout}>
         {shelf.items.map((item, i) => (
           <li key={`${item.id}-${i}`}>{renderItem(shelf, item)}</li>
@@ -156,12 +180,12 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
   );
 }
 
-/** Shelves in order, each its own section. */
+/** Shelves in order: the lead shelf gets the feature heading; the rest sit quieter. */
 export function Shelves({ shelves }: { shelves: Shelf[] }) {
   return (
     <>
       {shelves.map((shelf, i) => (
-        <ShelfView key={`${shelf.title}-${i}`} shelf={shelf} />
+        <ShelfView key={`${shelf.title}-${i}`} shelf={shelf} variant={i === 0 ? 'feature' : 'default'} />
       ))}
     </>
   );

@@ -13,10 +13,10 @@ const isPlayable = (item: MusicItem) => item.kind === 'song' || item.kind === 'v
  * The one play control on a card: a white disc that rises 4px from the
  * artwork's lower-right corner on hover. It never moves with the page.
  */
-function CardPlayButton({ item, size = 36 }: { item: MusicItem; size?: number }) {
+function CardPlayButton({ item, size = 40 }: { item: MusicItem; size?: number }) {
   return (
     <button
-      className="absolute right-2.5 bottom-2.5 grid translate-y-1.5 place-items-center rounded-full bg-action text-action-ink opacity-0 shadow-[0_6px_18px_rgb(0_0_0/0.45)] transition-[opacity,transform] duration-200 ease-out group-hover/card:translate-y-0 group-hover/card:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 active:scale-95"
+      className="absolute right-2.5 bottom-2.5 z-3 grid translate-y-1.5 scale-95 place-items-center rounded-full bg-action text-action-ink opacity-0 shadow-[0_8px_18px_rgb(0_0_0/0.5)] transition-[opacity,transform] duration-200 ease-out group-hover/card:translate-y-0 group-hover/card:scale-100 group-hover/card:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 active:scale-95"
       style={{ width: size, height: size }}
       aria-label={`Play ${item.title}`}
       onClick={(e) => {
@@ -34,10 +34,10 @@ function CardPlayButton({ item, size = 36 }: { item: MusicItem; size?: number })
 function Byline({ item }: { item: MusicItem }) {
   const linked = item.artists.some((a) => a.id);
   if (!linked || item.kind === 'album' || item.kind === 'playlist') {
-    return <span className="line-clamp-1 text-[12px] leading-[16px] text-secondary">{item.subtitle}</span>;
+    return <span className="ui-meta line-clamp-1">{item.subtitle}</span>;
   }
   return (
-    <span className="line-clamp-1 text-[12px] leading-[16px] text-secondary">
+    <span className="ui-meta line-clamp-1">
       {item.artists.map((artist, i) => {
         const href = artistHref(artist.id);
         return (
@@ -64,23 +64,22 @@ function Byline({ item }: { item: MusicItem }) {
 export function SquareLockup({ item }: { item: MusicItem }) {
   const href = hrefFor(item);
   const playable = isPlayable(item);
-  const cardClass =
-    'ui-card group/card flex min-w-0 cursor-pointer flex-col p-2.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-key/60';
+  const cardClass = 'editorial-card group/card focus-visible:outline-hidden';
 
   const body = (
     <>
-      <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-[7px] bg-inset">
+      <div className="editorial-card__art aspect-square w-full">
         <Artwork
           src={item.thumbnail}
           displayWidth={220}
-          className="size-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.02]"
+          className="size-full object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.025]"
         />
-        {playable && <CardPlayButton item={item} />}
+        {playable && <CardPlayButton item={item} size={34} />}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-0.5 px-0.5 pb-0.5">
+      <div className="editorial-card__caption">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-[13px] font-semibold tracking-[-0.005em] text-primary">{item.title}</span>
+          <span className="ui-card-title truncate">{item.title}</span>
           {item.explicit && <ExplicitBadge size={10} />}
         </div>
         <Byline item={item} />
@@ -132,26 +131,26 @@ export function CircleLockup({ item }: { item: MusicItem }) {
   const href = hrefFor(item);
   return (
     <div
-      className="ui-card group/card flex min-w-0 cursor-pointer flex-col p-2.5"
+      className="editorial-card group/card"
       onClick={() => playTrack(item)}
     >
-      <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-full bg-inset">
+      <div className="editorial-card__art aspect-square w-full rounded-full!">
         <Artwork
           src={item.thumbnail}
-          displayWidth={200}
-          className="size-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.02]"
+          displayWidth={180}
+          className="size-full object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.025]"
         />
-        <CardPlayButton item={item} size={34} />
+        <CardPlayButton item={item} size={32} />
       </div>
-      <div className="flex min-w-0 flex-col items-center gap-0.5 px-1 pb-0.5 text-center">
+      <div className="editorial-card__caption items-center text-center">
         {href ? (
-          <PrefetchLink to={href} className="w-full truncate text-[13px] font-semibold text-primary hover:underline">
+          <PrefetchLink to={href} className="ui-card-title w-full truncate hover:underline">
             {item.title}
           </PrefetchLink>
         ) : (
-          <span className="w-full truncate text-[13px] font-semibold text-primary">{item.title}</span>
+          <span className="ui-card-title w-full truncate">{item.title}</span>
         )}
-        <span className="text-[11.5px] text-secondary">Artist</span>
+        <span className="ui-meta">Artist</span>
       </div>
     </div>
   );
@@ -168,7 +167,7 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
     <div
       tabIndex={0}
       role="button"
-      className="group/row flex cursor-pointer select-none items-center gap-2.5 rounded-[8px] px-2 py-1.5 transition-colors hover:bg-hover"
+      className="group/row flex cursor-pointer select-none items-center gap-3 rounded-[8px] px-2 py-1.5 transition-colors duration-150 hover:bg-hover focus-visible:bg-hover"
       onClick={handlePlay}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -177,12 +176,12 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
         }
       }}
     >
-      <div className="relative size-9 shrink-0 overflow-hidden rounded-[5px] bg-inset">
-        <Artwork src={item.thumbnail} displayWidth={44} className="size-full object-cover" />
+      <div className="relative size-10 shrink-0 overflow-hidden rounded-[6px] bg-inset shadow-[0_4px_12px_-6px_rgb(0_0_0/0.7)]">
+        <Artwork src={item.thumbnail} displayWidth={40} className="size-full object-cover" />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[12.5px] font-medium leading-[16px] text-primary">{item.title}</span>
-        <span className="truncate text-[11.5px] leading-[15px] text-secondary">{item.subtitle}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-px">
+        <span className="truncate text-[13px] font-medium leading-[18px] tracking-[-0.005em] text-primary">{item.title}</span>
+        <span className="ui-meta truncate">{item.subtitle}</span>
       </div>
       <Play
         size={13}
@@ -198,20 +197,20 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
 export function VideoLockup({ item }: { item: MusicItem }) {
   return (
     <div
-      className="ui-card group/card flex min-w-0 cursor-pointer flex-col p-2.5"
+      className="editorial-card group/card"
       onClick={() => playTrack(item)}
     >
-      <div className="relative mb-3 aspect-video w-full overflow-hidden rounded-[7px] bg-inset">
+      <div className="editorial-card__art aspect-video w-full">
         <Artwork
           src={item.thumbnail}
-          displayWidth={300}
+          displayWidth={240}
           aspect={16 / 9}
-          className="size-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.02]"
+          className="size-full object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.025]"
         />
         <CardPlayButton item={item} />
       </div>
-      <div className="flex min-w-0 flex-col gap-0.5 px-0.5 pb-0.5">
-        <span className="truncate text-[13px] font-semibold text-primary">{item.title}</span>
+      <div className="editorial-card__caption">
+        <span className="ui-card-title truncate">{item.title}</span>
         <Byline item={item} />
       </div>
     </div>

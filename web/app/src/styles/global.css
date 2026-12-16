@@ -646,6 +646,24 @@
     0 8px 20px -14px var(--tileShadow);
 }
 
+/*
+ * The floating mini player's pane. Its surface comes from tokens, like every
+ * other glass, so the cover shows through it; `--lg-lens` carries the
+ * refraction map LiquidGlass builds (Chromium only — everything else keeps
+ * the plain blur). The lens keeps the blur at 1px so the cover bends at the
+ * rim instead of dissolving into a soft frosted rectangle.
+ */
+.liquid-glass {
+  background-color: rgb(12 14 22 / 0.28);
+  backdrop-filter: var(--lg-lens);
+  -webkit-backdrop-filter: var(--lg-lens);
+  box-shadow:
+    inset 1px 1px 1px rgb(255 255 255 / 0.45),
+    inset -1px -1px 1px rgb(255 255 255 / 0.2),
+    inset 0 0 18px rgb(255 255 255 / 0.08),
+    0 16px 48px rgb(0 0 0 / 0.45);
+}
+
 /* A press: the element sinks toward the glass. */
 @utility press {
   transition:
@@ -662,18 +680,26 @@
  * leading edge. It is the same in both widths, so expanding the rail moves
  * the label, never the state.
  */
+/* Active navigation: one clear step above its neighbours, never a loud fill.
+ * The row gets a soft inner light and a 3px marker at the leading edge, so the
+ * current destination reads first without competing with the page content. */
 .rail a[aria-current='page'] {
   position: relative;
+  background-color: rgb(255 255 255 / 0.1) !important;
+  color: var(--systemPrimary) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 8px 18px -14px rgb(0 0 0 / 0.65);
 }
 
 .rail a[aria-current='page']::before {
   content: '';
   position: absolute;
   top: 50%;
-  left: 1px;
-  width: 2px;
-  height: 14px;
-  border-radius: 1px;
+  left: 0;
+  width: 3px;
+  height: 16px;
+  border-radius: 0 3px 3px 0;
   background-color: var(--keyColor);
   transform: translateY(-50%);
   transition: opacity 160ms var(--ease-standard);
@@ -681,7 +707,29 @@
 
 .rail[data-collapsed='true'] a[aria-current='page']::before {
   left: -1px;
-  height: 12px;
+  height: 14px;
+}
+
+.rail a[aria-current='page'] svg {
+  color: var(--keyColor);
+}
+
+/* Phone navigation shares the rail's active language: a quiet marker above the
+ * glyph and one type-weight step, so the selected tab reads the same everywhere. */
+.mobile-nav a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--keyColor);
+  transform: translateX(-50%);
+}
+
+.mobile-nav a[aria-current='page'] span {
+  font-weight: 600;
 }
 
 /* ---- The stage --------------------------------------------------------------- */
@@ -717,6 +765,275 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.025) 0%, transparent 60%);
+}
+
+/* ---- The playing track's cover, behind the whole app ------------------------ */
+
+/*
+ * One fixed layer for the sleeve. A 40px copy is stretched and blurred by the
+ * compositor, so the cost is a single small texture, not a live backdrop
+ * filter on every pane. Only the dark appearance draws it; with no track the
+ * attribute is absent and the stage stays solid.
+ *
+ * The layer is deliberately bright: scale, blur and a 10% lift turn the
+ * sleeve into a cinematic light field, and the wash below keeps white type
+ * readable without flattening it to charcoal.
+ */
+.cover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #000;
+}
+
+.cover-backdrop__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.82;
+  filter: blur(76px) saturate(1.55) brightness(1.03) contrast(1.03);
+  transform: scale(1.42);
+}
+
+.cover-backdrop__image--in {
+  animation: cover-backdrop-in 600ms var(--ease-standard) both;
+}
+
+@keyframes cover-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+/*
+ * Localised scrims instead of one flat wash. The sleeve keeps its colour in the
+ * open centre; darker bands sit where the rail, the top bar and the player dock
+ * need readable type, so the foreground separates from the background on both
+ * dark and bright covers without flattening the artwork.
+ */
+.cover-backdrop__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.46) 0%, rgb(0 0 0 / 0.14) 9%, rgb(0 0 0 / 0.04) 26%, rgb(0 0 0 / 0.02) 54%, rgb(0 0 0 / 0.38) 84%, rgb(0 0 0 / 0.72) 100%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.24) 12%, rgb(0 0 0 / 0.06) 24%, transparent 38%);
+}
+
+.cover-backdrop__scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(86% 74% at 58% 34%, transparent 36%, rgb(0 0 0 / 0.32) 100%);
+}
+
+/*
+ * A second, stronger wash that only a bright sleeve earns. CoverBackdrop
+ * measures the cover's average luminance and fades this in for white or
+ * pastel art, so the light wash above stays untouched on a dark one.
+ */
+.cover-backdrop__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.5) 26%, rgb(0 0 0 / 0.42) 58%, rgb(0 0 0 / 0.6) 86%, rgb(0 0 0 / 0.72) 100%);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-standard);
+}
+
+/* Bright covers also tighten the glass and lift secondary text a step, so the
+ * interface keeps hierarchy over a white or pastel sleeve. */
+:root[data-cover-tone='bright'][data-appearance='dark'][data-cover-backdrop='on'] {
+  --glass-surface: rgb(14 17 23 / 0.34);
+  --glass-surface-soft: rgb(14 17 23 / 0.22);
+  --glass-hover: rgb(255 255 255 / 0.16);
+  --glass-border: rgb(255 255 255 / 0.18);
+  --systemSecondary: rgb(255 255 255 / 0.82);
+  --systemTertiary: rgb(255 255 255 / 0.64);
+}
+
+:root[data-cover-tone='dark'][data-appearance='dark'][data-cover-backdrop='on'] {
+  --glass-surface: rgb(255 255 255 / 0.085);
+  --systemSecondary: rgb(236 241 247 / 0.72);
+  --systemTertiary: rgb(226 233 241 / 0.54);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-backdrop__image--in {
+    animation: none;
+  }
+
+  .cover-backdrop__veil {
+    transition: none;
+  }
+}
+
+/*
+ * Over the sleeve, the dark theme's charcoal ladder resolves to glass. Every
+ * surface, field, card, menu and hover reads these shared tokens, so removing
+ * one black fill below changes the whole interface at once.
+ */
+:root[data-appearance='dark'][data-cover-backdrop='on'] {
+  --pageBG: transparent;
+  --surface-stage: transparent;
+  --surface-panel: var(--glass-surface);
+  --surface-raised: var(--glass-hover);
+  --surface-overlay: var(--glass-surface-strong);
+  --surface-hover: var(--glass-hover);
+  --surface-inset: var(--glass-surface);
+  --hairline: var(--glass-border);
+  --hairline-strong: var(--glass-border-strong);
+  --systemPrimary: #ffffff;
+  --systemSecondary: rgb(255 255 255 / 0.75);
+  --systemTertiary: rgb(255 255 255 / 0.6);
+  --navSidebarSelectedState: var(--glass-hover);
+  --tracklistHoverColor: var(--glass-hover);
+  --shelfBG: var(--glass-surface-soft);
+  --opaqueShelfBG: var(--glass-surface);
+  --footerBg: transparent;
+  --lockupHoverBGColor: var(--glass-hover);
+  --genericJoeColor: var(--glass-surface);
+  --segmentedControlBG: var(--glass-surface-soft);
+  --segmentedControlSelectedBG: var(--glass-hover);
+  --searchBarBorderColor: var(--glass-border);
+  --systemStandardThinMaterialSover: var(--glass-surface-strong);
+  --systemStandardThickMaterialSover: var(--glass-surface-strong);
+  --systemHeaderMaterialSover: var(--glass-surface);
+  --glassFill: var(--glass-surface);
+  --glassFillStrong: var(--glass-hover);
+  --glassCardFill: var(--glass-surface);
+  --glassDialogFill: var(--glass-surface-strong);
+  --glassFieldFill: var(--glass-surface-soft);
+}
+
+/* The shell and the page behind the panes no longer paint their own black. */
+:root[data-appearance='dark'][data-cover-backdrop='on'] body,
+:root[data-appearance='dark'][data-cover-backdrop='on'] .app-shell {
+  background-color: transparent;
+}
+
+/* The ambient stage's dark gradient would mute the sleeve's top; the cover is
+ * the light source now. */
+:root[data-appearance='dark'][data-cover-backdrop='on'] .app-ambient {
+  background-image: none;
+}
+
+:root[data-appearance='dark'][data-cover-backdrop='on'] .app-ambient::after {
+  display: none;
+}
+
+/* The two shell panes sit on the sleeve as glass, without their heavy drop. */
+:root[data-appearance='dark'][data-cover-backdrop='on'] .app-shell .app-cover-surface {
+  background-color: var(--glass-surface);
+  border-color: var(--glass-border);
+  box-shadow: none;
+}
+
+/* The phone drawer's own fill would otherwise sit behind its translucent panel. */
+:root[data-appearance='dark'][data-cover-backdrop='on'] .app-shell .rail {
+  background-color: transparent;
+}
+
+/* Detail pages tint their labels from the artwork; over the sleeve they keep
+ * the on-cover white instead. */
+:root[data-appearance='dark'][data-cover-backdrop='on'] [data-tint] {
+  --systemPrimary: #ffffff;
+  --systemSecondary: rgb(255 255 255 / 0.75);
+  --systemTertiary: rgb(255 255 255 / 0.6);
+  --labelDivider: var(--glass-border);
+  --tracklistHoverColor: var(--glass-hover);
+  --systemQuinary: rgb(255 255 255 / 0.06);
+  --systemQuaternary: rgb(255 255 255 / 0.18);
+  --button-pill-color: #ffffff;
+  --button-pill-background-color: rgb(255 255 255 / 0.14);
+  --genericJoeColor: var(--glass-surface);
+}
+
+/* Sticky headers sit transparent over the sleeve; they and the dropdowns are
+ * the surfaces that blur 24px. The mini player keeps its own refraction lens. */
+:root[data-appearance='dark'][data-cover-backdrop='on'] .app-sticky-glass {
+  background-color: transparent;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+:root[data-appearance='dark'][data-cover-backdrop='on'] .ui-dialog {
+  background-color: var(--glass-surface);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+}
+
+/*
+ * The side panel tray (Lyrics and Up Next) is its own, brighter sheet of
+ * glass: a little more opaque than the shell chrome, a 30px backdrop blur, a
+ * front gloss and a lit rim that catches the cover's light. Pseudo-elements
+ * carry the rim and the reflection, so the panel keeps its border box and
+ * layout exactly.
+ */
+:root[data-appearance='dark'][data-cover-backdrop='on'] .side-panel--glass {
+  isolation: isolate;
+  background-color: rgb(255 255 255 / 0.14);
+  background-image:
+    linear-gradient(152deg, rgb(255 255 255 / 0.15) 0%, rgb(255 255 255 / 0.05) 24%, transparent 50%),
+    radial-gradient(115% 86% at 12% 0%, rgb(255 255 255 / 0.18) 0%, transparent 58%),
+    linear-gradient(180deg, transparent 56%, rgb(255 255 255 / 0.045) 100%);
+  border-color: transparent;
+  backdrop-filter: blur(30px) saturate(1.5) brightness(1.06);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 44px rgb(255 255 255 / 0.065),
+    0 26px 64px -32px rgb(0 0 0 / 0.5),
+    0 6px 22px -16px rgb(0 0 0 / 0.4);
+}
+
+:root[data-appearance='dark'][data-cover-backdrop='on'] .side-panel--glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    148deg,
+    rgb(255 255 255 / 0.56) 0%,
+    rgb(255 255 255 / 0.17) 18%,
+    rgb(255 255 255 / 0.045) 46%,
+    rgb(255 255 255 / 0.09) 72%,
+    rgb(255 255 255 / 0.36) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+:root[data-appearance='dark'][data-cover-backdrop='on'] .side-panel--glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, transparent 16%, rgb(255 255 255 / 0.07) 31%, rgb(255 255 255 / 0.015) 45%, transparent 59%),
+    radial-gradient(60% 30% at 18% 0%, rgb(255 255 255 / 0.11) 0%, transparent 72%),
+    radial-gradient(44% 28% at 96% 102%, rgb(255 255 255 / 0.065) 0%, transparent 76%);
+  box-shadow:
+    inset 0 0 0 5px rgb(255 255 255 / 0.02),
+    inset 0 -22px 34px -28px rgb(255 255 255 / 0.22);
 }
 
 /* Artwork's 0.5px inner stroke (report §1, "Inner stroke"), Apple's "has-borders". */
@@ -1277,23 +1594,55 @@
     backdrop-filter: blur(3px);
   }
 
-  /* Typography roles. */
+  /* Typography roles: five clear steps, each a different size, weight and
+   * tracking. Supporting text is never below 12px. */
+  .ui-display-title {
+    font: 700 clamp(30px, 2.9vw, 38px) / 1.08 var(--font-display);
+    letter-spacing: -0.034em;
+    color: var(--systemPrimary);
+    text-wrap: balance;
+  }
+
   .ui-page-title {
-    font: 700 clamp(25px, 2.1vw, 30px) / 1.12 var(--font-display);
+    font: 700 clamp(26px, 2.4vw, 34px) / 1.1 var(--font-display);
     letter-spacing: -0.032em;
     color: var(--systemPrimary);
     text-wrap: balance;
   }
 
+  .ui-page-subtitle {
+    font: 400 13px / 19px var(--font-family);
+    letter-spacing: -0.005em;
+    color: var(--systemSecondary);
+  }
+
   .ui-section-title {
-    font: 600 16px / 21px var(--font-display);
-    letter-spacing: -0.018em;
+    font: 600 20px / 26px var(--font-display);
+    letter-spacing: -0.028em;
     color: var(--systemPrimary);
   }
 
+  .ui-section-title-lg {
+    font: 700 22px / 28px var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--systemPrimary);
+  }
+
+  .ui-card-title {
+    font: 600 14.5px / 20px var(--font-family);
+    letter-spacing: -0.012em;
+    color: var(--systemPrimary);
+  }
+
+  .ui-meta {
+    font: 400 12.5px / 18px var(--font-family);
+    letter-spacing: 0;
+    color: var(--systemSecondary);
+  }
+
   .ui-link-quiet {
-    font: 500 11.5px / 1 var(--font-family);
-    color: var(--systemTertiary);
+    font: 500 12px / 1 var(--font-family);
+    color: var(--systemSecondary);
     transition: color 140ms var(--ease-standard);
   }
 
@@ -1326,6 +1675,92 @@
     border: 1px solid var(--hairline);
     background-color: var(--surface-panel);
   }
+
+  /*
+   * Editorial artwork card. The cover is the object; there is no repeated
+   * charcoal slab around every card. A soft shadow seats it on the glass, a
+   * masked sheen passes over the art on hover, and the caption sits below on
+   * the page surface so typography always has a clean ground.
+   */
+  /* The lead hero: one soft light from the upper right so the cover sits in
+   * the room instead of on a flat panel. */
+  .feature-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(58% 120% at 100% 0%, rgb(255 255 255 / 0.05), transparent 64%);
+  }
+
+  .feature-hero > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .editorial-card {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 280ms var(--ease-out-panel);
+  }
+
+  .editorial-card:hover,
+  .editorial-card:focus-within {
+    transform: translateY(-2px);
+  }
+
+  .editorial-card__art {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: var(--surface-inset);
+    box-shadow: var(--shadow-artwork);
+    transition:
+      box-shadow 320ms var(--ease-out-panel),
+      border-radius 320ms var(--ease-out-panel);
+  }
+
+  .editorial-card__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.12), transparent 24%, transparent 76%, rgb(0 0 0 / 0.14));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+    opacity: 0.4;
+    transition: opacity 280ms ease;
+  }
+
+  .editorial-card:hover .editorial-card__art,
+  .editorial-card:focus-within .editorial-card__art {
+    box-shadow: var(--shadow-artwork-hover);
+  }
+
+  .editorial-card:hover .editorial-card__art::after,
+  .editorial-card:focus-within .editorial-card__art::after {
+    opacity: 0.7;
+  }
+
+  .editorial-card__caption {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 2px 0;
+  }
+
+  .editorial-card:focus-visible,
+  .editorial-card:has(:focus-visible) {
+    outline: 1.5px solid var(--keyColor-focus-color);
+    outline-offset: 4px;
+  }
 }
 
 /* Under reduced motion the interface rests: nothing fades, lifts or slides. */
@@ -1334,7 +1769,10 @@
   .ui-card:hover,
   .ui-btn,
   .ui-icon-btn,
-  .ui-row {
+  .ui-row,
+  .editorial-card,
+  .editorial-card:hover,
+  .editorial-card:focus-within {
     transition: none;
     transform: none;
   }

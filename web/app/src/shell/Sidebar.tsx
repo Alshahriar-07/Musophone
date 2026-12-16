@@ -56,8 +56,8 @@ const LIBRARY_NAV: NavItem[] = [
 /** A small section label, only in the expanded rail. */
 function GroupLabel({ children, trailing }: { children: ReactNode; trailing?: ReactNode }) {
   return (
-    <div className="mb-1 flex h-5 items-center justify-between px-2">
-      <span className="text-[10px] font-semibold tracking-[0.12em] text-tertiary uppercase">{children}</span>
+    <div className="mb-1.5 flex h-6 items-center justify-between px-2.5">
+      <span className="text-[11.5px] font-semibold tracking-[0.005em] text-tertiary">{children}</span>
       {trailing}
     </div>
   );
@@ -75,9 +75,9 @@ function NavRow({ item, collapsed, onNavigate, small = false }: { item: NavItem;
         aria-label={item.label}
         className={
           collapsed
-            ? 'relative mx-auto flex size-8 items-center justify-center rounded-[6px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-key-soft aria-[current=page]:text-key max-sm:size-10'
-            : `group/row relative flex w-full items-center gap-2.5 rounded-[6px] px-2 text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-key-soft aria-[current=page]:text-key ${
-                small ? 'h-8 text-[12px] max-sm:h-10' : 'h-8 text-[12.5px] font-medium max-sm:h-10'
+            ? 'relative mx-auto flex size-9 items-center justify-center rounded-[8px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:text-primary max-sm:size-10'
+            : `group/row relative flex w-full items-center gap-3 rounded-[8px] px-2.5 text-secondary transition-colors duration-150 hover:bg-hover hover:text-primary ${
+                small ? 'h-8 text-[12.5px] max-sm:h-10' : 'h-9 text-[13.5px] font-medium max-sm:h-10'
               }`
         }
       >
@@ -140,8 +140,8 @@ function PlaylistRow({
         aria-label={label}
         className={
           collapsed
-            ? 'mx-auto flex size-8 items-center justify-center rounded-[6px] transition-colors hover:bg-hover aria-[current=page]:bg-key-soft aria-[current=page]:text-key max-sm:size-10'
-            : 'group/row flex h-8 w-full items-center gap-2.5 rounded-[6px] px-2 text-[12px] text-secondary transition-colors hover:bg-hover hover:text-primary aria-[current=page]:bg-key-soft aria-[current=page]:text-key max-sm:h-10'
+            ? 'mx-auto flex size-9 items-center justify-center rounded-[8px] transition-colors hover:bg-hover aria-[current=page]:text-primary max-sm:size-10'
+            : 'group/row flex h-8 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-[12.5px] text-secondary transition-colors duration-150 hover:bg-hover hover:text-primary max-sm:h-10'
         }
       >
         <PlaylistArtwork src={art} collapsed={collapsed} />
@@ -185,7 +185,7 @@ export function Sidebar() {
         aria-label="Main"
         style={{ width: collapsed ? 'var(--web-navigation-collapsed)' : 'var(--web-navigation-width)' }}
       >
-        <div className="ui-panel flex h-full min-h-0 flex-col overflow-hidden rounded-none border-0 p-1.5 max-sm:rounded-[12px] max-sm:border">
+        <div className="ui-panel app-cover-surface flex h-full min-h-0 flex-col overflow-hidden rounded-none border-0 p-1.5 max-sm:rounded-[12px] max-sm:border">
           {/* Brand */}
           <div className={collapsed ? 'flex justify-center py-1' : 'flex items-center justify-between gap-2 px-1.5 py-1'}>
             {collapsed ? (
@@ -210,7 +210,7 @@ export function Sidebar() {
                   onClick={close}
                 >
                   <LogoMark size={20} className="shrink-0" />
-                  <span className="truncate text-[13px] font-bold tracking-[-0.02em] text-primary">MusoPhone</span>
+                  <span className="truncate text-[14px] font-bold tracking-[-0.025em] text-primary">MusoPhone</span>
                 </PrefetchLink>
                 <button
                   type="button"
@@ -236,14 +236,14 @@ export function Sidebar() {
           <div className="mx-2 my-2 h-px shrink-0 bg-hairline" aria-hidden="true" />
 
           {/* Library */}
-          <div className={collapsed ? 'flex justify-center pb-1' : 'flex h-6 items-center px-2'}>
+          <div className={collapsed ? 'flex justify-center pb-1' : 'flex h-7 items-center px-2.5'}>
             <PrefetchLink
               to="/library/playlists"
               onClick={close}
               className={
                 collapsed
-                  ? 'grid size-8 place-items-center rounded-[6px] text-secondary transition-colors hover:bg-hover hover:text-primary max-sm:size-10'
-                  : 'flex min-w-0 items-center gap-2 text-[10.5px] font-semibold tracking-[0.12em] text-tertiary uppercase transition-colors hover:text-secondary'
+                  ? 'grid size-9 place-items-center rounded-[8px] text-secondary transition-colors hover:bg-hover hover:text-primary max-sm:size-10'
+                  : 'flex min-w-0 items-center gap-2.5 text-[11.5px] font-semibold tracking-[0.005em] text-tertiary transition-colors hover:text-secondary'
               }
               aria-label="Your Library"
               title={collapsed ? 'Your Library' : undefined}
@@ -262,7 +262,7 @@ export function Sidebar() {
 
             {signedIn && playlists.data && playlists.data.length > 0 && (
               <>
-                {!collapsed && <GroupLabel trailing={<span className="text-[10px] tabular-nums text-tertiary">{playlists.data.length}</span>}>Playlists</GroupLabel>}
+                {!collapsed && <GroupLabel trailing={<span className="text-[11px] tabular-nums text-tertiary">{playlists.data.length}</span>}>Playlists</GroupLabel>}
                 <ul className="flex flex-col gap-px">
                   {playlists.data.map((playlist) => (
                     <PlaylistRow

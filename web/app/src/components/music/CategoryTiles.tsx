@@ -82,7 +82,7 @@ function CategoryTile({ category }: { category: Category }) {
             style={{ backgroundColor: category.color }}
           />
         )}
-        <span className="relative text-[13px] font-semibold tracking-[-0.012em] text-primary">{category.title}</span>
+        <span className="ui-card-title relative text-white">{category.title}</span>
       </PrefetchLink>
     </li>
   );

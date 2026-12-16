@@ -10,11 +10,11 @@ export type ShelfKind = 'editorial' | 'square' | 'tracks' | 'horizontal' | 'vide
 
 export const shelfSection = 'mt-8 first:mt-3';
 
-export const shelfHeader = 'ui-section-title mx-(--body-gutter) mb-3 flex min-h-[26px] items-center';
+export const shelfHeader = 'ui-section-title mx-(--body-gutter) mb-2.5 flex min-h-[24px] items-center';
 
 /** The scrolling grid; a kind from `shelfKinds` fills in its rows, widths and column counts. */
 export const shelfList = [
-  'grid grid-flow-col grid-rows-[repeat(var(--rows),max-content)] auto-cols-(--xs-width) gap-x-3 gap-y-(--row-gap)',
+  'grid grid-flow-col grid-rows-[repeat(var(--rows),max-content)] auto-cols-(--xs-width) gap-x-4 gap-y-(--row-gap)',
   // Bleed so the slabs' lift and shadows aren't clipped by the scroll port.
   '-my-4 px-(--body-gutter) py-4 scroll-px-(--body-gutter)',
   'overflow-x-auto overflow-y-hidden overscroll-x-none snap-x snap-mandatory scroll-smooth motion-reduce:scroll-auto',
@@ -25,15 +25,15 @@ export const shelfList = [
 
 export const shelfKinds: Record<ShelfKind, string> = {
   // A
-  editorial: '[--rows:1] [--row-gap:24px] [--xs-width:298px] [--cols-s:2] [--cols-m:2] [--cols-l:3] [--cols-xl:3]',
+  editorial: '[--rows:1] [--row-gap:24px] [--xs-width:300px] [--cols-s:2] [--cols-m:2] [--cols-l:3] [--cols-xl:3]',
   // G
-  square: '[--rows:1] [--row-gap:24px] [--xs-width:144px] [--cols-s:4] [--cols-m:5] [--cols-l:6] [--cols-xl:6]',
+  square: '[--rows:1] [--row-gap:22px] [--xs-width:148px] [--cols-s:4] [--cols-m:6] [--cols-l:7] [--cols-xl:8]',
   // TrackLockupsShelf
-  tracks: '[--rows:4] [--row-gap:0px] [--xs-width:270px] [--cols-s:2] [--cols-m:3] [--cols-l:4] [--cols-xl:4]',
+  tracks: '[--rows:4] [--row-gap:0px] [--xs-width:270px] [--cols-s:2] [--cols-m:4] [--cols-l:4] [--cols-xl:5]',
   // B
-  horizontal: '[--rows:2] [--row-gap:24px] [--xs-width:298px] [--cols-s:2] [--cols-m:3] [--cols-l:4] [--cols-xl:4]',
+  horizontal: '[--rows:2] [--row-gap:24px] [--xs-width:300px] [--cols-s:2] [--cols-m:3] [--cols-l:4] [--cols-xl:4]',
   // C
-  video: '[--rows:1] [--row-gap:24px] [--xs-width:200px] [--cols-s:3] [--cols-m:4] [--cols-l:5] [--cols-xl:5]',
+  video: '[--rows:1] [--row-gap:22px] [--xs-width:220px] [--cols-s:3] [--cols-m:4] [--cols-l:5] [--cols-xl:6]',
   // H
-  circle: '[--rows:1] [--row-gap:24px] [--xs-width:118px] [--cols-s:6] [--cols-m:8] [--cols-l:10] [--cols-xl:10]',
+  circle: '[--rows:1] [--row-gap:22px] [--xs-width:124px] [--cols-s:6] [--cols-m:8] [--cols-l:10] [--cols-xl:10]',
 };
