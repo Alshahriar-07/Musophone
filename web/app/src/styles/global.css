@@ -655,13 +655,18 @@
  */
 .liquid-glass {
   background-color: rgb(12 14 22 / 0.28);
-  backdrop-filter: var(--lg-lens);
   -webkit-backdrop-filter: var(--lg-lens);
   box-shadow:
     inset 1px 1px 1px rgb(255 255 255 / 0.45),
     inset -1px -1px 1px rgb(255 255 255 / 0.2),
     inset 0 0 18px rgb(255 255 255 / 0.08),
     0 16px 48px rgb(0 0 0 / 0.45);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .liquid-glass {
+    backdrop-filter: var(--lg-lens);
+  }
 }
 
 /* A press: the element sinks toward the glass. */
