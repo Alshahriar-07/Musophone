@@ -4,6 +4,31 @@ MusoPhone is an independent Android music player by EAGOX STUDIO TEAM.
 Version numbers are the app's `versionName`; the version code in brackets is the
 one Android compares for updates.
 
+## 5.1 (59) — Mobile UI polish and release — 16 December 2026
+
+Targeted refinement of the v5.0 phone UI; layout, playback and the v5 visual
+direction are unchanged.
+
+### Changed
+- Root header branding uses the official MusoPhone icon
+  (`drawable-nodpi/musophone_icon.png`, identical to `assets/icon.png`) and
+  toggles the navigation drawer from the logo/wordmark area, with its own tap
+  target and separate handler from the avatar.
+- Profile avatar opens the existing Profile tab and never opens the drawer.
+  It shows the account photo when available and a premium two-letter initials
+  fallback otherwise (circular, cropped, subtle border, 44 dp target).
+- Version bumped to 5.1 (versionCode 59). Package, signing config, minSdk 26
+  and the `MusoPhone` launcher label are preserved; launcher icon resources
+  already use the official mark.
+
+### Verification
+- `:app:compileProdReleaseKotlin` and `:app:assembleProdRelease` succeed.
+- All four release APKs in `release/v5.1/` verify with apksigner (v2 + v3);
+  `aapt2` reports package `com.musophone.player`, versionCode 59, versionName
+  5.1, minSdk 26, label `MusoPhone`.
+- No Android device or emulator was attached (`adb devices` empty), so install,
+  launch and tap interactions were not tested on a device.
+
 ## 5.0 — v5.0 Update redesign (Unreleased) — 16 December 2026
 
 Presentation-only redesign following `v5.0 Update/DESIGN.md` and its PNG /

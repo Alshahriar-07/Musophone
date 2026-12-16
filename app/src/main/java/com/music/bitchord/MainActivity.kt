@@ -4148,11 +4148,32 @@ private fun BitChordApp(
                     )
                 }
 
+                // One tab handler, whichever bar is drawing it.
+                // A tab is a fresh start: everything pushed over the old one —
+                // routes and release pages alike — goes with it.
+                val onTabSelected: (Int) -> Unit = { index ->
+                    navigator.clear()
+                    viewModel.closeMoodGenre()
+                    selectedTab = index
+
+                    // Every search tab tap resets the field, focuses it, and opens
+                    // the keyboard through SearchScreen's focus request.
+                    if (index == TAB_SEARCH) {
+                        viewModel.onQueryChange("")
+                        searchFocusRequested = true
+                    }
+                }
+
                 val isRootTab = route == null && detail == null && selectedMoodGenre == null
                 if (isRootTab) {
                     RootTabHeader(
                         account = account,
-                        onMenu = openDrawer,
+                        menuOpen = drawerOpen,
+                        onToggleMenu = { drawerOpen = !drawerOpen },
+                        onProfileClick = {
+                            drawerOpen = false
+                            onTabSelected(TAB_PROFILE)
+                        },
                         modifier = Modifier.align(Alignment.TopCenter),
                     )
                 } else {
@@ -4525,22 +4546,6 @@ private fun BitChordApp(
                     barsHeight = { floatingBarsHeight.intValue },
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
-
-                // One tab handler, whichever bar is drawing it.
-                // A tab is a fresh start: everything pushed over the old one —
-                // routes and release pages alike — goes with it.
-                val onTabSelected: (Int) -> Unit = { index ->
-                    navigator.clear()
-                    viewModel.closeMoodGenre()
-                    selectedTab = index
-
-                    // Every search tab tap resets the field, focuses it, and opens
-                    // the keyboard through SearchScreen's focus request.
-                    if (index == TAB_SEARCH) {
-                        viewModel.onQueryChange("")
-                        searchFocusRequested = true
-                    }
-                }
 
                 val haptics = rememberHaptics()
                 val scrollScope = rememberCoroutineScope()
