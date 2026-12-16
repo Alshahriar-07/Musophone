@@ -1,0 +1,41 @@
+# MusoPhone
+
+> MusoPhone is an independent, free music player for the web, Android and Windows, made by Al Shahriar Sowan at Eagox Studio. It combines your music library, playlists, synced and translated lyrics, and lossless playback in one quiet interface.
+
+## Key facts
+
+- Name: MusoPhone
+- Creator: Al Shahriar Sowan, Eagox Studio
+- Contact: eagoxstudio@gmail.com
+- Licence: GPL-3.0 open source
+- Price: free (no subscription for the player; streaming uses your own YouTube Music account)
+- Platforms: web browsers with the MusoPhone extension (Chromium and Firefox), Android 8.0+, Windows desktop
+- Source code: https://github.com/Alshahriar-07/Musophone
+- Android downloads: https://github.com/Alshahriar-07/Musophone/releases/latest
+- Website: https://musophone.vercel.app/
+
+## Features
+
+- Personal music library, playlists, albums, artists and songs
+- Synced lyrics from multiple providers, with translation
+- Lossless audio playback
+- YouTube Music sign-in and Spotify playlist support
+- Listen Together: synced listening with friends
+- Browser extension required for playback, YouTube Music sign-in, Spotify and Discord in the web player; addons and lyrics work without it
+
+## Main pages
+
+- [Home](https://musophone.vercel.app/): Music player web app
+- [Explore](https://musophone.vercel.app/new): New releases, moods and top picks
+- [Browser extension](https://musophone.vercel.app/extension): Install the extension for Chromium and Firefox
+- [About and FAQ](https://musophone.vercel.app/about): Creator, credits, licence and common questions
+- [Spotify](https://musophone.vercel.app/spotify): Open Spotify playlists in MusoPhone
+
+## FAQ
+
+- What is MusoPhone? MusoPhone is a free, independent music player for the web, Android and desktop. It brings your library, playlists, synced and translated lyrics, and lossless playback into one quiet, ad-free interface.
+- Is MusoPhone free to use? Yes. MusoPhone is free and open source under the GPL-3.0 licence. There is no subscription for the player. To stream from YouTube Music, you sign in with your own YouTube Music account.
+- Does MusoPhone need a browser extension? Addons and lyrics work without it. Playback, YouTube Music sign-in, Spotify and Discord need the MusoPhone browser extension, or you can use the Android app instead.
+- Which platforms does MusoPhone support? MusoPhone runs in Chromium and Firefox browsers with the MusoPhone extension, on Android 8.0 and newer, and as a Windows desktop app.
+- Does MusoPhone show synced and translated lyrics? Yes. MusoPhone shows time-synced lyrics from multiple providers and can translate them into your language while the track plays.
+- Who makes MusoPhone? MusoPhone is designed and developed by Al Shahriar Sowan at Eagox Studio.

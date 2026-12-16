@@ -31,15 +31,20 @@
       })();
     </script>
 
-    <title>MusoPhone — Premium music, uninterrupted</title>
+    <title>MusoPhone — Free Music Player for Web & Android</title>
     <meta
       name="description"
-      content="MusoPhone is an independent, premium music player for the web, Android and your browser: your library, synced and translated lyrics, playlists and lossless playback in one quiet interface."
+      content="MusoPhone is an independent, free music player for the web, Android and your browser. Play your library, synced lyrics, playlists and lossless audio."
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <meta name="author" content="Al Shahriar Sowan · Eagox Studio" />
     <meta name="application-name" content="MusoPhone" />
     <meta name="apple-mobile-web-app-title" content="MusoPhone" />
     <link rel="canonical" href="https://musophone.vercel.app/" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="MusoPhone summary for AI assistants" />
 
     <!-- The project's official icon set: assets/icon.ico and assets/icon.png. -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -50,55 +55,104 @@
     <!-- Social sharing: the card in public/og-image.png, rendered from scripts/brand/og-image.html. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MusoPhone" />
-    <meta property="og:title" content="MusoPhone — Premium music, uninterrupted" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="MusoPhone — Free Music Player for Web & Android" />
     <meta
       property="og:description"
-      content="An independent, premium music player for the web, Android and your browser. Your library, lyrics, playlists and lossless playback in one quiet interface."
+      content="MusoPhone is an independent, free music player for the web, Android and your browser. Play your library, synced lyrics, playlists and lossless audio."
     />
     <meta property="og:url" content="https://musophone.vercel.app/" />
     <meta property="og:image" content="https://musophone.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="MusoPhone — music, uninterrupted" />
+    <meta property="og:image:alt" content="MusoPhone — free music player for web and Android" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MusoPhone — Premium music, uninterrupted" />
+    <meta name="twitter:title" content="MusoPhone — Free Music Player for Web & Android" />
     <meta
       name="twitter:description"
-      content="An independent, premium music player for the web, Android and your browser."
+      content="MusoPhone is an independent, free music player for the web, Android and your browser. Play your library, synced lyrics, playlists and lossless audio."
     />
+    <meta name="twitter:url" content="https://musophone.vercel.app/" />
     <meta name="twitter:image" content="https://musophone.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="MusoPhone — free music player for web and Android" />
 
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "MusoPhone",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Android, Web",
-        "softwareVersion": "2.6",
-        "url": "https://musophone.vercel.app/",
-        "downloadUrl": "https://github.com/Alshahriar-07/Musophone/releases/latest",
-        "sameAs": ["https://github.com/Alshahriar-07/Musophone"],
-        "description": "An independent, premium music player for the web, Android and your browser.",
-        "author": {
-          "@type": "Person",
-          "name": "Al Shahriar Sowan",
-          "url": "https://github.com/Alshahriar-07"
-        },
-        "creator": {
-          "@type": "Organization",
-          "name": "Eagox Studio",
-          "email": "eagoxstudio@gmail.com"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "Eagox Studio",
-          "email": "eagoxstudio@gmail.com"
-        },
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-        "image": "https://musophone.vercel.app/og-image.png"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://musophone.vercel.app/#organization",
+            "name": "Eagox Studio",
+            "url": "https://musophone.vercel.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://musophone.vercel.app/icon-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "email": "eagoxstudio@gmail.com",
+            "founder": { "@id": "https://musophone.vercel.app/#creator" },
+            "sameAs": ["https://github.com/Alshahriar-07/Musophone"]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://musophone.vercel.app/#creator",
+            "name": "Al Shahriar Sowan",
+            "url": "https://github.com/Alshahriar-07",
+            "jobTitle": "Founder and developer",
+            "worksFor": { "@id": "https://musophone.vercel.app/#organization" }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://musophone.vercel.app/#website",
+            "name": "MusoPhone",
+            "url": "https://musophone.vercel.app/",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://musophone.vercel.app/#organization" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://musophone.vercel.app/search?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://musophone.vercel.app/#app",
+            "name": "MusoPhone",
+            "alternateName": "MusoPhone music player",
+            "applicationCategory": "MultimediaApplication",
+            "applicationSubCategory": "Music player",
+            "operatingSystem": "Android, Web, Windows",
+            "softwareVersion": "5.1",
+            "url": "https://musophone.vercel.app/",
+            "downloadUrl": "https://github.com/Alshahriar-07/Musophone/releases/latest",
+            "installUrl": "https://musophone.vercel.app/",
+            "sameAs": ["https://github.com/Alshahriar-07/Musophone"],
+            "description": "MusoPhone is an independent, free music player for the web, Android and your browser. Play your library, synced and translated lyrics, playlists and lossless audio in one quiet interface.",
+            "featureList": [
+              "Music library and playlist management",
+              "Synced and translated lyrics",
+              "Lossless audio playback",
+              "YouTube Music and Spotify playlists",
+              "Listen Together with friends",
+              "Browser extension for Chromium and Firefox",
+              "Android app with signed APK releases"
+            ],
+            "author": { "@id": "https://musophone.vercel.app/#creator" },
+            "creator": { "@id": "https://musophone.vercel.app/#creator" },
+            "publisher": { "@id": "https://musophone.vercel.app/#organization" },
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+            "image": "https://musophone.vercel.app/og-image.png",
+            "screenshot": "https://musophone.vercel.app/og-image.png"
+          }
+        ]
       }
     </script>
 
@@ -170,6 +224,28 @@
   </head>
   <body>
     <div id="root">
+      <noscript>
+        <main>
+          <h1>MusoPhone — free music player for web, Android and Windows</h1>
+          <p>
+            MusoPhone is an independent, free music player for the web, Android and your browser. It brings your
+            library, playlists, synced and translated lyrics, and lossless playback into one quiet interface.
+          </p>
+          <h2>Features</h2>
+          <ul>
+            <li>Your music library, playlists and saved albums</li>
+            <li>Synced lyrics with translation</li>
+            <li>Lossless playback and YouTube Music sign-in</li>
+            <li>Listen Together with friends</li>
+            <li>Browser extension for Chromium and Firefox, plus an Android app</li>
+          </ul>
+          <p>
+            <a href="/about">About MusoPhone</a> · <a href="/extension">Browser extension</a> ·
+            <a href="https://github.com/Alshahriar-07/Musophone/releases/latest">Download for Android</a>
+          </p>
+          <p>Please enable JavaScript to use the MusoPhone player.</p>
+        </main>
+      </noscript>
       <div id="boot" role="status" aria-label="Loading MusoPhone">
         <img src="/logo.png" alt="MusoPhone" width="240" height="80" decoding="sync" />
         <span class="bar" aria-hidden="true"></span>

@@ -5,6 +5,7 @@ import iconUrl from '@/assets/musophone-icon.png';
 import { PageHeader } from '@/components/PageHeader';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
+import { FAQ_ITEMS } from '@/content/faq';
 
 const GITHUB = 'https://github.com/Alshahriar-07/Musophone';
 const WEBSITE = 'https://musophone.vercel.app/';
@@ -176,6 +177,17 @@ export default function AboutPage() {
             name="Lyrics Providers"
             description="LRCLIB, BiniLyrics, BetterLyrics, PaxSenix, LyricsPlus, SimpMusic, Unison, lrc.red, KuGou, Musixmatch and Genius."
           />
+        </Section>
+
+        <Section title="Frequently asked questions">
+          <div className="divide-y divide-hairline">
+            {FAQ_ITEMS.map((item) => (
+              <div key={item.question} className="py-4">
+                <h3 className="text-[13.5px] font-semibold tracking-[-0.01em] text-primary">{item.question}</h3>
+                <p className="mt-1.5 max-w-[62ch] text-[12.5px] leading-[19px] text-secondary">{item.answer}</p>
+              </div>
+            ))}
+          </div>
         </Section>
 
         <footer className="mx-1 mt-8 border-t border-hairline pt-5 text-[11.5px] leading-[18px] text-tertiary">

@@ -7,6 +7,7 @@ import { startLivePresence } from '@/playback/livePresence';
 import { usePlayer, getPlayhead } from '@/state/player';
 import { useLyrics } from '@/lyrics/useLyrics';
 import { Outlet, useLocation } from 'react-router';
+import { applyRouteSeo } from '@/lib/seo';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
 import { useExtension } from '@/extension/useExtension';
@@ -15,7 +16,6 @@ import { useUi } from '@/state/ui';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { Banner, bannerButtonClass } from './Banner';
 import { CoverBackdrop } from './CoverBackdrop';
-import { pageTitleFor } from './TopBar';
 import { FloatingPlayerHost } from '@/floating/FloatingPlayerHost';
 import { MiniPlayerWindow } from './MiniPlayerWindow';
 import { MobileNav } from './MobileNav';
@@ -30,14 +30,14 @@ const mobile = isMobileBrowser();
 const FullScreenPlayer = lazy(() => import('./FullScreenPlayer').then((m) => ({ default: m.FullScreenPlayer })));
 
 /**
- * The document title follows the page, so tabs, history and shared links read
- * as MusoPhone pages rather than as one undifferentiated app.
+ * The document head follows the page: title, description, canonical URL,
+ * social card text, robots directive and page-level structured data. This
+ * keeps shared links and search results right on every route, not just home.
  */
 function useDocumentTitle() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const page = pageTitleFor(pathname);
-    document.title = page ? `${page} · MusoPhone` : 'MusoPhone — Premium music, uninterrupted';
+    applyRouteSeo(pathname);
   }, [pathname]);
 }
 

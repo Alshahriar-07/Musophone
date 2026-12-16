@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://musophone.vercel.app/home</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://musophone.vercel.app/search</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://musophone.vercel.app/new</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://musophone.vercel.app/library/playlists</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://musophone.vercel.app/spotify</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://musophone.vercel.app/extension</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://musophone.vercel.app/about</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://musophone.vercel.app/settings</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://musophone.vercel.app/</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://musophone.vercel.app/new</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://musophone.vercel.app/extension</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://musophone.vercel.app/about</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://musophone.vercel.app/spotify</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

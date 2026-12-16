@@ -2,5 +2,43 @@
 User-agent: *
 Allow: /
 Disallow: /debug
+Disallow: /settings
+Disallow: /invite
+
+# AI search and assistant crawlers are welcome on public pages.
+User-agent: GPTBot
+Allow: /
+Disallow: /settings
+Disallow: /debug
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /settings
+Disallow: /debug
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /settings
+Disallow: /debug
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /settings
+Disallow: /debug
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
 
 Sitemap: https://musophone.vercel.app/sitemap.xml
