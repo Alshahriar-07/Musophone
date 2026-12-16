@@ -1,10 +1,7 @@
 package com.music.bitchord.ui.screens
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,14 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,47 +32,39 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import com.music.bitchord.R
 import com.music.bitchord.data.model.Account
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
+import com.music.bitchord.data.model.artworkAt
+import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.stats.ListeningStats
-import com.music.bitchord.data.stats.RankedEntry
 import com.music.bitchord.data.stats.ReplayPeriod
 import com.music.bitchord.data.stats.ReplaySummary
-import com.music.bitchord.ui.components.MusoActionRow
 import com.music.bitchord.ui.components.MusoAvatar
 import com.music.bitchord.ui.components.MusoEmptyState
-import com.music.bitchord.ui.components.MusoFactRow
-import com.music.bitchord.ui.components.MusoGlassCard
-import com.music.bitchord.ui.components.MusoIconButton
 import com.music.bitchord.ui.components.MusoLoadingState
-import com.music.bitchord.ui.components.MusoPill
-import com.music.bitchord.ui.components.MusoSectionHeading
-import com.music.bitchord.ui.components.MusoTokens
-import com.music.bitchord.ui.components.musoGlassSurface
+import com.music.bitchord.ui.components.MusoV5
+import com.music.bitchord.ui.components.MusoV5ListRow
+import com.music.bitchord.ui.components.MusoV5SectionTitle
+import com.music.bitchord.ui.components.PillSegmentedControl
+import com.music.bitchord.ui.components.musoV5ChipStyle
+import com.music.bitchord.ui.components.musoV5HeroStyle
+import com.music.bitchord.ui.components.musoV5MetaStyle
+import com.music.bitchord.ui.components.musoV5ProfileNameStyle
+import com.music.bitchord.ui.components.musoV5SectionStyle
 import com.music.bitchord.ui.icons.MusoIcons
 import java.util.Locale
 
 /**
- * The listener's own page: who they are and what this device has actually
- * heard.
- *
- * Everything numeric comes from [ListeningStats], which records real playback
- * on this phone. Nothing here is a demo statistic, and a new install honestly
- * shows an empty state rather than zero-filled charts. The account history is
- * separate and only used for the "Recently played" rail, because it is the
- * server's list and may be unavailable while the local totals still are not.
+ * The listener's own page, v5.0: identity, a real listening total from
+ * [ListeningStats], the songs/artists/albums counts, the listening-rhythm bars
+ * and the server's recently played rows. Nothing here is a demo statistic.
  */
 @Composable
 fun ProfileScreen(
@@ -89,17 +73,7 @@ fun ProfileScreen(
     history: UiState<List<Song>>,
     onSignIn: () -> Unit,
     onLoadHistory: () -> Unit,
-    /** The gear: the app's own settings, not the account's. */
     onAppSettings: () -> Unit,
-    /**
-     * Account settings: the last thing on the page.
-     *
-     * v4.2 moved Open Replay, History and Switch account out of here and into
-     * the drawer, where each of them has one home. What is left on this page is
-     * the listener, their real listening totals, and the one door that belongs
-     * to the account — held at the bottom, after the numbers, because it is a
-     * destination rather than a title.
-     */
     onAccountSettings: () -> Unit,
     onSongClick: (Song) -> Unit,
     contentPadding: PaddingValues,
@@ -118,6 +92,9 @@ fun ProfileScreen(
         if (signedIn && history !is UiState.Success) onLoadHistory()
     }
 
+    val periods = ReplayPeriod.entries
+    val selectedPeriod = periods.indexOf(period).coerceAtLeast(0)
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = contentPadding,
@@ -131,41 +108,38 @@ fun ProfileScreen(
         }
 
         item(key = "profile:period") {
-            Row(
+            PillSegmentedControl(
+                options = listOf("Week", "Month", "Year", "All time"),
+                selectedIndex = selectedPeriod,
+                onSelect = { index -> periods.getOrNull(index)?.let { period = it } },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = MusoTokens.Gutter, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ReplayPeriod.entries.forEach { option ->
-                    MusoPill(
-                        text = option.chip,
-                        selected = option == period,
-                        onClick = { period = option },
-                    )
-                }
-            }
+                    .padding(start = MusoV5.Gutter, end = MusoV5.Gutter, top = 4.dp, bottom = 20.dp),
+            )
         }
 
         if (!signedIn) {
             item(key = "profile:signin") {
-                MusoGlassCard(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = MusoTokens.Gutter, vertical = 8.dp),
-                    onClick = onSignIn,
+                        .padding(horizontal = MusoV5.Gutter, vertical = 8.dp)
+                        .clip(MusoV5.CardShape)
+                        .background(MusoV5.Surface)
+                        .clickable(onClick = onSignIn)
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.profile_sign_in_title),
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MusoV5.TextPrimary,
                         )
                         Text(
                             text = stringResource(R.string.profile_sign_in_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = musoV5MetaStyle(),
+                            color = MusoV5.TextSecondary,
                         )
                     }
                 }
@@ -189,75 +163,38 @@ fun ProfileScreen(
                 val stats = summary ?: return@LazyColumn
 
                 item(key = "profile:stats") {
-                    // v3.1 correction: one figure leads and the rest answer it.
-                    // The old 2×2 of equal numbers read as a table; a hero time
-                    // with a quiet three-up beneath it reads as a page.
-                    MusoGlassCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = MusoTokens.Gutter, vertical = 6.dp),
-                        corner = MusoTokens.GroupRadius,
-                        contentPadding = 18.dp,
+                    Column(
+                        modifier = Modifier.padding(horizontal = MusoV5.Gutter),
                     ) {
-                        Column {
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        text = formatListeningTime(stats.totalMs),
-                                        style = MaterialTheme.typography.headlineLarge,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                    )
-                                    Spacer(Modifier.height(3.dp))
-                                    Text(
-                                        text = stringResource(R.string.profile_listened).uppercase(),
-                                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                    )
-                                }
-                                Text(
-                                    text = stringResource(R.string.profile_plays, stats.totalPlays),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                )
-                            }
-                            Spacer(Modifier.height(16.dp))
-                            // A lit hairline rather than a flat rule: it reads as
-                            // the edge of the glass catching light.
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(0.5.dp)
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            listOf(
-                                                Color.Transparent,
-                                                Color.White.copy(alpha = 0.16f),
-                                                Color.Transparent,
-                                            ),
-                                        ),
-                                    ),
+                        Text(
+                            text = formatListeningTime(stats.totalMs),
+                            style = musoV5HeroStyle(),
+                            color = MusoV5.TextPrimary,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = "${stringResource(R.string.profile_listened)} ${
+                                stringResource(R.string.profile_plays, stats.totalPlays)
+                            }",
+                            style = musoV5MetaStyle(),
+                            color = MusoV5.TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(20.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                            ProfileStat(
+                                value = stats.distinctSongs.toString(),
+                                label = stringResource(R.string.profile_songs),
                             )
-                            Spacer(Modifier.height(16.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                ProfileStat(
-                                    value = stats.distinctSongs.toString(),
-                                    label = stringResource(R.string.profile_songs),
-                                    modifier = Modifier.weight(1f),
-                                )
-                                ProfileStat(
-                                    value = stats.distinctArtists.toString(),
-                                    label = stringResource(R.string.profile_artists),
-                                    modifier = Modifier.weight(1f),
-                                )
-                                ProfileStat(
-                                    value = stats.distinctAlbums.toString(),
-                                    label = stringResource(R.string.profile_albums),
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
+                            ProfileStat(
+                                value = stats.distinctArtists.toString(),
+                                label = stringResource(R.string.profile_artists),
+                            )
+                            ProfileStat(
+                                value = stats.distinctAlbums.toString(),
+                                label = stringResource(R.string.profile_albums),
+                            )
                         }
                     }
                 }
@@ -273,135 +210,47 @@ fun ProfileScreen(
 
                 if (history is UiState.Success && history.data.isNotEmpty()) {
                     item(key = "profile:recent-heading") {
-                        // No "View all": History is a drawer destination now, and
-                        // a shortcut to it from here would be the second home the
-                        // information architecture is trying to get rid of.
-                        MusoSectionHeading(
+                        MusoV5SectionTitle(
                             title = stringResource(R.string.profile_recently_played),
-                            eyebrow = stringResource(R.string.profile_history_eyebrow),
-                            modifier = Modifier.padding(start = MusoTokens.Gutter, end = MusoTokens.Gutter, top = MusoTokens.SectionGap, bottom = 8.dp),
+                            modifier = Modifier
+                                .padding(start = MusoV5.Gutter, end = MusoV5.Gutter)
+                                .padding(top = 28.dp, bottom = 6.dp),
                         )
                     }
-                    item(key = "profile:recent") {
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = MusoTokens.Gutter),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            items(history.data.take(10)) { song ->
-                                RecentTile(song = song, onClick = { onSongClick(song) })
-                            }
+                    val recent = history.data.distinctBy { it.videoId }.take(5)
+                    recent.forEach { song ->
+                        item(key = "profile:recent:${song.videoId}") {
+                            MusoV5ListRow(
+                                title = song.title,
+                                subtitle = song.artist,
+                                artworkUrl = song.thumbnailUrl?.artworkAt(ROW_ART_PX),
+                                onClick = { onSongClick(song) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(64.dp)
+                                    .padding(horizontal = MusoV5.Gutter),
+                            )
                         }
                     }
-                }
-
-                if (stats.songs.isNotEmpty()) {
-                    item(key = "profile:top-songs-heading") {
-                        MusoSectionHeading(
-                            title = stringResource(R.string.profile_top_songs),
-                            eyebrow = period.chip,
-                            modifier = Modifier.padding(start = MusoTokens.Gutter, end = MusoTokens.Gutter, top = MusoTokens.SectionGap, bottom = 8.dp),
-                        )
-                    }
-                    items(stats.songs.take(5), key = { "song:${it.song.videoId}" }) { ranked ->
-                        ProfileSongRow(
-                            rank = stats.songs.indexOf(ranked) + 1,
-                            ranked = ranked,
-                            onClick = { onSongClick(ranked.song) },
-                        )
-                    }
-                }
-
-                if (stats.artists.isNotEmpty()) {
-                    item(key = "profile:artists-heading") {
-                        MusoSectionHeading(
-                            title = stringResource(R.string.profile_top_artists),
-                            eyebrow = period.chip,
-                            modifier = Modifier.padding(start = MusoTokens.Gutter, end = MusoTokens.Gutter, top = MusoTokens.SectionGap, bottom = 10.dp),
-                        )
-                    }
-                    item(key = "profile:artists") {
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = MusoTokens.Gutter),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            items(stats.artists.take(10)) { artist ->
-                                RankedNameCard(entry = artist, circular = true)
-                            }
-                        }
-                    }
-                }
-
-                if (stats.albums.isNotEmpty()) {
-                    item(key = "profile:albums-heading") {
-                        MusoSectionHeading(
-                            title = stringResource(R.string.profile_top_albums),
-                            eyebrow = period.chip,
-                            modifier = Modifier.padding(start = MusoTokens.Gutter, end = MusoTokens.Gutter, top = MusoTokens.SectionGap, bottom = 10.dp),
-                        )
-                    }
-                    item(key = "profile:albums") {
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = MusoTokens.Gutter),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            items(stats.albums.take(10)) { album ->
-                                RankedNameCard(entry = album, circular = false)
-                            }
-                        }
-                    }
-                }
-
-                if (stats.playlists.isNotEmpty()) {
-                    item(key = "profile:playlists-heading") {
-                        MusoSectionHeading(
-                            title = stringResource(R.string.profile_top_playlists),
-                            eyebrow = period.chip,
-                            modifier = Modifier.padding(start = MusoTokens.Gutter, end = MusoTokens.Gutter, top = MusoTokens.SectionGap, bottom = 10.dp),
-                        )
-                    }
-                    item(key = "profile:playlists") {
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = MusoTokens.Gutter),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            items(stats.playlists.take(10)) { playlist ->
-                                RankedNameCard(entry = playlist, circular = false)
-                            }
-                        }
-                    }
-                }
-
-                item(key = "profile:footer") {
-                    Spacer(Modifier.height(24.dp))
                 }
             }
         }
 
-        // The account's own door, last on the page, whatever the stats do — an
-        // empty profile still needs a way into account settings.
         item(key = "profile:account-settings") {
-            MusoGlassCard(
+            MusoV5ListRow(
+                title = stringResource(R.string.profile_account_settings),
+                subtitle = null,
+                icon = MusoIcons.Settings,
+                onClick = onAccountSettings,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        start = MusoTokens.Gutter,
-                        end = MusoTokens.Gutter,
-                        top = MusoTokens.SectionGap,
-                        bottom = 28.dp,
-                    ),
-                corner = MusoTokens.GroupRadius,
-                contentPadding = 6.dp,
-            ) {
-                MusoActionRow(
-                    icon = MusoIcons.Settings,
-                    title = stringResource(R.string.profile_account_settings),
-                    onClick = onAccountSettings,
-                )
-            }
+                    .height(64.dp)
+                    .padding(horizontal = MusoV5.Gutter)
+                    .padding(top = 16.dp, bottom = 24.dp),
+            )
         }
     }
 }
-
 
 @Composable
 private fun ProfileHeader(
@@ -409,121 +258,60 @@ private fun ProfileHeader(
     signedIn: Boolean,
     onAppSettings: () -> Unit,
 ) {
-    val accent = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(MusoTokens.GroupRadius)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MusoTokens.Gutter)
-            .padding(top = 4.dp),
+            .padding(horizontal = MusoV5.Gutter)
+            .padding(top = 12.dp, bottom = 16.dp),
     ) {
-        // The page's name as an overline, with the app's own settings one tap
-        // away — the same opening every other page makes.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.profile_title).uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp),
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
+            MusoAvatar(
+                name = account?.name,
+                imageUrl = account?.thumbnailUrl?.takeIf { signedIn },
+                size = 68.dp,
             )
             Spacer(Modifier.weight(1f))
-            MusoIconButton(
-                icon = MusoIcons.Settings,
-                contentDescription = stringResource(R.string.settings),
-                onClick = onAppSettings,
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-
-        // The identity is one sheet of glass, not loose text on black. The
-        // portrait sits on a lit accent ring inside it, the name is the
-        // block's heading, and the account line and its two facts answer it
-        // underneath. Nothing here floats unattached.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .musoGlassSurface(shape, depth = 1.15f)
-                // Inside the glass, behind the portrait: a corner of the page's
-                // own light, so the panel has a direction rather than a fill.
-                .drawBehind {
-                    drawRect(
-                        brush = Brush.radialGradient(
-                            colors = listOf(accent.copy(alpha = 0.20f), Color.Transparent),
-                            center = Offset(0f, 0f),
-                            radius = size.width * 0.72f,
-                        ),
-                    )
-                }
-                .padding(18.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(88.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(
-                                listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.10f)),
-                            ),
-                        )
-                        .padding(3.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    MusoAvatar(
-                        name = account?.name,
-                        imageUrl = account?.thumbnailUrl?.takeIf { signedIn },
-                        size = 82.dp,
-                    )
-                }
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = account?.name?.takeIf { signedIn } ?: stringResource(R.string.profile_guest),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = account?.email?.takeIf { signedIn && it.isNotBlank() }
-                            ?: stringResource(if (signedIn) R.string.signed_in else R.string.not_signed_in),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(9.dp))
-                    MusoFactRow(
-                        facts = listOf(
-                            stringResource(R.string.profile_local_stats),
-                            stringResource(R.string.profile_private),
-                        ),
-                    )
-                }
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onAppSettings),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = MusoIcons.Settings,
+                    contentDescription = stringResource(R.string.settings),
+                    tint = MusoV5.TextSecondary,
+                    modifier = Modifier.size(22.dp),
+                )
             }
         }
-
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(14.dp))
         Text(
-            text = stringResource(R.string.profile_your_listening),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = stringResource(R.string.profile_your_listening_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-            maxLines = 3,
+            text = account?.name?.takeIf { signedIn } ?: stringResource(R.string.profile_guest),
+            style = musoV5ProfileNameStyle(),
+            color = MusoV5.TextPrimary,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(4.dp))
+        Text(
+            text = account?.email?.takeIf { signedIn && it.isNotBlank() }
+                ?: stringResource(if (signedIn) R.string.signed_in else R.string.not_signed_in),
+            style = musoV5MetaStyle(),
+            color = MusoV5.TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = "${stringResource(R.string.profile_local_stats)}, ${stringResource(R.string.profile_private)}",
+            style = musoV5MetaStyle(),
+            color = MusoV5.TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
-/** One quiet figure under the listening total: the number, then what it counts. */
 @Composable
 private fun ProfileStat(
     value: String,
@@ -533,15 +321,17 @@ private fun ProfileStat(
     Column(modifier) {
         Text(
             text = value,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = 17.sp,
+                fontWeight = FontWeight.W600,
+            ),
+            color = MusoV5.TextPrimary,
             maxLines = 1,
         )
-        Spacer(Modifier.height(1.dp))
         Text(
-            text = label.uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.0.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = label,
+            style = musoV5MetaStyle(),
+            color = MusoV5.TextSecondary,
             maxLines = 1,
         )
     }
@@ -553,209 +343,59 @@ private fun ListeningActivity(
     peak: Int?,
 ) {
     val max = (hours.maxOrNull() ?: 0L).coerceAtLeast(1L)
-    MusoGlassCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MusoTokens.Gutter, vertical = 8.dp),
-        corner = MusoTokens.GroupRadius,
-    ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.profile_activity),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = peak?.let { stringResource(R.string.profile_peak_hour, hourLabel(it)) }
-                            ?: stringResource(R.string.profile_activity_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.profile_activity_local),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-            // One animation for the whole chart, read only in the draw phase.
-            // A per-bar animateFloatAsState recomposed every bar on every frame
-            // of the reveal; drawing the bars directly keeps that work off the
-            // composition and layout threads entirely.
-            val reveal by animateFloatAsState(
-                targetValue = if (hours.isEmpty()) 0f else 1f,
-                animationSpec = tween(durationMillis = 720),
-                label = "profile-hour-reveal",
-            )
-            val barColor = MaterialTheme.colorScheme.primary
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(76.dp)
-                    .drawBehind {
-                        if (hours.isEmpty()) return@drawBehind
-                        val gap = 3.dp.toPx()
-                        val width = ((size.width - gap * (hours.size - 1)) / hours.size).coerceAtLeast(1f)
-                        val floor = 10.dp.toPx()
-                        val range = 66.dp.toPx()
-                        val radius = CornerRadius(4.dp.toPx())
-                        hours.forEachIndexed { index, ms ->
-                            val target = (ms.toFloat() / max.toFloat()).coerceIn(0.04f, 1f)
-                            val stagger = (index * 0.012f).coerceAtMost(0.35f)
-                            val grow = ((reveal - stagger) / (1f - stagger)).coerceIn(0f, 1f)
-                            val height = floor + range * target * grow
-                            drawRoundRect(
-                                color = if (index == peak) {
-                                    barColor
-                                } else {
-                                    barColor.copy(alpha = 0.22f + target * 0.45f * grow)
-                                },
-                                topLeft = Offset(index * (width + gap), size.height - height),
-                                size = Size(width, height),
-                                cornerRadius = radius,
-                            )
-                        }
-                    },
-            ) {}
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("12a", "6a", "12p", "6p").forEach { label ->
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfileSongRow(
-    rank: Int,
-    ranked: com.music.bitchord.data.stats.RankedSong,
-    onClick: () -> Unit,
-) {
-    val song = ranked.song
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = MusoTokens.Gutter, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = rank.toString().padStart(2, '0'),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.W700,
-            color = if (rank == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(28.dp),
-        )
-        AsyncImage(
-            model = song.thumbnailUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(12.dp)),
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = song.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.W600,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = song.artist,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Text(
-            text = stringResource(R.string.profile_plays_short, ranked.plays),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun RecentTile(song: Song, onClick: () -> Unit) {
     Column(
         modifier = Modifier
-            .width(108.dp)
-            .clickable(onClick = onClick),
+            .fillMaxWidth()
+            .padding(start = MusoV5.Gutter, end = MusoV5.Gutter)
+            .padding(top = 28.dp),
     ) {
-        AsyncImage(
-            model = song.thumbnailUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(108.dp)
-                .clip(RoundedCornerShape(18.dp)),
+        MusoV5SectionTitle(title = stringResource(R.string.profile_activity))
+        val peakSubtitle = peak?.let { stringResource(R.string.profile_peak_hour, hourLabel(it)) }
+            ?: stringResource(R.string.profile_activity_body)
+        Text(
+            text = peakSubtitle,
+            style = musoV5MetaStyle(),
+            color = MusoV5.TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
+        Spacer(Modifier.height(14.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .drawBehind {
+                    if (hours.isEmpty()) return@drawBehind
+                    val gap = 3.dp.toPx()
+                    val width = ((size.width - gap * (hours.size - 1)) / hours.size).coerceAtLeast(1f)
+                    val range = size.height
+                    val radius = CornerRadius(4.dp.toPx())
+                    hours.forEachIndexed { index, ms ->
+                        val target = (ms.toFloat() / max.toFloat()).coerceIn(0.05f, 1f)
+                        val height = (range * target).coerceAtLeast(3.dp.toPx())
+                        drawRoundRect(
+                            color = if (index == peak) {
+                                MusoV5.Accent
+                            } else {
+                                MusoV5.TextMuted.copy(alpha = 0.28f + target * 0.34f)
+                            },
+                            topLeft = Offset(index * (width + gap), size.height - height),
+                            size = Size(width, height),
+                            cornerRadius = radius,
+                        )
+                    }
+                },
+        ) {}
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = song.title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.W600,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = song.artist,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun RankedNameCard(entry: RankedEntry, circular: Boolean) {
-    Column(modifier = Modifier.width(108.dp)) {
-        val shape = if (circular) CircleShape else RoundedCornerShape(18.dp)
-        Box(
-            modifier = Modifier
-                .size(108.dp)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            AsyncImage(
-                model = entry.artworkUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf("12a", "6a", "12p", "6p").forEach { label ->
+                Text(
+                    text = label,
+                    style = musoV5MetaStyle().copy(fontSize = 12.sp),
+                    color = MusoV5.TextMuted,
+                )
+            }
         }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = entry.title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.W600,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = entry.subtitle.orEmpty().ifBlank { formatListeningTime(entry.ms) },
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

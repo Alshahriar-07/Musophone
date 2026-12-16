@@ -74,10 +74,10 @@ import kotlinx.coroutines.launch
  * discoverable); on a tablet it stops at this width instead of reading as a
  * second page.
  */
-private val DRAWER_MAX_WIDTH = 320.dp
+private val DRAWER_MAX_WIDTH = 312.dp
 
 /** The share of the window the panel takes when that is narrower than the cap. */
-private const val DRAWER_FRACTION = 0.86f
+private const val DRAWER_FRACTION = 0.90f
 
 /** How dark the page goes behind an open drawer. */
 private const val SCRIM_ALPHA = 0.62f
@@ -182,18 +182,8 @@ fun MusoDrawerHost(
                 // Off-screen to the left at rest, flush at open. The panel is
                 // the thing that moves; the page behind it only dims.
                 .graphicsLayer { translationX = -panelWidthPx * (1f - progress.value) }
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.surface,
-                            MaterialTheme.colorScheme.background,
-                        ),
-                    ),
-                )
-                .border(
-                    width = 0.7.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
-                )
+                .clip(MusoV5.DrawerShape)
+                .background(MusoV5.DeepGround)
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Horizontal,
@@ -211,83 +201,85 @@ fun MusoDrawerHost(
                     .fillMaxSize()
                     .windowInsetsPadding(
                         WindowInsets.statusBars.union(WindowInsets.navigationBars),
-                    )
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 12.dp, end = 12.dp, bottom = 18.dp),
+                    ),
             ) {
-                Spacer(Modifier.height(14.dp))
-                DrawerProfileCard(
-                    account = account,
-                    signedIn = signedIn,
-                    onOpen = {
-                        onDismiss()
-                        if (signedIn) onViewProfile() else onSignIn()
-                    },
-                )
-                Spacer(Modifier.height(12.dp))
-                // v4.2 groups the drawer into four headed columns. The groups
-                // are the page's information architecture, not decoration: a
-                // listener looking for their history looks under activity, and
-                // the account's own doors are together at the bottom.
-                DrawerGroupLabel(stringResource(R.string.drawer_group_main))
-                DrawerRow(
-                    icon = MusoIcons.Library,
-                    label = stringResource(R.string.drawer_your_library),
-                    onClick = { onDismiss(); onLibrary() },
-                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 12.dp, end = 12.dp),
+                ) {
+                    Spacer(Modifier.height(16.dp))
+                    DrawerProfileCard(
+                        account = account,
+                        signedIn = signedIn,
+                        onOpen = {
+                            onDismiss()
+                            if (signedIn) onViewProfile() else onSignIn()
+                        },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    DrawerGroupLabel(stringResource(R.string.drawer_group_your_music))
+                    DrawerRow(
+                        icon = MusoIcons.Album,
+                        label = stringResource(R.string.drawer_mixes),
+                        onClick = { onDismiss(); onMixes() },
+                    )
+                    DrawerRow(
+                        icon = MusoIcons.Download,
+                        label = stringResource(R.string.downloads),
+                        onClick = { onDismiss(); onDownloads() },
+                    )
+                    DrawerRow(
+                        icon = MusoIcons.Person,
+                        label = stringResource(R.string.drawer_listen_together),
+                        onClick = { onDismiss(); onListenTogether() },
+                    )
 
-                DrawerGroupLabel(stringResource(R.string.drawer_group_your_music))
-                DrawerRow(
-                    icon = MusoIcons.Album,
-                    label = stringResource(R.string.drawer_mixes),
-                    onClick = { onDismiss(); onMixes() },
-                )
-                DrawerRow(
-                    icon = MusoIcons.Download,
-                    label = stringResource(R.string.downloads),
-                    onClick = { onDismiss(); onDownloads() },
-                )
-                DrawerRow(
-                    icon = MusoIcons.Person,
-                    label = stringResource(R.string.drawer_listen_together),
-                    onClick = { onDismiss(); onListenTogether() },
-                )
-
-                // The three things v4.2 took off Profile. They live here — one
-                // home each — and each opens the page the app already had.
-                DrawerGroupLabel(stringResource(R.string.drawer_group_your_activity))
-                DrawerRow(
-                    icon = MusoIcons.Equalizer,
-                    label = stringResource(R.string.drawer_listening_stats),
-                    onClick = { onDismiss(); onListeningStats() },
-                )
-                DrawerRow(
-                    icon = MusoIcons.Rewind,
-                    label = stringResource(R.string.profile_open_replay),
-                    onClick = { onDismiss(); onOpenReplay() },
-                )
-                DrawerRow(
-                    icon = MusoIcons.Clock,
-                    label = stringResource(R.string.history),
-                    onClick = { onDismiss(); onHistory() },
-                )
-
-                DrawerGroupLabel(stringResource(R.string.drawer_group_account))
-                DrawerRow(
-                    icon = MusoIcons.SwitchAccount,
-                    label = stringResource(R.string.switch_account),
-                    onClick = { onDismiss(); onSwitchAccount() },
-                )
-                DrawerRow(
-                    icon = MusoIcons.Settings,
-                    label = stringResource(R.string.drawer_settings_privacy),
-                    onClick = { onDismiss(); onSettings() },
-                )
-                DrawerRow(
-                    icon = MusoIcons.Plus,
-                    label = stringResource(R.string.drawer_invite_friends),
-                    onClick = { onDismiss(); onInviteFriends() },
-                )
+                    DrawerGroupLabel(stringResource(R.string.drawer_group_your_activity))
+                    DrawerRow(
+                        icon = MusoIcons.Equalizer,
+                        label = stringResource(R.string.drawer_listening_stats),
+                        onClick = { onDismiss(); onListeningStats() },
+                    )
+                    DrawerRow(
+                        icon = MusoIcons.Rewind,
+                        label = stringResource(R.string.profile_open_replay),
+                        onClick = { onDismiss(); onOpenReplay() },
+                    )
+                    DrawerRow(
+                        icon = MusoIcons.Clock,
+                        label = stringResource(R.string.history),
+                        onClick = { onDismiss(); onHistory() },
+                    )
+                }
+                // Pinned to the foot of the panel, as in the v5.0 drawer.
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
+                ) {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MusoV5.Hairline,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                    DrawerRow(
+                        icon = MusoIcons.SwitchAccount,
+                        label = stringResource(R.string.switch_account),
+                        onClick = { onDismiss(); onSwitchAccount() },
+                    )
+                    DrawerRow(
+                        icon = MusoIcons.Settings,
+                        label = stringResource(R.string.drawer_settings_privacy),
+                        onClick = { onDismiss(); onSettings() },
+                    )
+                    DrawerRow(
+                        icon = MusoIcons.Plus,
+                        label = stringResource(R.string.drawer_invite_friends),
+                        onClick = { onDismiss(); onInviteFriends() },
+                    )
+                }
             }
         }
     }
@@ -310,32 +302,22 @@ private fun DrawerProfileCard(
 ) {
     val shape = RoundedCornerShape(16.dp)
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.98f else 1f,
-        animationSpec = tween(if (pressed) 90 else 180),
-        label = "drawer-profile-press",
-    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .musoGlassSurface(shape, depth = 0.9f)
+            .clip(RoundedCornerShape(16.dp))
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 onClick = onOpen,
             )
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MusoAvatar(
             name = account?.name,
             imageUrl = account?.thumbnailUrl,
-            size = 48.dp,
+            size = 56.dp,
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -344,31 +326,22 @@ private fun DrawerProfileCard(
                     ?: stringResource(
                         if (signedIn) R.string.drawer_signed_in else R.string.drawer_not_signed_in,
                     ),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.W700,
-                    letterSpacing = (-0.2).sp,
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
+                style = musoV5CardTitleStyle().copy(fontSize = 17.sp),
+                color = MusoV5.TextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(
-                    if (signedIn) R.string.drawer_view_profile else R.string.drawer_sign_in_prompt,
-                ),
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = account?.email?.takeIf { signedIn && it.isNotBlank() }
+                    ?: stringResource(
+                        if (signedIn) R.string.drawer_view_profile else R.string.drawer_sign_in_prompt,
+                    ),
+                style = musoV5MetaStyle(),
+                color = MusoV5.TextSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Icon(
-            imageVector = MusoIcons.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            modifier = Modifier.size(18.dp),
-        )
     }
 }
 
@@ -382,16 +355,12 @@ private fun DrawerProfileCard(
 @Composable
 private fun DrawerGroupLabel(text: String) {
     Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelSmall.copy(
-            fontSize = 10.sp,
-            letterSpacing = 1.3.sp,
-            fontWeight = FontWeight.W700,
-        ),
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+        text = text,
+        style = musoV5LabelStyle(),
+        color = MusoV5.TextSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 2.dp),
+        modifier = Modifier.padding(start = 12.dp, top = 18.dp, bottom = 6.dp),
     )
 }
 
@@ -416,14 +385,10 @@ private fun DrawerRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 52.dp)
             .background(
-                color = if (pressed) {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
-                } else {
-                    Color.Transparent
-                },
-                shape = RoundedCornerShape(10.dp),
+                color = if (pressed) MusoV5.SurfacePressed else Color.Transparent,
+                shape = RoundedCornerShape(14.dp),
             )
             .clickable(
                 interactionSource = interaction,
@@ -436,17 +401,17 @@ private fun DrawerRow(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (pressed) MusoV5.IconTint else MusoV5.TextMuted,
             modifier = Modifier.size(22.dp),
         )
-        Spacer(Modifier.width(18.dp))
+        Spacer(Modifier.width(16.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge.copy(
-                fontSize = 15.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.W500,
             ),
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MusoV5.TextPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),

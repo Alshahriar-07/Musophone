@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.MoodGenre
@@ -51,6 +52,18 @@ import com.music.bitchord.data.model.UiState
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.MusoPageTitle
 import com.music.bitchord.ui.components.MusoV26Header
+import com.music.bitchord.ui.components.MusoV5
+import com.music.bitchord.ui.components.MusoV5Cover
+import com.music.bitchord.ui.components.MusoV5EqualizerBars
+import com.music.bitchord.ui.components.MusoV5PageTitle
+import com.music.bitchord.ui.components.musoV5CardTitleStyle
+import com.music.bitchord.ui.components.musoV5MetaStyle
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PlayArrow
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.PullToRefresh
 import com.music.bitchord.ui.components.ShimmerBox
@@ -103,7 +116,7 @@ fun ExploreScreen(
             ) {
                 if (showTitle) {
                     item {
-                        MusoPageTitle(title = stringResource(Res.string.explore))
+                        MusoV5PageTitle(title = stringResource(Res.string.explore))
                     }
                 }
                 when (state) {
@@ -113,12 +126,21 @@ fun ExploreScreen(
                     }
                     is UiState.Success -> {
                         // Moods and genres read as one grid; the server's
-                        // grouping only decides the order.
-                        val rows = state.data.flatMap(MoodGenreSection::items)
+                        // grouping only decides the order. The first mood is
+                        // the v5.0 feature tile, the rest the 2-column grid.
+                        val moods = state.data.flatMap(MoodGenreSection::items)
                             .distinctBy { it.browseId to it.params }
-                            .chunked(columns)
+                        if (moods.isNotEmpty()) {
+                            item(key = "explore:feature") {
+                                ExploreFeatureTile(
+                                    item = moods.first(),
+                                    onClick = { onCategoryClick(moods.first()) },
+                                )
+                            }
+                        }
+                        val rows = moods.drop(1).chunked(columns)
                         items(rows, key = { row -> row.first().let { "${it.browseId}|${it.params}" } }) { row ->
-                            MoodGenreRow(row = row, columns = columns, onCategoryClick = onCategoryClick)
+                            ExploreMoodRowV5(row = row, columns = columns, onCategoryClick = onCategoryClick)
                         }
                     }
                 }
@@ -343,5 +365,120 @@ fun MoodGenrePlaylistsScreen(
                 Shelf(shelf = shelf, onItemClick = onItemClick)
             }
         }
+    }
+}
+
+/** v5.0 Explore feature tile: a 150 dp mood card with the equalizer motif. */
+@Composable
+private fun ExploreFeatureTile(
+    item: MoodGenre,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MusoV5.Gutter, vertical = 8.dp)
+            .height(150.dp)
+            .clip(MusoV5.FeatureShape)
+            .background(MusoV5.Surface)
+            .clickable(onClick = onClick),
+    ) {
+        MusoV5Cover(
+            url = item.thumbnailUrl,
+            modifier = Modifier.matchParentSize(),
+            shape = MusoV5.FeatureShape,
+        )
+        Box(
+            Modifier
+                .matchParentSize()
+                .background(
+                    Brush.horizontalGradient(
+                        0f to Color.Black.copy(alpha = 0.78f),
+                        0.65f to Color.Black.copy(alpha = 0.18f),
+                        1f to Color.Transparent,
+                    ),
+                ),
+        )
+        MusoV5EqualizerBars(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 18.dp, bottom = 16.dp)
+                .size(width = 52.dp, height = 34.dp),
+            color = MusoV5.Accent,
+            barAlpha = 0.40f,
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 18.dp, end = 60.dp, bottom = 58.dp),
+        ) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.W600,
+                    letterSpacing = (-0.4).sp,
+                ),
+                color = MusoV5.TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** v5.0 mood grid tile: 64 dp high, 48 dp cover, one line of name. */
+@Composable
+private fun ExploreMoodTile(
+    item: MoodGenre,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .height(64.dp)
+            .clip(MusoV5.RowTileShape)
+            .background(MusoV5.Surface)
+            .clickable(onClick = onClick)
+            .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MusoV5Cover(
+            url = item.thumbnailUrl,
+            modifier = Modifier.size(48.dp),
+            shape = MusoV5.SmallArtShape,
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = item.title,
+            style = musoV5CardTitleStyle().copy(fontSize = 15.sp),
+            color = MusoV5.TextPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ExploreMoodRowV5(
+    row: List<MoodGenre>,
+    columns: Int,
+    onCategoryClick: (MoodGenre) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .padding(horizontal = MusoV5.Gutter)
+            .padding(bottom = 12.dp),
+    ) {
+        row.forEach { item ->
+            ExploreMoodTile(
+                item = item,
+                onClick = { onCategoryClick(item) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
     }
 }

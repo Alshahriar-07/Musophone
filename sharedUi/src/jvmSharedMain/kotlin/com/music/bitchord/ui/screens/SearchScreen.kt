@@ -87,6 +87,9 @@ import com.music.bitchord.data.model.SearchHistoryEntity
 import com.music.bitchord.data.model.EntityType
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.MusoV4SectionHeader
+import com.music.bitchord.ui.components.MusoV5
+import com.music.bitchord.ui.components.MusoV5PageTitle
+import com.music.bitchord.ui.components.musoV5SectionStyle
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.RowMoreButton
 import com.music.bitchord.ui.components.ROW_DIVIDER_INSET
@@ -224,37 +227,7 @@ fun SearchScreen(
         // the search field sits cleanly below the bar instead of overlapping it.
         Column(modifier = Modifier.padding(top = topPadding)) {
             if (showField) {
-                Column(
-                    modifier = Modifier.padding(
-                        start = PAGE_GUTTER,
-                        end = PAGE_GUTTER,
-                        bottom = 10.dp,
-                    ),
-                ) {
-                    // v2.6: the page name and its one line of context, nothing
-                    // above them. The field is the page's subject, so it sits as
-                    // close to the top as the frosted bar allows.
-                    Text(
-                        text = stringResource(Res.string.search),
-                        // v4.0: the page name is the loudest thing on the page,
-                        // at the same size and weight as every other tab's —
-                        // and the field beneath it is the only control above
-                        // the content.
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.W700,
-                            letterSpacing = (-0.6).sp,
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(Res.string.search_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                    )
-                }
+                MusoV5PageTitle(title = stringResource(Res.string.search))
                 SearchField(
                     query = query,
                     onQueryChange = onQueryChange,
@@ -267,7 +240,7 @@ fun SearchScreen(
                     } else {
                         stringResource(Res.string.search_hint)
                     },
-                    modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 4.dp),
+                    modifier = Modifier.padding(start = MusoV5.Gutter, end = MusoV5.Gutter, bottom = 8.dp),
                 )
             }
             if (sourceSwitcher != null) {
@@ -276,7 +249,7 @@ fun SearchScreen(
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
-                    Box(Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 4.dp)) {
+                    Box(Modifier.padding(start = MusoV5.Gutter, end = MusoV5.Gutter, bottom = 8.dp)) {
                         sourceSwitcher()
                     }
                 }
@@ -292,7 +265,7 @@ fun SearchScreen(
                     options = SearchFilter.entries.map { it.label },
                     selectedIndex = filter.ordinal,
                     onSelect = { onFilterChange(SearchFilter.entries[it]) },
-                    modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, bottom = 6.dp),
+                    modifier = Modifier.padding(start = MusoV5.Gutter, end = MusoV5.Gutter, bottom = 8.dp),
                 )
             }
         }
@@ -960,8 +933,7 @@ private fun LazyListScope.recentSearches(
         ) {
             Text(
                 text = stringResource(Res.string.recent_searches),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = musoV5SectionStyle(),
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
@@ -969,13 +941,12 @@ private fun LazyListScope.recentSearches(
             )
             Text(
                 text = stringResource(Res.string.clear),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MusoV5.TextSecondary,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onClear)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
             )
         }
     }
@@ -1021,8 +992,7 @@ private fun LazyListScope.recentAddonSearches(
         ) {
             Text(
                 text = stringResource(Res.string.recent_searches),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = musoV5SectionStyle(),
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
@@ -1030,13 +1000,12 @@ private fun LazyListScope.recentAddonSearches(
             )
             Text(
                 text = stringResource(Res.string.clear),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MusoV5.TextSecondary,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onClear)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
             )
         }
     }

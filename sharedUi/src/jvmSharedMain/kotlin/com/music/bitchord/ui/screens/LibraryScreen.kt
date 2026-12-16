@@ -73,6 +73,12 @@ import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.MusoV26Header
 import com.music.bitchord.ui.components.MusoV5
+import com.music.bitchord.ui.components.MusoV5ListRow
+import com.music.bitchord.ui.components.MusoV5PageTitle
+import com.music.bitchord.ui.components.MusoV5SectionTitle
+import com.music.bitchord.ui.components.PillSegmentedControl
+import com.music.bitchord.ui.components.musoV5ChipStyle
+import androidx.compose.material3.IconButton
 import com.music.bitchord.ui.components.MusoV4FilterRow
 import com.music.bitchord.ui.components.MusoV4LibraryRow
 import com.music.bitchord.ui.components.MusoV4SectionHeader
@@ -124,15 +130,13 @@ fun LibraryScreen(
     val pinnedPlaylists by AppUi.host.pinnedPlaylists.collectAsStateWithLifecycle()
     val onDevice = stringResource(Res.string.on_device)
     val shelves = (state as? UiState.Success)?.data?.shelves.orEmpty()
-    val categories = remember(shelves, links, deviceItems) {
-        buildList {
-            add(LibraryCategory.ALL)
-            add(LibraryCategory.PLAYLISTS)
-            if (shelves.any { it.category == LibraryCategory.ALBUMS }) add(LibraryCategory.ALBUMS)
-            if (shelves.any { it.category == LibraryCategory.ARTISTS }) add(LibraryCategory.ARTISTS)
-            if (links.isNotEmpty() || deviceItems.isNotEmpty()) add(LibraryCategory.FOLDERS)
-        }
-    }
+    // v5.0: the four segments are fixed; albums stay inside All, as the design shows.
+    val categories = listOf(
+        LibraryCategory.ALL,
+        LibraryCategory.PLAYLISTS,
+        LibraryCategory.ARTISTS,
+        LibraryCategory.FOLDERS,
+    )
     var category by remember { mutableStateOf(LibraryCategory.ALL) }
     // A category can disappear when an account's shelves change. Falling back
     // to All is better than leaving the page filtered to nothing.
@@ -167,18 +171,37 @@ fun LibraryScreen(
         ) {
             if (showTitle) {
                 item(key = "library:header") {
-                    LibraryHeader(
-                        signedIn = signedIn,
-                        shelves = shelves,
-                        deviceCount = deviceItems.size,
+                    MusoV5PageTitle(
+                        title = stringResource(Res.string.library),
+                        trailing = {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(MusoV5.Accent)
+                                    .clickable(onClick = onNewPlaylist),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = BitChordIcons.Plus,
+                                    contentDescription = stringResource(Res.string.new_playlist),
+                                    tint = MusoV5.OnAccent,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        },
                     )
                 }
             }
             item(key = "library:categories") {
-                LibraryCategoryRail(
-                    categories = categories,
-                    selected = category,
-                    onSelect = { category = it },
+                val labels = categories.map { it.title() }
+                PillSegmentedControl(
+                    options = labels,
+                    selectedIndex = categories.indexOf(category).coerceAtLeast(0),
+                    onSelect = { index -> categories.getOrNull(index)?.let { category = it } },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = MusoV5.Gutter, end = MusoV5.Gutter, top = 4.dp, bottom = 12.dp),
                 )
             }
             if (!signedIn) {
@@ -194,7 +217,7 @@ fun LibraryScreen(
                 links.isNotEmpty()
             ) {
                 item(key = "library:sources") {
-                    LibrarySources(links = links, onClick = onShelfItemClick)
+                    LibraryLinkRows(links = links, onClick = onShelfItemClick)
                 }
             }
             if ((category == LibraryCategory.ALL || category == LibraryCategory.FOLDERS) &&
@@ -202,7 +225,7 @@ fun LibraryScreen(
             ) {
                 item(key = "shelf:$onDevice") {
                     val onDeviceShelf = HomeShelf(title = onDevice, items = deviceItems)
-                    LibraryShelfBlock(
+                    LibraryV5ShelfRows(
                         shelf = onDeviceShelf,
                         onItemClick = onShelfItemClick,
                         onItemLongPress = onShelfItemLongPress,
@@ -225,13 +248,13 @@ fun LibraryScreen(
                     if (!signedIn) {
                         if (category == LibraryCategory.ALL || category == LibraryCategory.PLAYLISTS) {
                             item(key = "shelf:$PLAYLISTS") {
-                                LibraryPlaylistBlock(
+                                LibraryPlaylistRows(
                                     shelf = HomeShelf(PLAYLISTS, emptyList()),
                                     onItemClick = onShelfItemClick,
                                     onItemLongPress = onShelfItemLongPress,
-                                    onNewPlaylist = onNewPlaylist,
                                     onImportSpotifyPlaylist = onImportSpotifyPlaylist,
                                     onShowAll = { onShowAll(HomeShelf(PLAYLISTS, emptyList())) },
+                                    showSeeAll = false,
                                 )
                             }
                         }
@@ -245,13 +268,13 @@ fun LibraryScreen(
                         playlistShelf == null
                     ) {
                         item(key = "shelf:$PLAYLISTS") {
-                            LibraryPlaylistBlock(
+                            LibraryPlaylistRows(
                                 shelf = HomeShelf(PLAYLISTS, emptyList()),
                                 onItemClick = onShelfItemClick,
                                 onItemLongPress = onShelfItemLongPress,
-                                onNewPlaylist = onNewPlaylist,
                                 onImportSpotifyPlaylist = onImportSpotifyPlaylist,
                                 onShowAll = { onShowAll(HomeShelf(PLAYLISTS, emptyList())) },
+                                showSeeAll = false,
                             )
                         }
                     }
@@ -259,17 +282,17 @@ fun LibraryScreen(
                         item(key = "shelf:${shelf.title}") {
                             if (shelf.category == LibraryCategory.PLAYLISTS) {
                                 val pinnedFirst = shelf.pinnedFirst(pinnedPlaylists)
-                                LibraryPlaylistBlock(
+                                LibraryPlaylistRows(
                                     shelf = pinnedFirst,
                                     onItemClick = onShelfItemClick,
                                     onItemLongPress = onShelfItemLongPress,
-                                    onNewPlaylist = onNewPlaylist,
                                     onImportSpotifyPlaylist = onImportSpotifyPlaylist,
                                     onShowAll = { onShowAll(pinnedFirst) },
+                                    showSeeAll = pinnedFirst.items.size > LIBRARY_ROW_LIMIT,
                                     pinnedPlaylists = pinnedPlaylists,
                                 )
                             } else {
-                                LibraryShelfBlock(
+                                LibraryV5ShelfRows(
                                     shelf = shelf,
                                     onItemClick = onShelfItemClick,
                                     onItemLongPress = onShelfItemLongPress,
@@ -837,3 +860,115 @@ private fun HomeShelf.sortedForLibrary(sort: LibrarySort): HomeShelf = when (sor
 
 /** The library feed whose cards are the account's own — see [LibraryPlaylistBlock]. */
 private const val PLAYLISTS = YtMusicRepository.PLAYLISTS_SHELF
+
+private const val LIBRARY_ROW_LIMIT = 8
+
+/** v5.0 Library source rows: Downloads, Local Music and any other connected source, 64 dp each. */
+@Composable
+private fun LibraryLinkRows(
+    links: List<LibraryLink>,
+    onClick: (ShelfItem) -> Unit,
+) {
+    Column(Modifier.padding(bottom = 8.dp)) {
+        links.forEach { link ->
+            MusoV5ListRow(
+                title = link.item.title,
+                subtitle = link.item.subtitle.takeIf { it.isNotBlank() },
+                icon = link.icon,
+                onClick = { onClick(link.item) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .padding(horizontal = MusoV5.Gutter),
+            )
+        }
+    }
+}
+
+/** v5.0 Library shelf: one 19 sp heading and 64 dp rows, with See all kept as a quiet action. */
+@Composable
+private fun LibraryV5ShelfRows(
+    shelf: HomeShelf,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: (ShelfItem) -> Unit,
+    onShowAll: () -> Unit,
+    pinnedPlaylists: List<String> = emptyList(),
+) {
+    val visible = shelf.items.take(LIBRARY_ROW_LIMIT)
+    val showAll = shelf.items.size > LIBRARY_ROW_LIMIT
+    Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) {
+        MusoV5SectionTitle(
+            title = localizeShelfTitle(shelf.title),
+            action = if (showAll) stringResource(Res.string.show_all) else null,
+            onAction = if (showAll) onShowAll else null,
+            modifier = Modifier
+                .padding(horizontal = MusoV5.Gutter)
+                .padding(bottom = 6.dp),
+        )
+        visible.forEach { item ->
+            MusoV5ListRow(
+                title = item.title,
+                subtitle = localizeCardSubtitle(item.subtitle).takeIf { it.isNotBlank() } +
+                    if (item.browseId != null && item.browseId in pinnedPlaylists) " · ${stringResource(Res.string.pinned)}" else "",
+                artworkUrl = item.thumbnailUrl?.artworkAt(LIBRARY_ART_PX),
+                roundArt = shelf.category == LibraryCategory.ARTISTS,
+                onClick = { onItemClick(item) },
+                onLongPress = { onItemLongPress(item) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .padding(horizontal = MusoV5.Gutter),
+            )
+        }
+    }
+}
+
+/** v5.0 Playlists: real user playlists as rows, then the import door as a normal row. */
+@Composable
+private fun LibraryPlaylistRows(
+    shelf: HomeShelf,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: (ShelfItem) -> Unit,
+    onImportSpotifyPlaylist: (() -> Unit)?,
+    onShowAll: () -> Unit,
+    showSeeAll: Boolean = true,
+    pinnedPlaylists: List<String> = emptyList(),
+) {
+    val visible = shelf.items.take(LIBRARY_ROW_LIMIT)
+    Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) {
+        MusoV5SectionTitle(
+            title = stringResource(Res.string.playlists),
+            action = if (showSeeAll) stringResource(Res.string.show_all) else null,
+            onAction = if (showSeeAll) onShowAll else null,
+            modifier = Modifier
+                .padding(horizontal = MusoV5.Gutter)
+                .padding(bottom = 6.dp),
+        )
+        visible.forEach { item ->
+            MusoV5ListRow(
+                title = item.title,
+                subtitle = localizeCardSubtitle(item.subtitle).takeIf { it.isNotBlank() } +
+                    if (item.browseId != null && item.browseId in pinnedPlaylists) " · ${stringResource(Res.string.pinned)}" else "",
+                artworkUrl = item.thumbnailUrl?.artworkAt(LIBRARY_ART_PX),
+                onClick = { onItemClick(item) },
+                onLongPress = { onItemLongPress(item) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .padding(horizontal = MusoV5.Gutter),
+            )
+        }
+        if (onImportSpotifyPlaylist != null) {
+            MusoV5ListRow(
+                title = stringResource(Res.string.import_spotify),
+                subtitle = null,
+                icon = BitChordIcons.Download,
+                onClick = onImportSpotifyPlaylist,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .padding(horizontal = MusoV5.Gutter),
+            )
+        }
+    }
+}
