@@ -21,6 +21,7 @@ contributor data.
 
 <!-- BEGIN CONTRIBUTORS -->
 - [@kushagrasinghx](https://github.com/kushagrasinghx)
+- [@Alshahriar-07](https://github.com/Alshahriar-07)
 - [@Galaxyyss](https://github.com/Galaxyyss)
 - [@KabirSinghBhatia](https://github.com/KabirSinghBhatia)
 - [@claude](https://github.com/claude)
@@ -28,7 +29,6 @@ contributor data.
 - [@HeyTurcios](https://github.com/HeyTurcios)
 - [@ArekatlaNishanthchowdary](https://github.com/ArekatlaNishanthchowdary)
 - [@itsmeadarsh2008](https://github.com/itsmeadarsh2008)
-- [@Alshahriar-07](https://github.com/Alshahriar-07)
 - [@MaverickRox](https://github.com/MaverickRox)
 - [@penetratorcwl](https://github.com/penetratorcwl)
 - [@justcontributor](https://github.com/justcontributor)
